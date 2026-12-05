@@ -1,0 +1,186 @@
+extends RefCounted
+## Little Flame's input map, made in code so it is all in one place. The greybox chat owns this file: which button
+## runs, jumps, dashes, glides and climbs, and how each responds. The six buttons are Justin's decision (2026-11-14,
+## notes/combat.md): jump, attack, dash, a cast and two arts, with Y the cast. What attack, cast and the arts DO
+## belongs to the combat chat; until it decides, those are named placeholders here.
+##
+##   Movement (decided here)
+##     Move          left stick, d-pad        A D, arrows (W S: up and down)
+##     Jump          (A)                      Space, Z      hold for a higher jump; again in the air: double jump;
+##                                                          keep it held after the double jump: glide
+##     Dash          (RT), (B)                Shift, C, K   down + dash in the air: dive
+##     Climb         push into a wall in the air to cling; jump leaps off, jump while holding toward the wall climbs;
+##                   at a wall's top her hands catch the edge and she pulls up; down lets go
+##     Slide/crawl   down on the ground: at a run a slide, slower a crawl
+##     Walk          Alt (keyboard only)
+##   Placeholders (the combat chat decides what they do)
+##     attack        (X)                      X, J          for now: the jam's three-swing slash, so enemies can be hit
+##     cast          (Y)                      V, L          the Flame build (scripts/combat.gd): a flame, five ways;
+##                                                          held 0.6 s and let go, the big flame. Attack held: the heavy cut
+##     art1          (LB)                     Q, U          bound; nothing reads it yet
+##     art2          (RB)                     E, O          bound; nothing reads it yet
+##     item          (LT)                     F             bound; nothing reads it yet (a carried item, the rewards chat's)
+##   Testing
+##     1 to 5 switch a power off and on (1 dash, 2 climb, 3 double jump, 4 glide, 5 attack), 0 all (pad: Back)
+##     R run the room again (pad: Start)   F3 the other feel   F1 help   F11 or Alt+Enter fullscreen   Esc quit
+##     N, B (or PageDown, PageUp): on a floor, the next room and the room before
+##     F5 might, F6 agility, F7 vitality, F8 spirit: raise that ladder a rank (pad: click the left stick to pick one,
+##     the right stick to raise it)
+##
+## Changed from the jam for the player's hands: there the dash was on B, RB and RT at once. RB is an art now.
+
+const STICK_DEADZONE := 0.35
+const PLACEHOLDERS := ["art1", "art2", "item"]             ## bound, but nothing reads them yet
+
+
+const OPTIONS := "user://playtest-options.cfg"
+const ACTION_NAMES := {
+	"left": "Move left", "right": "Move right", "up": "Up / interact", "down": "Down / crouch",
+	"jump": "Jump", "dash": "Dash", "walk": "Walk", "attack": "Attack / parry",
+	"cast": "Cast spell", "item": "Use item",
+}
+const UNUSED_ART_ACTIONS := ["art1", "art2"]
+static var default_keys := {}
+static var revision := 0
+
+
+static func setup() -> void:
+	_add("left", [KEY_LEFT, KEY_A], [JOY_BUTTON_DPAD_LEFT], [[JOY_AXIS_LEFT_X, -1.0]])
+	_add("right", [KEY_RIGHT, KEY_D], [JOY_BUTTON_DPAD_RIGHT], [[JOY_AXIS_LEFT_X, 1.0]])
+	_add("up", [KEY_UP, KEY_W], [JOY_BUTTON_DPAD_UP], [[JOY_AXIS_LEFT_Y, -1.0]])
+	_add("down", [KEY_DOWN, KEY_S], [JOY_BUTTON_DPAD_DOWN], [[JOY_AXIS_LEFT_Y, 1.0]])
+	_add("jump", [KEY_SPACE, KEY_Z], [JOY_BUTTON_A], [])
+	_add("dash", [KEY_SHIFT, KEY_C, KEY_K], [JOY_BUTTON_B], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])
+	_add("walk", [KEY_ALT], [], [])
+	# placeholders: the combat chat owns what these do
+	_add("attack", [KEY_X, KEY_J], [JOY_BUTTON_X], [])
+	_add("cast", [KEY_V, KEY_L], [JOY_BUTTON_Y], [])
+	_add("art1", [KEY_Q, KEY_U], [JOY_BUTTON_LEFT_SHOULDER], [])
+	_add("art2", [KEY_E, KEY_O], [JOY_BUTTON_RIGHT_SHOULDER], [])
+	_add("item", [KEY_F], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])   # 2026-11-24, Justin ("Yes, left trigger"): use a carried item (Brógán's honey), a seventh button; the rewards chat owns what it does
+	# testing
+	_add("power1", [KEY_1], [], [])
+	_add("power2", [KEY_2], [], [])
+	_add("power3", [KEY_3], [], [])
+	_add("power4", [KEY_4], [], [])
+	_add("power5", [KEY_5], [], [])
+	_add("power_all", [KEY_0], [JOY_BUTTON_BACK], [])
+	_add("restart", [KEY_R], [JOY_BUTTON_START], [])
+	_add("feel", [KEY_F3], [], [])
+	_add("her_art", [KEY_F4], [], [])                      # her pictures, or the capsule
+	_add("next_room", [KEY_N, KEY_PAGEDOWN], [], [])       # on a floor: the next room, the room before
+	_add("stat1", [KEY_F5], [], [])                        # her four ladders: each press raises one a rank (4, then 1 again)
+	_add("stat2", [KEY_F6], [], [])
+	_add("stat3", [KEY_F7], [], [])
+	_add("stat4", [KEY_F8], [], [])
+	_add("stat_next", [], [JOY_BUTTON_LEFT_STICK], [])     # on a pad: the left stick's click picks a ladder,
+	_add("stat_up", [], [JOY_BUTTON_RIGHT_STICK], [])      # the right stick's click raises it
+	_add("prev_room", [KEY_B, KEY_PAGEUP], [], [])
+	_add("help", [KEY_F1], [], [])
+	_add("fullscreen", [KEY_F11], [], [])
+	_add("quit", [KEY_ESCAPE], [], [])
+	var alt_enter := InputEventKey.new()
+	alt_enter.keycode = KEY_ENTER
+	alt_enter.alt_pressed = true
+	InputMap.action_add_event("fullscreen", alt_enter)
+	var config := ConfigFile.new()
+	if FileAccess.file_exists(OPTIONS) and config.load(OPTIONS) == OK:
+		apply_keyboard(config)
+
+
+static func apply_keyboard(config: ConfigFile) -> void:
+	var assigned := []
+	for action: String in ACTION_NAMES:
+		var keys: Array = default_keys[action]
+		var saved = config.get_value("keyboard", action, keys)
+		if saved is Array and saved.size() == keys.size() and saved.all(func(k): return k is int and k > 0):
+			keys = saved
+		_replace_keyboard(action, keys)
+		assigned.append_array(keys)
+	# The spell testing room also uses two spare art actions. Free their keys for the campaign.
+	for action: String in UNUSED_ART_ACTIONS:
+		_replace_keyboard(action, default_keys[action].filter(func(k): return k not in assigned))
+	revision += 1
+
+
+static func _replace_keyboard(action: String, keys: Array) -> void:
+	Input.action_release(action)
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			InputMap.action_erase_event(action, event)
+	for key: int in keys:
+		var event := InputEventKey.new()
+		event.physical_keycode = key as Key
+		InputMap.action_add_event(action, event)
+
+
+static func keyboard_keys(action: String) -> Array:
+	var keys := []
+	if not InputMap.has_action(action):
+		return keys
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			keys.append(event.physical_keycode)
+	return keys
+
+
+static func key_name(key: Key) -> String:
+	if OS.has_feature("web") or DisplayServer.get_name() == "headless":
+		return OS.get_keycode_string(key)
+	var label := DisplayServer.keyboard_get_keycode_from_physical(key)
+	return OS.get_keycode_string(key if label == KEY_NONE else label)
+
+
+static func key_conflict(action: String, slot: int, key: Key) -> String:
+	if key in [KEY_NONE, KEY_ESCAPE, KEY_TAB, KEY_ENTER, KEY_KP_ENTER, KEY_META]:
+		return "That key is reserved for menus."
+	for other: StringName in InputMap.get_actions():
+		if other.begins_with("ui_") or other in UNUSED_ART_ACTIONS:
+			continue
+		var index := 0
+		for event in InputMap.action_get_events(other):
+			if event is InputEventKey:
+				if event.physical_keycode == key and not (other == action and index == slot):
+					return "%s is already bound to %s." % [key_name(key), ACTION_NAMES.get(other, other.capitalize())]
+				index += 1
+	return ""
+
+
+static func hint(template: String) -> String:
+	# Use the familiar tutorial alias where available. Otherwise display the player's replacement.
+	var preferred := {"left": KEY_A, "right": KEY_D, "up": KEY_W, "down": KEY_S,
+			"jump": KEY_SPACE, "dash": KEY_SHIFT, "attack": KEY_J, "cast": KEY_L}
+	for action: String in preferred:
+		var token := "{" + action + "}"
+		if token in template:
+			var keys := keyboard_keys(action)
+			var key: Key = preferred[action]
+			if not keys.is_empty() and key not in keys:
+				var index: int = default_keys[action].find(key)
+				key = keys[clampi(index, 0, keys.size() - 1)]
+			template = template.replace(token, key_name(key))
+	return template
+
+
+
+static func _add(action: String, keys: Array, buttons: Array, axes: Array) -> void:
+	if ACTION_NAMES.has(action) or action in UNUSED_ART_ACTIONS:
+		default_keys[action] = keys.duplicate()
+	if InputMap.has_action(action):
+		InputMap.erase_action(action)
+	InputMap.add_action(action, STICK_DEADZONE)
+	for k in keys:
+		var e := InputEventKey.new()
+		e.physical_keycode = k
+		InputMap.action_add_event(action, e)
+	for b in buttons:
+		var e := InputEventJoypadButton.new()
+		e.button_index = b
+		e.device = -1
+		InputMap.action_add_event(action, e)
+	for a in axes:
+		var e := InputEventJoypadMotion.new()
+		e.axis = a[0]
+		e.axis_value = a[1]
+		e.device = -1
+		InputMap.action_add_event(action, e)
