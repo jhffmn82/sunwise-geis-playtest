@@ -1,0 +1,34 @@
+{
+ "_what": "spring_02 (greybox spring_02, the greybox chat's): 422 by 34 blocks. Spring 02, the brook: water, stones, vines in a row, a slope (tools/room_spring_02.py writes this file). Its map is read where the greybox keeps it. No run of hers crosses it (the recordings stop at x 18037), so its recording is a camera pass along the highest top (fly.json; clips are rendered with hide=girl). Written by out/port/make_spring_open.py.",
+ "biome": "spring",
+ "finish_vine_tips": true,
+ "paint_patches": {"play": [{"file": "brook_flower_step.png", "pos": [5126, 1598]}]},
+ "keep_bank_growth": true,
+ "grass_ledge_scale": 0.0,
+ "grass_accents": "levels/rooms/spring_02/grass_accents.json",
+ "painted_boughs": "levels/kits/spring/boughs/brook.json",
+ "map": "greybox/levels/spring_02.txt",
+ "recording": {
+  "file": "levels/rooms/spring_02/fly.json"
+ },
+ "tuning": "greybox/tuning.cfg",
+ "features": {
+  "18,28": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "30,28": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "70,28": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "147,26": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "136,16": "- The SLANTING grey edge is a SLOPE: one smooth, straight hillside at exactly the LAYOUT's angle, from its high top to its foot, capped along its whole length with the same moss and short new grass as the tops. No steps, no ledges and no rocks break it: she slides down it.",
+  "134,14": "- The SLANTING grey edge is a SLOPE: one smooth, straight hillside at exactly the LAYOUT's angle, from its high top to its foot, capped along its whole length with the same moss and short new grass as the tops. No steps, no ledges and no rocks break it: she slides down it.",
+  "150,26": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "185,26": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "243,26": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "293,26": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "300,26": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "353,18": "- Each dark gap in the ground that has grey on both sides and grey beneath it is a POOL of the brook: leave it fully TRANSPARENT down to the grey beneath; the water is added in the game, so paint none in it. The rock beside a pool keeps its moss cap on top like every other top, and its face down into the pool is wet rock.",
+  "421,16": "- The narrow GREY strip that runs up the right edge of the picture is the wall the room ends at: a sheer face of rock from the ground at its foot to its top, running out of the right edge of the picture.",
+  "421,2": "- The narrow GREY strip that runs up the right edge of the picture is the wall the room ends at: a sheer face of rock from the ground at its foot to its top, running out of the right edge of the picture.",
+  "335,9": "- The tall narrow GREY block that stands apart in the open air and stops one block short of the ground beneath it is a great standing stone of the same rock, hung thick with moss: sheer on both sides, a flat moss-capped top at exactly the LAYOUT's height, a flat, rough underside. The low gap between its underside and the ground beneath is OPEN AIR, the full width of the stone: TRANSPARENT, nothing in it, nothing hanging into it. She slides through that gap.",
+  "225,20": "- The GREY slab that floats in the open air, touching nothing, is a long slab of the same rock: a flat moss-capped top at exactly the LAYOUT's height, sheer ends, a ragged underside, and open air (TRANSPARENT) all round it and beneath it.",
+  "404,12": "- The long thin GREY strip high on the right, one block thick, is a long flat shelf of rock that runs into the wall on the right: a flat moss-capped top along its whole length, a rough underside, and open air (TRANSPARENT) beneath it down to the ground below."
+ }
+}
