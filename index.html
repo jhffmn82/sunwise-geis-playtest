@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Spring Walk · Sunwise Geis</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme:dark; background:#191913; color:#f5ecd9; font:16px system-ui,sans-serif }
+    * { box-sizing:border-box } body { margin:0; min-height:100vh; background:radial-gradient(at top left,#343927,transparent 65%) }
+    main { width:min(100%,max(68vw,calc((100dvh - 148px)*16/9 + 36px)),1520px); margin:auto; padding:16px 18px }
+    header,footer,nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px }
+    header { justify-content:space-between; margin-bottom:14px } h1 { margin:0; font:normal clamp(26px,3vw,40px) Georgia,serif }
+    header small { font:small-caps 16px Georgia,serif; color:#d9bf84; letter-spacing:.09em }
+    a,button { color:#edce92; text-underline-offset:.25em; font-size:14px }
+    #record { border:1px solid #bda36e; border-radius:5px; background:#292b21; font:inherit; font-size:14px }
+    #record:disabled { opacity:.55; cursor:default }
+    #record[aria-pressed=true] { color:white; border-color:#e2aa82; background:#71362c }
+    .stage { aspect-ratio:16/9; display:grid; background:#211d15; box-shadow:0 0 0 1px #dbca9c40 }
+    canvas,.loading { grid-area:1/1; width:100%; height:100%; min-width:0; min-height:0 }
+    canvas { outline:none; touch-action:none } .loading { display:grid; place-content:center; text-align:center; gap:12px; padding:16px; background:linear-gradient(#17161080,#171610e8),url('engine/brook.webp') center/cover }
+    [hidden] { display:none } progress { width:min(250px,65vw); margin:auto; accent-color:#d9bf84 } button { justify-self:center; padding:.5em 1em; cursor:pointer }
+    footer { justify-content:center; padding-top:13px; font-size:14px; color:#d6cebd } kbd { font:inherit; font-weight:650; color:#fff4d8 }
+    @media(max-width:700px){main{padding-inline:10px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header><div><small>Sunwise Geis</small><h1>The Spring Walk</h1></div>
+      <nav aria-label="Starting locations"><a href="?">Start the walk</a><a href="?level=b1_border&amp;start=fire">Bealtaine’s fire</a></nav>
+      <div><button id="record" type="button" disabled aria-pressed="false">Record run</button>
+        <a id="save-run" hidden>Save last recording</a> <small id="record-note" role="status"></small></div>
+    </header>
+    <div class="stage">
+      <canvas id="canvas" width="960" height="540" tabindex="0" aria-label="The Spring Walk game"></canvas>
+      <div class="loading"><span role="status">Loading Spring…</span><progress aria-label="Game download progress"></progress><button hidden>Try again</button><noscript>Enable JavaScript to play.</noscript></div>
+    </div>
+    <footer><span><kbd>← →</kbd> Move</span><span><kbd>↓</kbd> Slide / crawl</span><span><kbd>Space</kbd> Jump twice, hold to glide</span>
+      <span><kbd>Shift</kbd> Dash</span><span><kbd>J</kbd> Attack</span><span><kbd>L</kbd> Flame</span><span><kbd>R</kbd> Restart room</span></footer>
+  </main>
+  <script src="engine/brook.js"></script>
+  <script>
+    const config = {"executable": "engine/brook", "mainPack": "spring-70c4dad97ff5.pck", "canvasResizePolicy": 0, "fileSizes": {"spring-70c4dad97ff5.pck": 44420624, "engine/brook.wasm": 39514754}};
+    const packs = {"tutorial": "tutorial-91b236d2e4cd.zip", "spring_01": "spring_01-5f7dad35ad83.zip", "spring_02": "spring_02-b599f8db3702.zip", "spring_03": "spring_03-d50f429c547d.zip", "spring_04": "spring_04-0a2cfe232488.zip", "spring_05": "spring_05-4c7c86f42eeb.zip", "spring_wave_01": "spring_wave_01-e8f4d804af45.zip", "b1_roots": "b1_roots-afd26a7d7f1a.zip", "b1_warren": "b1_warren-b30ebdb25fec.zip", "b1_ledges": "b1_ledges-8b6f25a4b9f9.zip", "b1_deep": "b1_deep-eb943d9cc554.zip", "b1_wave_02": "b1_wave_02-3bd58b037973.zip", "b1_wave_03": "b1_wave_03-a42d62342bad.zip", "b1_wave_04": "b1_wave_04-72853647ffbe.zip", "b1_wave_05": "b1_wave_05-bbc2aa85c667.zip", "b1_wave_06": "b1_wave_06-b7b88354fc64.zip", "b1_purse": "b1_purse-6c22d20ac5ae.zip", "b1_spring": "b1_spring-a87dd93c2a5e.zip", "b1_market": "b1_market-356e6409bfa4.zip", "friend_spring_briar_nurse": "friend_spring_briar_nurse-5934f586d317.zip", "friend_spring_budwick": "friend_spring_budwick-cccd644272d2.zip", "friend_spring_petalveil": "friend_spring_petalveil-7666c8343e8c.zip", "friend_spring_rainbell_hopper": "friend_spring_rainbell_hopper-47e510ceb6a2.zip", "elite_spring": "elite_spring-85944b0e2071.zip", "boss_spring": "boss_spring-9c6d82a88a04.zip", "b1_border": "b1_border-9b4e399472f2.zip", "rival": "rival-09c633be53e6.zip"};
+    const canvas = document.querySelector("canvas"), loading = document.querySelector(".loading");
+    const status = loading.querySelector('[role="status"]'), progress = document.querySelector("progress"), retry = loading.querySelector("button");
+    const engine = new Engine(config), copied = new Set();
+    const params = new URLSearchParams(location.search), room = params.get("level");
+    const rival = params.get("rival") || (room === "rival" ? "1" : "");
+    const roomName = room && room !== "rival" && Object.hasOwn(packs, room) ? room : null;
+    config.args = ["--", ...(rival ? ["--floor","web","--release","--rival",rival] :
+      roomName ? ["--level",roomName] : ["--floor","web","--release"])];
+    // The Swan Mere is room seven on the full walk, including the tutorial and reward rooms.
+    if (!rival && !roomName && params.get("start") === "swans") config.args.push("--room","7");
+    if (roomName === "b1_border" && params.get("start") === "fire") config.args.push("--start","21,10");
+    if (roomName === "spring_03" && params.get("start") === "barrier") config.args.push("--start","237,21");
+    const record = document.querySelector("#record"), saveRun = document.querySelector("#save-run");
+    const recordNote = document.querySelector("#record-note");
+    const canRecord = typeof MediaRecorder !== "undefined" && typeof canvas.captureStream === "function";
+    if (!canRecord) recordNote.textContent = "Recording unavailable in this browser.";
+
+    // Godot sends its mixer to Web Audio's speaker destination. Remember those outputs
+    // so we can tap the game mix on demand without asking for a microphone or screen.
+    const mixOutputs = new Set();
+    if (canRecord && window.AudioNode) {
+      const connect = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function(destination, ...args) {
+        const result = connect.call(this, destination, ...args);
+        if (destination === this.context.destination) mixOutputs.add(this);
+        return result;
+      };
+    }
+
+    let recorder = null;
+    function stopRecording() {
+      if (recorder?.state === "recording") {
+        record.disabled = true;
+        recorder.stop();
+      }
+    }
+    record.onclick = async () => {
+      canvas.focus();
+      if (recorder) { stopRecording(); return; }
+      record.disabled = true;
+      record.textContent = "Starting recording…";
+      const chunks = [], taps = [];
+      let stream, timer, drawHandle;
+      function cleanup() {
+        clearInterval(timer);
+        cancelAnimationFrame(drawHandle);
+        for (const [node, tap] of taps) {
+          try { node.disconnect(tap); } catch {}
+        }
+        stream?.getTracks().forEach(track => track.stop());
+        recorder = null;
+        record.textContent = "Record run";
+        record.setAttribute("aria-pressed", "false");
+        record.disabled = !canvas.dataset.room;
+      }
+      try {
+        // A 2D copy provides frames even when the WebGL canvas uses a transient back buffer.
+        const surface = document.createElement("canvas");
+        surface.width = canvas.width;
+        surface.height = canvas.height;
+        const pixels = surface.getContext("2d", {alpha:false});
+        let nextFrame = 0;
+        function draw(now) {
+          if (now >= nextFrame) {
+            pixels.drawImage(canvas, 0, 0);
+            nextFrame = now + 1000/30 - 2;
+          }
+          drawHandle = requestAnimationFrame(draw);
+        }
+        stream = surface.captureStream(30);
+        draw(performance.now());
+        const outputs = [...mixOutputs].filter(node => node.context.state !== "closed");
+        if (outputs.length) {
+          const context = outputs[outputs.length - 1].context;
+          if (context.state === "suspended") {
+            await Promise.race([context.resume().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1500))]);
+          }
+          if (context.state === "running") {
+            const tap = context.createMediaStreamDestination();
+            stream.addTrack(tap.stream.getAudioTracks()[0]);
+            for (const node of outputs.filter(node => node.context === context)) {
+              node.connect(tap);
+              taps.push([node, tap]);
+            }
+          }
+        }
+        const type = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t));
+        const capture = new MediaRecorder(stream, {...(type && {mimeType:type}), videoBitsPerSecond:2400000});
+        const room = canvas.dataset.room, start = new Date();
+        capture.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        capture.onstop = () => {
+          cleanup();
+          if (!chunks.length) { recordNote.textContent ||= "No video was captured."; return; }
+          const mime = capture.mimeType || chunks[0].type;
+          if (saveRun.href) URL.revokeObjectURL(saveRun.href);
+          saveRun.href = URL.createObjectURL(new Blob(chunks, {type:mime}));
+          saveRun.download = room + "-" + start.toISOString().replace(/[:.]/g, "-") + (mime.includes("mp4") ? ".mp4" : ".webm");
+          saveRun.hidden = false;
+          saveRun.click();
+        };
+        capture.onerror = e => { recordNote.textContent = e.error?.message || "Recording interrupted."; };
+        recorder = capture;
+        recordNote.textContent = taps.length ? "" : "Video only";
+        record.setAttribute("aria-pressed", "true");
+        const started = performance.now();
+        function tick() {
+          const secs = Math.floor((performance.now()-started)/1000);
+          record.textContent = "Stop recording · " + Math.floor(secs/60) + ":" + String(secs%60).padStart(2,"0");
+        }
+        // Some encoders warm up asynchronously, particularly on laptops using software rendering.
+        capture.onstart = () => {
+          if (capture.state !== "recording") return;
+          record.disabled = false;
+          tick();
+          timer = setInterval(tick, 500);
+        };
+        capture.start(1000);
+      } catch {
+        cleanup();
+        recordNote.textContent = "Couldn’t start recording. Try again.";
+      }
+    };
+    function springError(message, again = () => location.reload()) {
+      loading.hidden = false; progress.hidden = true; status.textContent = message;
+      retry.hidden = false; retry.onclick = again;
+    }
+    async function fetchSpringRoom(name) {
+      window.springFiles = null;
+      const files = [["spring_04","b1_ledges"].includes(name) ? packs.rival : null, packs[name]].filter(Boolean);
+      loading.hidden = false; progress.hidden = false; progress.removeAttribute("value"); retry.hidden = true;
+      status.textContent = "Opening the room…";
+      try {
+        await Promise.all(files.map(async file => {
+          if (copied.has(file)) return;
+          const response = await fetch(file);
+          if (!response.ok) throw Error("Room download failed");
+          engine.copyToFS("/tmp/" + file, new Uint8Array(await response.arrayBuffer()));
+          copied.add(file);
+        }));
+        window.springFiles = JSON.stringify(files.map(file => "/tmp/" + file));
+      } catch (error) {
+        springError("Couldn’t download this room. Your walk is still here.", () => fetchSpringRoom(name));
+      }
+    }
+    function springReady(name) {
+      canvas.dataset.room = name;
+      if (!recorder) record.disabled = !canRecord;
+      loading.hidden = true;
+      canvas.focus();
+    }
+    async function play() {
+      const missing = Engine.getMissingFeatures({threads:false});
+      if (missing.length) throw Error("Your browser needs " + missing.join(", ") + " to play.");
+      await engine.startGame({...config, canvas,
+        onProgress(loaded,total){if(total>0){progress.max=total;progress.value=loaded;}},
+        onExit(){delete canvas.dataset.room; record.disabled = true; stopRecording(); springError("The game has closed. Reload to play again.");}
+      });
+    }
+    play().catch(error => springError(error.message || String(error)));
+  </script>
+</body>
+</html>
