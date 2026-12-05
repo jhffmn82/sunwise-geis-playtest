@@ -19,6 +19,7 @@ from pathlib import Path
 
 import requests
 from PIL import Image
+from asset_plan import actor_roots, inspect_game
 from build import (
     CACHE,
     HERE,
@@ -364,8 +365,13 @@ def run(local):
     publisher_version = publisher_sources()
     if not local:
         check_destination()
-    snapshot = {p: stat(p) for p in inputs()}
-    index, packs = build()
+    source_snapshot = {p: stat(p) for p in inputs()}
+    catalog = inspect_game()
+    roots = actor_roots(catalog)
+    snapshot = {p: stat(p) for p in inputs(roots)}
+    if any(snapshot.get(p) != stamp for p, stamp in source_snapshot.items()):
+        raise WorkspaceChanged("Game files changed during asset inspection.")
+    index, packs = build(catalog)
     entry(index, "packs/")
     shaders = {}
     with serve() as url:
@@ -402,7 +408,7 @@ def run(local):
         parent = open_branch(work, "main")
         if not parent:
             raise RuntimeError("Existing playtest branch is missing.")
-        if publisher_version != publisher_sources() or snapshot != {p: stat(p) for p in inputs()}:
+        if publisher_version != publisher_sources() or snapshot != {p: stat(p) for p in inputs(roots)}:
             raise WorkspaceChanged(
                 "Game files changed during staging. Rebuilding the updated workspace."
             )
@@ -415,6 +421,9 @@ def run(local):
             "web_image.gd",
             "web_poses.gd",
             "poses.py",
+            "inspect_assets.gd",
+            "asset_plan.py",
+            "test_asset_plan.py",
             "swan_sheets.py",
             "swan_test.gd",
             "web_swans.gd",

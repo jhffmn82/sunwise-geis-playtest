@@ -6,7 +6,26 @@ static func bearer(node: Node, group: String) -> String:
 		return character if not character.is_empty() else "autumn"
 	return str(load("res://scripts/season_visit.gd").chosen_bearer())
 
+static func sync_items(include_starter := false) -> void:
+	var rewards = load("res://scripts/b1_rewards.gd")
+	var items: Array = rewards.trinkets.duplicate()
+	if include_starter and load("res://scripts/campaign_save.gd").service_unlocked("Old runner"):
+		var starter: String = rewards.starter_trinket()
+		if not starter.is_empty() and not items.has(starter):
+			items.append(starter)
+	items.sort()
+	JavaScriptBridge.get_interface("window").setCampaignItems(JSON.stringify(items))
+
+static func sync_spells(character: String) -> void:
+	var school: Dictionary = load("res://scripts/almanac.gd").SCHOOLS[character]
+	var owned = load("res://scripts/%s.gd" % school.script).get(school.owned)
+	var active: String = load("res://scripts/spells.gd").spell
+	JavaScriptBridge.get_interface("window").setCampaignSpells(character, active, JSON.stringify(owned))
+
 static func wait_for_exit(node: Node, group: String) -> bool:
+	sync_items(not node.has_method("road_character"))
+	if node.has_method("road_character"):
+		sync_spells(bearer(node, group))
 	var tree := node.get_tree()
 	preload("res://scripts/web_rooms.gd").install(tree)
 	var page := JavaScriptBridge.get_interface("window")

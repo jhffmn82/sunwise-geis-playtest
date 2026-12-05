@@ -1,7 +1,7 @@
 // Prepare only the destinations advertised by the campaign. Godot owns the detached nodes.
 let routeEpoch=0, routeBytes=0, decoder=null, pendingJob=null, finishJob=null;
 const routePlans=new Map(), routeFiles=new Map(), decodeQueue=[];
-let preparing=false, roomSizes=null, paintSizes=null, enemyLayout=null;
+let preparing=false, roomSizes=null, paintSizes=null;
 const commonRoadArt=new Set();
 const enemyOwners=new Map();
 window.enemyPageMiss=path=>{
@@ -15,7 +15,7 @@ function keepEnemyRooms(rooms){
     if(!owners.size)enemyOwners.delete(path);
   }
 }
-let enemyPageSizes=null,swanFrames=null;
+let enemyPageSizes=null;
 const hearthPictures=new Map();
 window.noteHearthPicture=(path,mipmaps)=>{
   const file=path.replace(/^\/campaign\//,"");
@@ -122,10 +122,7 @@ function roomTextures(map){
 }
 async function* planRoom(room,token){
   if(room==="hearth"){
-    // Only models this build actually read in the hearth smoke run.
-    const traced=new Set(build.hearth||[]);
-    for(const path of Object.keys(manifest.files).filter(p=>p.startsWith("hearth/models/") && p.endsWith(".glb"))){
-      if(!traced.has(manifest.files[path][0]) || manifest.files[path.replace(/\.glb$/,"-low.glb")])continue;
+    for(const path of manifest.assetPlan.hearth.models){
       await pinFile(path,token);
       yield {type:"model",room,file:"/campaign/"+path};
     }
@@ -147,14 +144,13 @@ async function* planRoom(room,token){
   const map=raw?JSON.parse(new TextDecoder().decode(raw)):null;
   const painted=Boolean(map && (manifest.files[dir+"sky.png"] || manifest.files[dir+"backdrop.png"]));
   yield {type:"geometry",room,painted,labels:!/(^|_)(summer|autumn|winter)(_|$)/.test(room)};
-  const season=room.split("_").find(part=>["spring","summer","autumn","winter","night"].includes(part))||"spring";
-  const track=manifest.files["audio/music/"+season+".ogg"]?season:"spring";
-  const music="audio/music/"+track+".ogg";
+  const music=manifest.assetPlan.rooms[room].music;
+  const track=music.split("/").pop().replace(/\.ogg$/,"");
   if(window.preparedTrack!==track && manifest.files[music]){
     await pinFile(music,token);
     yield {type:"music",room,track,file:"/campaign/"+music};
   }
-  const wheel="greybox/art/spells2x/fire-wheel-painted-v2.png";
+  const wheel=manifest.assetPlan.wheel;
   if(!window.roadWheelReady && manifest.files[wheel]){
     await pinFile(wheel,token);
     yield {type:"wheel",room};
@@ -190,9 +186,12 @@ async function* planRoom(room,token){
     }
     yield {type:"assemble",room};
   }
-  enemyLayout??=JSON.parse(manifest.bootstrap["greybox/web_enemies.json"]);
+  return yield* planActors(room,token);
+}
+async function* planActors(room,token){
+  const plan=window.inspectCampaignAssets(room);
   enemyPageSizes??=JSON.parse(manifest.bootstrap["greybox/web_enemy_pages.json"]);
-  if(manifest.rivals.includes(room)){
+  if(plan.room.rival){
     const poses=JSON.parse(manifest.bootstrap["greybox/web_poses.json"])["art/rival"];
     for(const file of new Set(Object.values(poses).map(row=>row[0]))){
       if(!enemyOwners.has(file)){
@@ -204,13 +203,8 @@ async function* planRoom(room,token){
     }
   }
   const pages=new Set();
-  for(const base of manifest.casts?.[room]||[]){
-    let frames=enemyLayout[base];
-    if(base==="enemies/briar_swans/set"){
-      swanFrames??=JSON.parse(manifest.bootstrap["greybox/web_swans.json"]);
-      frames=swanFrames;
-    }
-    for(const row of Object.values(frames||{}))pages.add(row[0]);
+  for(const base of plan.sets){
+    for(const file of manifest.assetPlan.pages[base])pages.add(file);
   }
   for(const file of pages){
     if(!enemyOwners.has(file)){
@@ -234,6 +228,9 @@ async function runPlans(){
       try{
         const {value:job,done}=await plan.tasks.next();
         if(token!==routeEpoch)continue;
+        if(done && job!==false && plan.version!==kitVersion && manifest.assetPlan.rooms[plan.room]){
+          plan.version=kitVersion;plan.tasks=planActors(plan.room,token);decodeQueue.push(plan);continue;
+        }
         if(done){plan.ready=job!==false;if(!plan.ready)plan.error=Error("Destination unavailable: "+plan.room);continue;}
         if(job.path){
           let data;
@@ -255,6 +252,6 @@ async function runPlans(){
 }
 function prepareRoomAhead(room){
   if(routePlans.has(room))return;
-  const plan={room,token:routeEpoch,ready:false,tasks:planRoom(room,routeEpoch)};
+  const plan={room,token:routeEpoch,version:kitVersion,ready:false,tasks:planRoom(room,routeEpoch)};
   routePlans.set(room,plan);decodeQueue.push(plan);runPlans();
 }

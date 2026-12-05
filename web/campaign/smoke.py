@@ -58,9 +58,7 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
             f"--user-data-dir={profile}",
             "--no-first-run",
             "--no-default-browser-check",
-            "--use-angle=d3d11"
-            if capture_shaders or swan_destination or practice_flow
-            else "--use-angle=swiftshader",
+            "--use-angle=swiftshader" if os.getenv("SUNWISE_CHROME_SOFTWARE") == "1" else "--use-angle=d3d11",
             "--enable-unsafe-swiftshader",
             "--autoplay-policy=no-user-gesture-required",
             "--window-size=1280,800",
@@ -116,6 +114,7 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                                 print(message[:400], flush=True)
                             if (
                                 "ERROR:" in message
+                                or "TypeError:" in message
                                 or "Parse Error" in message
                                 or "Aborted(" in message
                             ):
@@ -175,6 +174,8 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
 
                 await call("Runtime.enable")
                 await call("Page.enable")
+                if room:
+                    await call("Page.addScriptToEvaluateOnNewDocument", {"source": "window.auditEnemyReads=new Set();"})
                 if practice_flow:
                     await call("Page.addScriptToEvaluateOnNewDocument", {"source": PRACTICE_DRIVER})
                 if capture_shaders:
@@ -241,6 +242,11 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                     return
                 if room:
                     await scene(room + "-ready")
+                    await evaluate("""window.frameSample=[]; window.samplingFrames=true;
+                        requestAnimationFrame(function tick(t) {
+                            frameSample.push(t);
+                            if(window.samplingFrames)requestAnimationFrame(tick);
+                        }); true""")
                     for code in (39, 37):
                         keyname = "ArrowRight" if code == 39 else "ArrowLeft"
                         event = {
@@ -256,6 +262,16 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                     if failures:
                         raise RuntimeError(failures[0])
                     packs = await evaluate("[...roadReads].sort()")
+                    unexpected = await evaluate("[...auditEnemyReads].filter(base=>!inspectCampaignAssets(activeGroup).sets.includes(base))")
+                    if unexpected:
+                        raise RuntimeError("Actor art outside the room and equipment plan: "+", ".join(unexpected))
+                    sample = await evaluate("""(() => {
+                        window.samplingFrames=false;
+                        const times=frameSample.slice(1).map((t,i)=>t-frameSample[i]).sort((a,b)=>a-b);
+                        return {frames:times.length, fps:Math.round(1000*times.length/(frameSample.at(-1)-frameSample[0])),
+                            p95ms:Math.round(times[Math.floor(times.length*.95)]), unplanned:campaignAssetMisses.filter(x=>x.room===activeGroup).map(x=>x.path)};
+                    })()""")
+                    print("Chrome movement sample", room, sample, flush=True)
                     if await evaluate("window.enemyPageMisses || 0"):
                         raise RuntimeError("Enemy frames were still loading in "+room)
                     return (
@@ -268,14 +284,25 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                     raise RuntimeError("Browser loaded a different revision.")
                 missing = await evaluate("""(() => {
                   const missing = [];
+                    const fixture=Object.keys(manifest.assetPlan.rooms).find(key=>{
+                      const room=manifest.assetPlan.rooms[key];
+                      return !room.offers.length && !room.sets.includes("enemies/crow/set");
+                    });
+                    const saved=[...equippedItems];
+                    window.setCampaignItems(JSON.stringify(["the Crows"]));
+                    if(!window.inspectCampaignAssets(fixture,"winter").sets.includes("enemies/crow/set"))
+                      missing.push("equipped companion");
+                    window.setCampaignItems(JSON.stringify(saved));
+                    if(!saved.length && window.inspectCampaignAssets(fixture).sets.includes("enemies/crow/set"))
+                      missing.push("unequipped companion");
                   for (const [room, kind] of [["boss_summer","straw_knight"],["boss_autumn","crow"]])
-                    if (!manifest.casts[room].includes("enemies/"+kind+"/set")) missing.push(room+"/"+kind);
+                    if (!manifest.assetPlan.rooms[room].sets.includes("enemies/"+kind+"/set")) missing.push(room+"/"+kind);
                   const poses=JSON.parse(manifest.bootstrap["greybox/web_poses.json"]);
                   for (const [bearer,base,id] of [["autumn","art/her","fire1/000"],
                       ["spring","art/characters/spring","run_cut/009"]]) {
                     const sheet=poses[base]?.[id]?.[0];
                     const path=sheet ? sheet.replace("res://","greybox/") : "greybox/"+base+"/"+id+".png";
-                    if (!manifest.locomotion[bearer]?.includes(manifest.files[path]?.[0])) missing.push(path);
+                    if (!manifest.assetPlan.schools[bearer].packs?.includes(manifest.files[path]?.[0])) missing.push(path);
                   }
                   return missing;
                 })()""")

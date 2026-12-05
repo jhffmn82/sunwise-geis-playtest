@@ -26,14 +26,10 @@ MOVES = {
 }
 
 
-def bake(root, cache, packs, sources, manifest):
+def bake(root, cache, packs, sources, manifest, characters):
     folder = cache / "pose-atlases-v1"
     folder.mkdir(exist_ok=True)
     poses = {}
-    characters = [
-        "greybox/art/her",
-        *(f"greybox/art/characters/{k}" for k in ("spring", "summer", "winter")),
-    ]
     effects = json.loads((root / "greybox/art/fx2x/fx.json").read_bytes())
     rival_moves = [
         "stand",
@@ -56,7 +52,7 @@ def bake(root, cache, packs, sources, manifest):
         "aircut",
         "plunge",
     ]
-    actors = [(base, MOVES, 1) for base in characters]
+    actors = [(base, MOVES, 1) for base in sorted(characters - {"greybox/art/rival"})]
     actors.extend(
         [("greybox/art/fx2x", effects, 2), ("greybox/art/rival", rival_moves, 1)]
     )

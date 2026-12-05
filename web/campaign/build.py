@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
+from asset_plan import actor_roots, compile_plan, inspect_game
 from poses import bake, bundle_sheets
 from swan_sheets import bake_set, bake_swans
 
@@ -36,7 +37,7 @@ class WorkspaceChanged(RuntimeError):
     pass
 
 
-def inputs():
+def inputs(extra_roots=()):
     files = set()
 
     def add(pattern, extensions=None):
@@ -102,6 +103,8 @@ def inputs():
         target = json.loads(p.read_bytes()).get("set", "")
         if target and target.startswith("enemies/") and ".." not in Path(target).parts:
             add(target + "/**/*", MEDIA)
+    for directory in extra_roots:
+        add(directory + "/**/*", MEDIA)
     for room in ROOT.glob("levels/rooms/*/build"):
         if (ROOT / "greybox/levels" / (room.parent.name + ".txt")).is_file():
             prefix = room.relative_to(ROOT).as_posix() + "/"
@@ -148,9 +151,10 @@ def script_adapter(name, data):
         text = text.replace(old, new)
 
     if name == "greybox/scripts/main.gd":
+        change("var err := Almanac.learn(spell_bearer, key)", 'preload("res://scripts/web_loading.gd").sync_spells(spell_bearer)\n\t\tvar err := Almanac.learn(spell_bearer, key)')
         change(
             'if opts.has("review-fire") and floor_rooms.is_empty() and season(level_name) == "night":',
-            'JavaScriptBridge.get_interface("window").campaignRoadReady(level_name)\n\tif opts.has("review-fire") and floor_rooms.is_empty() and season(level_name) == "night":',
+            'preload("res://scripts/web_loading.gd").sync_spells(spell_bearer)\n\tJavaScriptBridge.get_interface("window").campaignRoadReady(level_name)\n\tif opts.has("review-fire") and floor_rooms.is_empty() and season(level_name) == "night":',
         )
         change(
             'OS.has_feature("web") or not FileAccess.file_exists',
@@ -335,6 +339,9 @@ func _warm_web_guards() -> void:
     elif name == "greybox/scripts/sound.gd":
         change("AudioStreamOggVorbis.load_from_file(ogg)", 'preload("res://scripts/web_rooms.gd").music(ogg)')
     elif name == "greybox/scripts/b1_rewards.gd":
+        change('main.combat.flames = mini(new_max, main.combat.flames + maxi(0, new_max - old_max))',
+               'main.combat.flames = mini(new_max, main.combat.flames + maxi(0, new_max - old_max))\n\tpreload("res://scripts/web_loading.gd").sync_items()')
+        change('file.store_string(JSON.stringify(key))\n\tfile.flush()', 'file.store_string(JSON.stringify(key))\n\tfile.flush()\n\tpreload("res://scripts/web_loading.gd").sync_items(true)')
         change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read("res://art/pickups/%s.png" % k))', 'preload("res://scripts/web_rooms.gd").art("res://art/pickups/%s.png" % k)')
     elif name == "greybox/ui/ui.gd":
         change("if not tex.has(name):", 'if name in ["box", "tab", "pip-flame", "ring"]:\n\t\treturn preload("res://scripts/web_rooms.gd").art(ART + name + ".png")\n\tif not tex.has(name):')
@@ -345,7 +352,7 @@ func _warm_web_guards() -> void:
         end = text.index("\t_pack = ", begin)
         wheel = text[begin:end]
         text = text[:begin] + "\tprepare_web_wheel()\n" + text[end:]
-        text += '\nstatic func prepare_web_wheel() -> void:\n\tif _painted_fire_wheel != null:\n\t\treturn\n\tvar dir := ProjectSettings.globalize_path("res://art/spells2x")\n' + wheel
+        text += '\nstatic func prepare_web_wheel() -> void:\n\tif _painted_fire_wheel != null:\n\t\treturn\n' + wheel
         change("func _measure_wheel_contact(", "static func _measure_wheel_contact(")
         change('if m.level_name != "tutorial":\n\t\t\tfor i in arr.size():\n\t\t\t\tframe(name, i)', "")
         change("var _rival := {}", "static var _rival := {}")
@@ -388,7 +395,7 @@ func _warm_web_guards() -> void:
         change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(file))', 'preload("res://scripts/web_enemy_art.gd").texture(file)')
         if name.endswith("boss_winter.gd"):
             change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(sd.path_join(k + ".png")))', 'preload("res://scripts/web_enemy_art.gd").texture(sd.path_join(k + ".png"))')
-    elif name in ("greybox/scripts/kinds/robins.gd","greybox/scripts/kinds/evergreen.gd"):
+    elif name in ("greybox/scripts/kinds/robins.gd","greybox/scripts/kinds/evergreen.gd","greybox/scripts/crow_companion.gd"):
         change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(path))', 'preload("res://scripts/web_enemy_art.gd").texture(path)')
     elif name == "greybox/scripts/bosses/creeper_art.gd":
         change('ImageTexture.create_from_image(ART.picture("creeper/%s.png" % k))', 'preload("res://scripts/web_enemy_art.gd").texture(ART.dir().path_join("creeper/%s.png" % k))')
@@ -586,123 +593,9 @@ def convert(name, data):
     return data, False
 
 
-def enemy_folders():
-    sets_source = (ROOT / "greybox/scripts/painted_enemy.gd").read_text(encoding="utf8")
-    body = sets_source.split("const SETS := {", 1)[1].split("}", 1)[0]
-    kinds = dict(re.findall(r'(\w+)\s*=\s*"([^"]+)"', body))
-    kinds.update(armoured=kinds["great"], brute=kinds["great"])
-    folders = {}
-    for kind, folder in kinds.items():
-        accepted = ROOT / "enemies" / folder / "accepted/sha1.json"
-        folders[kind] = (
-            json.loads(accepted.read_bytes()).get("set", "enemies/" + folder + "/set")
-            if accepted.is_file()
-            else "enemies/" + folder + "/set"
-        )
-    for source in (ROOT/"greybox/scripts/kinds").glob("*.gd"):
-        code = source.read_text(encoding="utf8")
-        found = re.search(r'(?:\bprepare\(|\bArt\.of\(|var folder := )"([\w/]+)"',code)
-        if found and (ROOT/"enemies"/found[1]/"set").is_dir():
-            folders[source.stem] = "enemies/"+found[1]+"/set"
-    return folders
-
-
-def extra_cast():
-    return {
-        "swan_ledge": ["enemies/briar_swans/set"], "swan_water": ["enemies/briar_swans/set"],
-        "bat": ["enemies/dusk_bats/set"], "ox": ["enemies/frost_ox/set","enemies/frost_ox/fx"],
-        "roller": ["enemies/sun_rollers/"+p for p in ("set","set2","fx","fx2")],
-        "boss_autumn": ["enemies/briar_stag/set"], "boss_summer": ["enemies/harvest_giant/set"],
-        "boss_winter": ["enemies/white_owl/set"],
-        "boss_spring": [p.relative_to(ROOT).as_posix() for root in ("bear","bear2")
-                        for p in (ROOT/"greybox/art"/root).iterdir() if (p/"moves.json").is_file() and p.name not in ("set","set2","set3")],
-    }
-
-
-def room_dependencies(files, folders, enemies, poses):
-    locomotion = defaultdict(set)
-    by_directory = defaultdict(set)
-    common = set()
-    rival_packs = set()
-    swan_packs = set()
-    for name, (pack, *_) in files.items():
-        parts = name.split("/")
-        by_directory[name.rpartition("/")[0]].add(pack)
-        if (
-            name.startswith("greybox/art/swan-sheets/")
-            or name == "enemies/briar_swans/set/moves.json"
-        ):
-            swan_packs.add(pack)
-        if name.startswith("greybox/art/rival/web-atlases/"):
-            rival_packs.add(pack)
-        if name.startswith(("greybox/art/her/", "greybox/art/characters/")):
-            offset = 4 if parts[2] == "characters" else 3
-            actor = "/".join(parts[1:offset])
-            pose = "/".join(parts[offset:]).removesuffix(".png")
-            # The player uses individual frames for actions without a baked sheet.
-            if actor in poses and (parts[offset] == "web-atlases" or name.endswith(".json")
-                    or (name.endswith(".png") and pose not in poses[actor])):
-                locomotion[parts[3] if offset == 4 else "autumn"].add(pack)
-        if name.startswith(("audio/sfx/", "greybox/art/fx2x/web-atlases/", "greybox/art/spells2x/web-atlases/")):
-            common.add(pack)
-    extras = extra_cast()
-    deps = {}
-    casts = {}
-    for level in (ROOT / "greybox/levels").glob("*.txt"):
-        room = ROOT / "levels/rooms" / level.stem
-        grid = level.read_text(encoding="utf8").partition("---")[2]
-        cast = ROOT / "greybox/biome1/cast" / (room.name + ".txt")
-        source = level.read_text(encoding="utf8") + (
-            "\n" + cast.read_text(encoding="utf8") if cast.exists() else ""
-        )
-        tokens = set(
-            re.findall(
-                r"\w+", "\n".join(line.split(";")[0] for line in source.splitlines())
-            )
-        )
-        boss_script = ROOT / "greybox/scripts/bosses" / (room.name + ".gd")
-        if boss_script.is_file():
-            tokens.update(re.findall(r'_spawn_kind\("([\w]+)"', boss_script.read_text(encoding="utf8")))
-        season = next((s for s in ("summer", "autumn", "winter", "night") if s in room.name.split("_")), "spring")
-        packs = common | by_directory.get("greybox/art/anim/" + room.name, set())
-        if "Y" in grid:
-            pyre = "pyre" if season == "spring" else "pyre_" + season
-            packs.update(by_directory.get("greybox/ui/art/" + pyre, ()))
-        friend = re.search(r"^friend ([^|\r\n]+)\|", source, re.M)
-        if friend:
-            name = friend[1].lower()
-            packs.update(by_directory.get("greybox/ui/art/friends/" + name, ()))
-            portrait = files.get("greybox/ui/art/portraits/" + name + ".png")
-            if portrait:
-                packs.add(portrait[0])
-        if tokens & {"swan_ledge", "swan_water"}:
-            packs.update(swan_packs)
-        if "C" in grid:
-            packs.update(rival_packs)
-        if "s" in grid or ("C" not in grid and any(marker in grid for marker in "abcd")):
-            tokens.add("shade")
-        if room.name != "tutorial" and "H" in grid:
-            gates = (ROOT/"greybox/scripts/main.gd").read_text(encoding="utf8").split("const GATE_SHADES := {",1)[1].split("}",1)[0]
-            tokens.update(re.findall(r'"(\w+)"', re.search(r"\b"+season+r"\s*=\s*\[([^\]]+)\]",gates)[1]))
-            if season in ("summer","autumn"):tokens.add("brute")
-            if season == "autumn":tokens.add("spit")
-        bases = {folders[kind] for kind in tokens & folders.keys()}
-        for kind in tokens | {room.name}:
-            bases.update(extras.get(kind, []))
-        casts[room.name] = sorted(b for b in bases if b in enemies or b=="enemies/briar_swans/set")
-        for base in casts[room.name]:
-            sheets = [row[0] for row in enemies.get(base, {}).values()]
-            packs.update(
-                files[path.replace("res://", "greybox/")][0] for path in set(sheets)
-            )
-            for path in (base + "/moves.json", base.rsplit("/",1)[0] + "/touch.json", base.rsplit("/",1)[0] + "/accepted/sha1.json"):
-                if path in files:
-                    packs.add(files[path][0])
-        deps[room.name] = sorted(packs)
-    return deps, {key: sorted(value) for key, value in locomotion.items()}, casts
-
-
-def build():
+def build(catalog=None):
+    catalog = catalog or inspect_game()
+    roots = actor_roots(catalog)
     SITE.mkdir(parents=True, exist_ok=True)
     PACKS.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(CACHE / "index.sqlite", timeout=60)
@@ -756,7 +649,7 @@ def build():
             (sheet_version,),
         )
     adapter = hashlib.sha256(inspect.getsource(script_adapter).encode()).hexdigest()
-    files = inputs()
+    files = inputs(roots)
     snapshot = {n: stat(n) for n in files}
     known = {n: (s, t, h) for n, s, t, h in db.execute("SELECT * FROM files")}
     blobs = {
@@ -861,7 +754,7 @@ def build():
         for name, offset, length in members:
             manifest[name] = (replacement, offsets[offset], length, manifest[name][3])
     sources = dict(names)
-    poses = bake(ROOT, CACHE, PACKS, sources, manifest)
+    poses = bake(ROOT, CACHE, PACKS, sources, manifest, {s["player"] for s in catalog["schools"].values()})
     enemy_pages = {}
     swans = bake_swans(ROOT, CACHE, PACKS, sources, manifest, enemy_pages)
     bundle_sheets(sorted({r[0].replace("res://","greybox/",1) for r in swans.values()}),PACKS,manifest)
@@ -895,10 +788,9 @@ def build():
     bootstrap["greybox/web_paint_sizes.json"] = compact(paint_sizes).decode()
     bootstrap["greybox/web_swans.json"] = compact(swans).decode()
     bootstrap["greybox/web_poses.json"] = compact(poses).decode()
-    folders = enemy_folders()
     enemies = {}
-    extra = set().union(*extra_cast().values()) - {"enemies/briar_swans/set"}
-    for base in sorted(set(folders.values()) | extra):
+    swan_base = "enemies/briar_swans/set"
+    for base in sorted(roots - {swan_base}):
         folder = ROOT / base
         if folder.is_dir():
             prefix = "greybox/art/road-enemies/" + base.replace("/","-")
@@ -914,15 +806,8 @@ def build():
             bundle_sheets(sorted({row[0].replace("res://", "greybox/", 1) for row in enemies[base].values()}), PACKS, manifest)
     bootstrap["greybox/web_enemies.json"] = compact(enemies).decode()
     bootstrap["greybox/web_enemy_pages.json"] = compact(enemy_pages).decode()
-    deps, walk, casts = room_dependencies(manifest, folders, enemies, poses)
-    doc = {
-        "files": manifest,
-        "bootstrap": bootstrap,
-        "dependencies": deps,
-        "locomotion": walk,
-        "casts": casts,
-        "rivals": sorted(room for room in casts if "C" in (ROOT/"greybox/levels"/(room+".txt")).read_text(encoding="utf8").partition("---")[2]),
-    }
+    plan = compile_plan(manifest, catalog, enemies, {swan_base: swans}, poses)
+    doc = {"files": manifest, "bootstrap": bootstrap, "assetPlan": plan}
     movie = (ROOT / "title/film/storybook-full-small.mp4").read_bytes()
     movie_name = "storybook-" + hashlib.sha256(movie).hexdigest()[:20] + ".mp4"
     if not (SITE / movie_name).exists():
@@ -953,7 +838,7 @@ def build():
                 data = data.replace(mount, b"FS.mount(IDBFS,{autoPersist:true},path)")
             (SITE / n).write_bytes(data)
     changed = [n for n in files if not (ROOT / n).is_file() or stat(n) != snapshot[n]]
-    if changed or inputs() != files:
+    if changed or inputs(roots) != files:
         raise WorkspaceChanged(
             "Workspace changed during the build. Run again to include the latest changes. "
             + str(changed[:3])

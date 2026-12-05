@@ -29,11 +29,13 @@ function saveLearned(){
   clearTimeout(saveTimer);
   try { localStorage.setItem(historyKey,JSON.stringify({index:build.index,rooms:learned})); } catch {}
 }
-function rememberMissing(pack){
+window.campaignAssetMisses=[];
+function rememberMissing(pack,path){
   if (stagingFiles || ["boot","storybook"].includes(activeGroup) || required.has(pack)) return;
   const packs=learned[activeGroup] ||= [];
   if(packs.includes(pack))return;
   packs.push(pack);
+  if(window.campaignAssetMisses.length<300)window.campaignAssetMisses.push({room:activeGroup,bearer,path,pack});
   clearTimeout(saveTimer);
   saveTimer=setTimeout(saveLearned,2000);
 }
@@ -97,12 +99,12 @@ async function fetchPack(pack, resident=true) {
 }
 // Godot opens raw frames synchronously. Scene prefetch handles the common path.
 // A first visit to an optional character can also open a pack on demand.
-function bytesFor(pack){
+function bytesFor(pack,path){
   if(ahead.has(pack))return takeAhead(pack);
   if(cache.has(pack)){
     const bytes=cache.get(pack);cache.delete(pack);cache.set(pack,bytes);return bytes;
   }
-  rememberMissing(pack);
+  rememberMissing(pack,path);
   const req=new XMLHttpRequest();req.open("GET",packURL(pack),false);
   req.overrideMimeType("text/plain; charset=x-user-defined");req.send();
   if(req.status!==200)throw Error("Game art unavailable ("+req.status+")");
@@ -177,8 +179,10 @@ window.installCampaignFiles=function(fs){
             if(n && !stagingFiles && activeGroup==="hearth")hearthReads.add(pack);
             if(n && !stagingFiles && activeGroup!=="boot" && activeGroup!=="storybook" && activeGroup!=="hearth")roadReads.add(pack);
             if(n){
+              if(window.auditEnemyReads && !stagingFiles && name==="moves.json" && dir.startsWith("/campaign/enemies/"))
+                window.auditEnemyReads.add(dir.slice("/campaign/".length));
               const pinned=routeFiles.get(dir.slice("/campaign/".length)+"/"+name);
-              dest.set(pinned?pinned.subarray(pos,pos+n):bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+              dest.set(pinned?pinned.subarray(pos,pos+n):bytesFor(pack,dir+"/"+name).subarray(offset+pos,offset+pos+n),start);
             }
             return n;
           }};
@@ -198,7 +202,6 @@ window.installCampaignFiles=function(fs){
     if(webp)files.set(leaf+".campaign-webp",null);
     if(/\.(gd|gdshader|godot|tscn|otf|cfg)$/.test(name) || name.startsWith("greybox/art/title/") || name.startsWith("title/screen/"))addGroup("boot",pack);
     if(name.startsWith("title/film/"))addGroup("storybook",pack);
-    if(name.startsWith("hearth/art/her/") || name.startsWith("hearth/art/bearers/"))addGroup("bearer-sheets",pack);
     if(name.startsWith("hearth/") || /^(audio\/hearth\/|audio\/music\/hearth|portraits\/(aodhnait|keeper)\.png|greybox\/ui\/art\/(box|pip-flame)\.png)/.test(name))addGroup("hearth",pack);
     if(name.startsWith("levels/rooms/") && !name.endsWith(".dds"))addGroup(name.split("/")[2],pack);
   }
@@ -207,10 +210,27 @@ window.installCampaignFiles=function(fs){
   }
   fs.chdir(root+"greybox");
 };
+let equippedItems=[], kitVersion=0;
+const spellsByBearer=new Map();
+window.setCampaignSpells=(character,spell,owned)=>{
+  spellsByBearer.set(character,{spell,upgrades:JSON.parse(owned)});
+};
+function plannedItems(room) {
+  return [...new Set([...equippedItems,...room.offers])].map(key=>manifest.assetPlan.items[key]).filter(Boolean);
+}
+window.inspectCampaignAssets=function(group,character=bearer) {
+  if(group==="hearth")return {...manifest.assetPlan.hearth,group,character,packs:packList(group)};
+  const plan=manifest.assetPlan, room=plan.rooms[group];
+  if(!room)return null;
+  const school=plan.schools[character]||plan.schools.autumn, items=plannedItems(room);
+  const sets=[...new Set([...room.sets,...items.flatMap(item=>item.sets)])];
+  return {group,character,school,room,activeSpell:spellsByBearer.get(character)||null,equipped:[...equippedItems],sets,
+    packs:[...new Set([...plan.common,...room.packs,...school.packs,...items.flatMap(item=>item.packs)])]};
+};
 function packList(group) {
-  if (group==="hearth" && build.hearth?.length) return [...new Set([...build.hearth,...(groups.get("bearer-sheets")||[]),...(learned.hearth||[])])];
+  if (group==="hearth") return [...new Set([...manifest.assetPlan.hearth.packs,...(build.hearth?.length?build.hearth:groups.get("hearth")||[]),...(learned.hearth||[])])];
   if (group==="boot" || group==="storybook" || group==="hearth") return [...(groups.get(group)||[])];
-  return [...new Set([...(groups.get(group)||[]), ...(manifest.dependencies?.[group]||[]), ...(manifest.locomotion?.[bearer]||manifest.locomotion?.autumn||[]),
+  return [...new Set([...(window.inspectCampaignAssets(group)?.packs||[]),
     ...(build.road?.common||[]), ...(build.road?.[group]||[]), ...(learned[group]||[])])];
 }
 async function loadGroup(group, keepCurrent=false) {
@@ -261,17 +281,22 @@ window.redirectCampaign=group=>{
 };
 let selection=null, selectionNumber=0;
 window.selectCampaignExit=(group,activeBearer)=>{
-  if(activeBearer)bearer=activeBearer;
+  if(activeBearer)window.changeCampaignBearer(activeBearer);
   if(selection?.group===group && selection.bearer===bearer)return selection.id;
   const pick={id:++selectionNumber,group,bearer,files:false};
   selection=pick;
   prepareRoomAhead(group);
   warmShaders(group);
-  loadGroup(group,true).then(()=>pick.files=true).catch(error=>{
-    if(selection===pick){pick.error=true;fail(error);}
-  });
+  fetchSelection(pick);
   return pick.id;
 };
+function fetchSelection(pick){
+  const version=kitVersion;
+  pick.files=false;
+  loadGroup(pick.group,true).then(()=>{if(version===kitVersion)pick.files=true;}).catch(error=>{
+    if(selection===pick && version===kitVersion){pick.error=true;fail(error);}
+  });
+}
 window.campaignExitState=id=>{
   if(!selection || selection.id!==id)return -1;
   const plan=routePlans.get(selection.group);
@@ -279,9 +304,25 @@ window.campaignExitState=id=>{
   if(selection.error)return -1;
   return selection.files && plan?.ready?1:0;
 };
+function refreshLoadout(){
+  kitVersion++;
+  for(const plan of routePlans.values()){
+    if(manifest.assetPlan.rooms[plan.room] && plan.ready){
+      plan.ready=false;plan.version=kitVersion;
+      plan.tasks=planActors(plan.room,plan.token);
+      decodeQueue.push(plan);
+    }
+    warm(plan.room);
+  }
+  runPlans();
+  if(selection)fetchSelection(selection);
+}
 window.changeCampaignBearer=key=>{
-  bearer=key;
-  for(const group of routePlans.keys())warm(group);
+  if(key!==bearer){bearer=key;refreshLoadout();}
+};
+window.setCampaignItems=json=>{
+  const items=JSON.parse(json);
+  if(JSON.stringify(items)!==JSON.stringify(equippedItems)){equippedItems=items;refreshLoadout();}
 };
 function sceneDrawn(group) {
   const token=generation;
