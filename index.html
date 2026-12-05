@@ -1,41 +1,88 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunwise Geis</title><style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none} html.loading-scene canvas{visibility:hidden}
 </style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div>
 <script src="engine/2816917cd73d955663d3/godot.js"></script><script>
-const build={"index":"campaign-05fab641cdd4e9ed0fad.json.gz","assets":"https://raw.githubusercontent.com/jhffmn82/sunwise-geis-playtest/campaign-assets/packs/","engine":"engine/2816917cd73d955663d3/godot","hearth":["0100b33b0ff8d13ba470d702d3198000.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","0b487b2557d68e434ad84a328270e0be.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","185bce6aaf46e346ceb77d8b5c433ab5.bin","2116b9044a4ff23df25f499ba8463929.bin","232743497f9084f3269795de76e622a8.bin","23864bdb442309b31c3b4c167950cbf2.bin","2fa629be7264c4cc60bd5ab782f4397a.bin","3b30c3fb7b075eba58ef91c1cfe41a41.bin","524188dd5d3ccab7cf5c847649af45d0.bin","56fc69692906e296ba52503da3040380.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","6047fd6e573bd350669bf52317d62d07.bin","614d8f99348becea040ea7b915edfbb6.bin","7a97027335582adef4d5a38a59fe621b.bin","8244d6af3cf624c7f822c6b6b5866a17.bin","8323490d7cdfd35ea4699e2826eec93f.bin","88fb3913bfffa63886384c78697897f3.bin","9c2fc9274590a3be22bac8534df90a1e.bin","b0744e83c2951b73f6e5b89483634fa6.bin","bc4e369f98e344e7cd31ce851edb51ab.bin","cace6dc4a07baa2e6cb8dcbc48589b59.bin","d212fa98c6faab8c024a372d2ad54473.bin","dd55b17458e846490be50135ba3c7f62.bin","e725587f8188aa460255e3dbee2e8d41.bin","f77e7fb4e97c8786753609033054778a.bin","fa872480c65d22376daaa4f9c7b512db.bin"]};
+const build={"index":"campaign-d1a4c91ede9f6f1b7ae2.json.gz","assets":"https://raw.githubusercontent.com/jhffmn82/sunwise-geis-playtest/campaign-assets/packs/","engine":"engine/2816917cd73d955663d3/godot","road":{"tutorial":["0873d4e19b630eef455c6c51e3b5fbd2.bin","0b0adba3413e60bfa9f73af90364c05b.bin","0d902c582f1e7f9b0b8ff4d0dc6dd725.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","22d2d0eb202574e394619d106981be06.bin","242aa32e4dc3b57f4068d6807c6efe3c.bin","2b22b6861cfe6ae6f54d70cb8f82ceb6.bin","2bd86b6fd816b486c6fa568f81df481e.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","3b18f003fde5afb0fb53d5f58a3949bf.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5ddde935428ec2813bccb03cfc11e889.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","68a3894f647a34acf6eb708fff52ab77.bin","690346c7c80aff9a65e63245053639f4.bin","6bacf96d43d0504557ae27ce8ba12695.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","76a1c5b1e2b6a884b480579a345b0960.bin","7e71acfc1f558eca8005296a94e807ff.bin","8113a17674d8a8986fcd2118c3b0c267.bin","84a130013a51670c31f859ecc24139a7.bin","88fb3913bfffa63886384c78697897f3.bin","8d5cce6c3ba1cfefa743f6ab9eb80c5d.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","8fe7e7f6765ccbf6bad688e55897854c.bin","a315ad98e120f01a9a8b2bcf68e3dc55.bin","a348e256d22e83f4749071fbbf6e77cd.bin","a3c19353502e5537969efae6c59f36b8.bin","a6cfae0575d9e34de5d26efe4aa8f6b4.bin","b7aa59a6170addeb55b33933e846a57e.bin","bbd3109faf1e8c4b40772aee8de73fd7.bin","c4b569fcd159e649d9207f44bde81d7b.bin","c4f5a40bfde0391a88aa98b9df8fd8b3.bin","c6722871f87c27bd432aa0608d3e1ffd.bin","ccf90d56964efce3f8cd51d26b2f77c4.bin","cee7d8337c982fc229abc297f1b52bbb.bin","d59542a1940dc19109be55b18c7d4733.bin","d67f74119b15711f5ed6701fc2776536.bin","f077f8884327befdeb04bd90df4f93f3.bin","f497d459faf2c409219791993d3e2092.bin","f7de4aadd47f038403591635ebaa734c.bin","fa33e9a902682cb2739b9afb240f3c7b.bin","faf060f5bb95b581007b3939ef217ce8.bin","ffa5ab5ce20b364e0444d822e0526e9c.bin"],"winter_01":["011832c231eb03c941d0f777118ebe5a.bin","02ca2d60f5475e1dcada2f8fbde2c7c2.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","0d902c582f1e7f9b0b8ff4d0dc6dd725.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b4b2388154a55e8c7252ff566b0ae05.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","239b8bbeb317eebdcd379ec188c74292.bin","2bd86b6fd816b486c6fa568f81df481e.bin","2e1111a8b133a3ff24e3ef71e38525c7.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","3bc16953e3a98e3e035913c429b093ba.bin","3d96ec4243f4f36b494ef48cf5967a6c.bin","50b3e1921e2ae605cb47bc7e5f6fafbb.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","690346c7c80aff9a65e63245053639f4.bin","6c61f94a5c17de9bf2a6c4020ec5089e.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","7d169fb323d96a2f9879837a693c01ce.bin","7e389269b1d5771b907f6f2b9ad3455b.bin","7e71acfc1f558eca8005296a94e807ff.bin","8113a17674d8a8986fcd2118c3b0c267.bin","82fdb3020bc8732e66946056a70b780f.bin","84a130013a51670c31f859ecc24139a7.bin","87af325cd7c6c0784fca8f492dca4f32.bin","887d7e7b9e020a47e3120e29dc19dbfc.bin","88fb3913bfffa63886384c78697897f3.bin","8d5cce6c3ba1cfefa743f6ab9eb80c5d.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","8fe7e7f6765ccbf6bad688e55897854c.bin","90d31ba179c60751ae61ee99723d985e.bin","9b8fe1630ac74b52bc61ca6abc32d290.bin","a315ad98e120f01a9a8b2bcf68e3dc55.bin","a348e256d22e83f4749071fbbf6e77cd.bin","a3c19353502e5537969efae6c59f36b8.bin","a9033ac71c3e950dd3dd493ccd6eabdb.bin","bbd3109faf1e8c4b40772aee8de73fd7.bin","bfc9d2bd357eb5dab31c0e78b45a1e09.bin","c973b98a3aa416befc04e4e2c08aedac.bin","c9a33fd013627386ec40a095491885db.bin","ca44006c9388b5802f466aa9bae22e19.bin","cafb0417a9b5562bb449ac9410f30147.bin","cee7d8337c982fc229abc297f1b52bbb.bin","d59542a1940dc19109be55b18c7d4733.bin","d67f74119b15711f5ed6701fc2776536.bin","d8af5efc855dd3970b6ed70683c9837e.bin","d91c3d468d1c7fe74e592a3f7d0113c7.bin","e3f0fd6cc0b75a4cc319df9037f847a0.bin","ef20c155624b456a1e8e061c762af602.bin","f424ff320604c14be12eac1c17705a92.bin","f497d459faf2c409219791993d3e2092.bin","fa33e9a902682cb2739b9afb240f3c7b.bin","fab2a9b78c028f80193a2c64ce5170ea.bin","faf060f5bb95b581007b3939ef217ce8.bin","fefb94a50747c5963f5153bab886e394.bin"],"common":["0873d4e19b630eef455c6c51e3b5fbd2.bin","0d902c582f1e7f9b0b8ff4d0dc6dd725.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","2bd86b6fd816b486c6fa568f81df481e.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","690346c7c80aff9a65e63245053639f4.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","7e71acfc1f558eca8005296a94e807ff.bin","8113a17674d8a8986fcd2118c3b0c267.bin","84a130013a51670c31f859ecc24139a7.bin","88fb3913bfffa63886384c78697897f3.bin","8d5cce6c3ba1cfefa743f6ab9eb80c5d.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","8fe7e7f6765ccbf6bad688e55897854c.bin","a315ad98e120f01a9a8b2bcf68e3dc55.bin","a348e256d22e83f4749071fbbf6e77cd.bin","a3c19353502e5537969efae6c59f36b8.bin","bbd3109faf1e8c4b40772aee8de73fd7.bin","cee7d8337c982fc229abc297f1b52bbb.bin","d59542a1940dc19109be55b18c7d4733.bin","d67f74119b15711f5ed6701fc2776536.bin","f497d459faf2c409219791993d3e2092.bin","fa33e9a902682cb2739b9afb240f3c7b.bin","faf060f5bb95b581007b3939ef217ce8.bin"]},"hearth":["079d3075486fb4072a6d9fffa31dfe48.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","0b487b2557d68e434ad84a328270e0be.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","185bce6aaf46e346ceb77d8b5c433ab5.bin","2116b9044a4ff23df25f499ba8463929.bin","232743497f9084f3269795de76e622a8.bin","23864bdb442309b31c3b4c167950cbf2.bin","2bd86b6fd816b486c6fa568f81df481e.bin","2fa629be7264c4cc60bd5ab782f4397a.bin","3b30c3fb7b075eba58ef91c1cfe41a41.bin","524188dd5d3ccab7cf5c847649af45d0.bin","555653b9af2bf16e71179fee290b2df5.bin","56fc69692906e296ba52503da3040380.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","8244d6af3cf624c7f822c6b6b5866a17.bin","8323490d7cdfd35ea4699e2826eec93f.bin","88fb3913bfffa63886384c78697897f3.bin","924a81de64ca03473f8629e1f0f97d85.bin","93b1e7b5b088fb73065a6c5c81194bf0.bin","9c2fc9274590a3be22bac8534df90a1e.bin","a5cbacdc626bd53114c2111e44ee69b2.bin","c01f3ad3be298c113f9d4bde73aeb167.bin","c31ace6fcfb5ffbfe3f678b3a15913f1.bin","c6722871f87c27bd432aa0608d3e1ffd.bin","cace6dc4a07baa2e6cb8dcbc48589b59.bin","d212fa98c6faab8c024a372d2ad54473.bin","f77e7fb4e97c8786753609033054778a.bin"]};
 const statusBox=document.getElementById("status");
 const cache=new Map(), downloading=new Map(), groups=new Map();
 let manifest, usedBytes=0, activeGroup="boot";
 const hearthReads=new Set();
-const limit=175*1024*1024;
-function remember(pack,bytes){
-  if(cache.has(pack)) return cache.get(pack);
-  while(usedBytes+bytes.length>limit && cache.size){
-    const key=cache.keys().next().value;
-    usedBytes-=cache.get(key).length; cache.delete(key);
+const ahead=new Map();
+let aheadBytes=0;
+const aheadLimit=48 * 1024 * 1024;
+const limit = 160 * 1024 * 1024;
+let required = new Set(), bearer="autumn";
+const roadReads = new Set(), exits = new Set();
+const historyKey="sunwise-geis.room-assets.v1";
+let learned={}, saveTimer;
+try {
+  const saved=JSON.parse(localStorage.getItem(historyKey)||"null");
+  if(saved?.index===build.index) learned=saved.rooms||{};
+} catch {}
+function saveLearned(){
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(historyKey,JSON.stringify({index:build.index,rooms:learned})); } catch {}
+}
+function rememberMissing(pack){
+  if (["boot","storybook"].includes(activeGroup) || required.has(pack)) return;
+  const packs=learned[activeGroup] ||= [];
+  if(packs.includes(pack))return;
+  packs.push(pack);
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveLearned,2000);
+}
+const disk = window.caches ? caches.open("sunwise-geis-packs-v1").catch(()=>null) : Promise.resolve(null);
+
+function remember(pack, bytes) {
+  if (cache.has(pack)) return cache.get(pack);
+  // Keep the active scene resident, even on a long room with several enemy sets.
+  for (const [key, value] of cache) {
+    if (usedBytes + bytes.length <= limit) break;
+    if (required.has(key)) continue;
+    usedBytes -= value.length;
+    cache.delete(key);
   }
-  cache.set(pack,bytes); usedBytes+=bytes.length;
+  cache.set(pack, bytes);
+  usedBytes += bytes.length;
   return bytes;
 }
-function packURL(name){return build.assets+name}
-async function fetchPack(pack){
-  if(cache.has(pack))return cache.get(pack);
-  if(!downloading.has(pack))downloading.set(pack,(async()=>{
-    try {
-      const r=await fetch(packURL(pack));
-      if(!r.ok)throw Error("Could not download game art ("+r.status+"). Reload to retry.");
-      return remember(pack,new Uint8Array(await r.arrayBuffer()));
-    }finally{downloading.delete(pack)}
-  })());
-  return downloading.get(pack);
+function packURL(name) { return build.assets + name; }
+function takeAhead(pack) {
+  const bytes=ahead.get(pack);
+  ahead.delete(pack);
+  aheadBytes-=bytes.length;
+  return remember(pack,bytes);
+}
+async function fetchPack(pack, resident=true) {
+  if (ahead.has(pack)) return resident ? takeAhead(pack) : ahead.get(pack);
+  if (cache.has(pack)) return cache.get(pack);
+  if (!downloading.has(pack)) {
+    const job=(async()=>{
+      const store=await disk;
+      const url=packURL(pack);
+      let response=store && await store.match(url).catch(()=>null);
+      if (!response) {
+        response=await fetch(url);
+        if (!response.ok) throw Error("Could not download game art ("+response.status+"). Reload to retry.");
+        if(store) store.put(url,response.clone()).catch(()=>{});
+      }
+      return new Uint8Array(await response.arrayBuffer());
+    })();
+    downloading.set(pack,job);
+    job.finally(()=>downloading.delete(pack)).catch(()=>{});
+  }
+  const bytes=await downloading.get(pack);
+  return resident ? remember(pack,bytes) : bytes;
 }
 // Godot opens raw frames synchronously. Scene prefetch handles the common path.
 // A first visit to an optional character can also open a pack on demand.
 function bytesFor(pack){
+  if(ahead.has(pack))return takeAhead(pack);
   if(cache.has(pack)){
     const bytes=cache.get(pack);cache.delete(pack);cache.set(pack,bytes);return bytes;
   }
+  rememberMissing(pack);
   const req=new XMLHttpRequest();req.open("GET",packURL(pack),false);
   req.overrideMimeType("text/plain; charset=x-user-defined");req.send();
   if(req.status!==200)throw Error("Game art unavailable ("+req.status+")");
@@ -103,6 +150,7 @@ window.installCampaignFiles=function(fs){
     node.stream_ops={...ops,read(stream,dest,start,count,pos){
       const n=Math.max(0,Math.min(count,size-pos));
       if(n && activeGroup==="hearth")hearthReads.add(pack);
+      if(n && groups.has(activeGroup) && !["boot","storybook","hearth"].includes(activeGroup))roadReads.add(pack);
       if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
       return n;
     }};
@@ -118,36 +166,121 @@ window.installCampaignFiles=function(fs){
   }
   fs.chdir(root+"greybox");
 };
-async function loadGroup(group){
-  const packs=group==="hearth" && build.hearth?.length ? [...new Set([...build.hearth,...groups.get("bearer-sheets")])] : [...(groups.get(group)||[])];let index=0,count=0;
-  async function worker(){while(index<packs.length){
-    await fetchPack(packs[index++]); count++;
-    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(count*100/packs.length)+"%";
-  }}
-  await Promise.all(Array.from({length:4},worker));
+function packList(group) {
+  if (group==="hearth" && build.hearth?.length) return [...new Set([...build.hearth,...(groups.get("bearer-sheets")||[]),...(learned.hearth||[])])];
+  if (group==="boot" || group==="storybook" || group==="hearth") return [...(groups.get(group)||[])];
+  return [...new Set([...(groups.get(group)||[]), ...(manifest.dependencies?.[group]||[]), ...(manifest.locomotion?.[bearer]||[]),
+    ...(build.road?.common||[]), ...(build.road?.[group]||[]), ...(learned[group]||[])])];
 }
-window.campaignRoadReady=room=>{document.documentElement.dataset.scene=room+"-ready"};
-window.prepareCampaign=function(group){
-  activeGroup=group;
+async function loadGroup(group) {
+  const packs=packList(group);
+  required=new Set(packs);
+  let index=0,done=0;
+  async function worker(){while(index<packs.length){
+    await fetchPack(packs[index++]);done++;
+    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(done*100/packs.length)+"%";
+  }}
+  await Promise.all(Array.from({length:6},worker));
+}
+let warming=false, generation=0;
+const warmQueue=new Set();
+async function warmExits() {
+  if(warming || !warmQueue.size) return;
+  warming=true;
+  try {
+    while(warmQueue.size) {
+      const next=warmQueue.values().next().value;warmQueue.delete(next);
+      if(!cache.has(next)) {
+        try {
+          const token=generation;
+          const bytes=await fetchPack(next,false);
+          if(token===generation && !cache.has(next) && !ahead.has(next) && aheadBytes+bytes.length<=aheadLimit){
+            ahead.set(next,bytes);
+            aheadBytes+=bytes.length;
+          }
+        } catch { /* Entry retries a failed prefetch. */ }
+      }
+    }
+  } finally { warming=false; }
+}
+function warm(group) {
+  for(const pack of packList(group)) if(!required.has(pack) && !cache.has(pack) && !ahead.has(pack))warmQueue.add(pack);
+  warmExits();
+}
+window.queueCampaignRoom=group=>exits.add(group);
+function sceneDrawn(group) {
+  const token=generation;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(token!==generation)return;
+    document.documentElement.classList.remove("loading-scene");statusBox.textContent="";
+    document.documentElement.dataset.scene=group+"-ready";
+    ahead.clear();aheadBytes=0;
+    for(const next of exits)warm(next);
+    exits.clear();
+  }));
+}
+window.campaignRoadReady=sceneDrawn;
+window.campaignHearthReady=()=>{
+  sceneDrawn("hearth");
+};
+window.prepareCampaign=function(group, activeBearer){
+  bearer=activeBearer||"autumn";
+  generation++;activeGroup=group;
+  exits.clear();warmQueue.clear();roadReads.clear();
   window.campaignLoading=true;window.campaignLoadOK=false;
+  document.documentElement.classList.add("loading-scene");
   loadGroup(group).then(()=>{
     document.documentElement.dataset.scene=group;
-    statusBox.textContent="";window.campaignLoadOK=true;
+    if(group==="storybook"){
+      statusBox.textContent="";document.documentElement.classList.remove("loading-scene");
+      warm("hearth");
+    } else statusBox.textContent="Preparing "+group.replaceAll("_"," ")+"…";
+    window.campaignLoadOK=true;
   }).catch(fail).finally(()=>window.campaignLoading=false);
 };
 function fail(error){console.error(error);statusBox.textContent=String(error.message||error)}
-async function launch(){
+let storyPlayer=null;
+window.playCampaignStory=()=>{
+  const video=document.createElement("video");
+  storyPlayer=video;
+  video.style.cssText="position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:black";
+  video.playsInline=true;
+  video.src=manifest.movie;
+  const played=()=>{document.documentElement.dataset.scene="storybook";statusBox.textContent="";};
+  video.onplaying=played;
+  video.onended=()=>window.campaignMovieState="ended";
+  video.onerror=()=>window.campaignMovieState="error";
+  document.body.append(video);
+  window.campaignMovieState="playing";
+  video.play().catch(error=>{
+    if(error.name==="NotAllowedError")video.controls=true;
+    else window.campaignMovieState="error";
+  });
+  if(build.hearth)warm("hearth");
+};
+window.dismissCampaignStory=()=>{
+  if(!storyPlayer)return;
+  storyPlayer.onerror=null;
+  storyPlayer.pause();storyPlayer.removeAttribute("src");storyPlayer.load();storyPlayer.remove();storyPlayer=null;
+  document.getElementById("canvas").focus();
+};
+async function readManifest(){
   const res=await fetch(build.index);
   if(!res.ok)throw Error("Could not load the campaign manifest.");
   const bytes=new Uint8Array(await res.arrayBuffer());
   manifest=JSON.parse(await (bytes[0]===31?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))):new Response(bytes)).text());
+}
+async function launch(){
   const canvas=document.getElementById("canvas");
   let finish;
   const running=new Promise(resolve=>finish=resolve);
   const engine=new Engine({canvas,executable:build.engine,canvasResizePolicy:0,persistentPaths:["/userfs"],
     onExit:()=>{statusBox.textContent="Game closed. Reload to play again.";finish()}});
-  await engine.init(build.engine);installCampaignFiles(campaignFS);await loadGroup("boot");
-  statusBox.textContent="";canvas.focus();await engine.start({args:[]});await running;
+  await Promise.all([engine.init(build.engine),readManifest()]);installCampaignFiles(campaignFS);await loadGroup("boot");
+  statusBox.textContent="";canvas.focus();
+  await engine.start({args:[]});
+  if(build.hearth && activeGroup==="boot")warm("hearth");
+  await running;
 }
 navigator.locks.request("sunwise-geis-campaign",{ifAvailable:true},async lock=>{
   if(!lock){statusBox.textContent="The campaign is already open in another tab.";return}

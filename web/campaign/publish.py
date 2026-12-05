@@ -2,6 +2,7 @@
 
 import argparse
 import contextlib
+import gzip
 import hashlib
 import http.server
 import json
@@ -186,7 +187,7 @@ def upload_assets(packs):
             time.sleep(2**attempts)
 
 
-def entry(index, assets, hearth_packs=None):
+def entry(index, assets, hearth_packs=None, roads=None):
     filenames = (
         "godot.js",
         "godot.wasm",
@@ -204,6 +205,8 @@ def entry(index, assets, hearth_packs=None):
         if not target.exists():
             shutil.copyfile(SITE / filename, target)
     config = {"index": index, "assets": assets, "engine": directory + "/godot"}
+    if roads:
+        config["road"] = roads
     if hearth_packs:
         config["hearth"] = hearth_packs
     html = (
@@ -214,7 +217,10 @@ def entry(index, assets, hearth_packs=None):
     )
     (SITE / "index.html").write_text(html, encoding="utf8")
     (SITE / ".nojekyll").touch()
-    return [directory + "/" + filename for filename in filenames]
+    return [
+        *(directory + "/" + filename for filename in filenames),
+        json.loads(gzip.decompress((SITE / index).read_bytes()))["movie"],
+    ]
 
 
 @contextlib.contextmanager
@@ -264,15 +270,20 @@ def run(local):
     entry(index, "packs/")
     with serve() as url:
         hearth_packs = verify(url, index)
+    roads = {}
     for room in ("tutorial", "winter_01"):
         with serve(room) as url:
-            verify(url, index, room)
+            roads[room] = verify(url, index, room)
+    roads["common"] = sorted(
+        set.intersection(*(set(group) for group in roads.values()))
+    )
     if local:
+        entry(index, "packs/", hearth_packs, roads)
         print("Local campaign verified.")
         return
     upload_assets(packs)
     base = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{ASSETS}/packs/"
-    files = [*entry(index, base, hearth_packs), index, "index.html", ".nojekyll"]
+    files = [*entry(index, base, hearth_packs, roads), index, "index.html", ".nojekyll"]
     with tempfile.TemporaryDirectory(prefix="sunwise-pages-push-") as tmp:
         work = Path(tmp)
         parent = open_branch(work, "main")
@@ -289,6 +300,8 @@ def run(local):
             "smoke.py",
             "web_loading.gd",
             "web_image.gd",
+            "web_poses.gd",
+            "poses.py",
             "shell.html",
             "README.md",
             "requirements.txt",

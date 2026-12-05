@@ -133,12 +133,21 @@ async def check(url, index, profile, room):
                 await call("Page.navigate", {"url": url})
                 if room:
                     await scene(room + "-ready")
-                    await key("ArrowRight", 39)
-                    await asyncio.sleep(1)
-                    await evaluate("document.title")
+                    for code in (39, 37):
+                        keyname = "ArrowRight" if code == 39 else "ArrowLeft"
+                        event = {
+                            "key": keyname,
+                            "code": keyname,
+                            "windowsVirtualKeyCode": code,
+                        }
+                        await call(
+                            "Input.dispatchKeyEvent", {"type": "keyDown", **event}
+                        )
+                        await asyncio.sleep(1.5)
+                        await call("Input.dispatchKeyEvent", {"type": "keyUp", **event})
                     if failures:
                         raise RuntimeError(failures[0])
-                    return
+                    return await evaluate("[...roadReads].sort()")
                 await scene("title")
                 if await evaluate("build.index") != index:
                     raise RuntimeError("Browser loaded a different revision.")

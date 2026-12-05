@@ -5,13 +5,17 @@ import inspect
 import io
 import json
 import os
+import re
 import sqlite3
+import struct
+import subprocess
 import zipfile
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
+from poses import bake
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -57,6 +61,7 @@ def inputs():
         if not (ROOT / name).is_file():
             raise FileNotFoundError(name)
         files.add(name)
+    files.add("title/film/storybook-full-small.mp4")
     for pattern in [
         "greybox/scripts/**/*.gd",
         "greybox/scenes/*.gd",
@@ -111,7 +116,10 @@ def inputs():
                         if key in layer:
                             files.discard(prefix + layer[key])
             for compact_file in manifest.get("compact_textures", {}).values():
-                if (room / compact_file).is_file():
+                if (
+                    not compact_file.endswith(".dds")
+                    and (room / compact_file).is_file()
+                ):
                     files.add(prefix + compact_file)
     return sorted(files)
 
@@ -153,6 +161,58 @@ def script_adapter(name, data):
             "\tlevel = Level.new()",
             '\tif not await preload("res://scripts/web_loading.gd").prepare(self, level_name):\n\t\treturn\n\tlevel = Level.new()',
         )
+        # Warm guard textures before the tutorial's first visible frame on the single-threaded browser.
+        change("_warm_tutorial_guards.call_deferred()", "_warm_web_guards()")
+        text += """
+func _warm_web_guards() -> void:
+    var kinds := {}
+    for gate_data in level.holds:
+        for guard in gate_data.ambush:
+            var kind: String = guard.kind
+            kinds["great" if kind == "armoured" else kind] = true
+    for kind in kinds:
+        if PaintedEnemy.accepted(kind):
+            PaintedEnemy._load_set(kind)
+""".replace("    ", "\t")
+        change(
+            "var lv := str(e.level)",
+            'var lv := str(e.level)\n\t\tJavaScriptBridge.get_interface("window").queueCampaignRoom(lv)',
+        )
+    elif name == "greybox/scripts/painted_room.gd":
+        change(
+            "func _tex(file: String) -> ImageTexture:",
+            'static var web_sizes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://web_room_sizes.json"))\n\nfunc _tex(file: String) -> ImageTexture:',
+        )
+        change(
+            "_cache[file] = ImageTexture.create_from_image(img)",
+            """var texture := ImageTexture.create_from_image(img)
+        var loaded := compact if compact != "" and FileAccess.file_exists(dir_build + compact) else file
+        var path := (dir_build + loaded).simplify_path().trim_prefix("/campaign/")
+        if web_sizes.has(path):
+            texture.set_size_override(Vector2i(web_sizes[path][0],web_sizes[path][1]))
+        _cache[file] = texture""".replace("\n        ", "\n\t\t").replace(
+                "\t\t    ", "\t\t\t"
+            ),
+        )
+    elif name == "greybox/scripts/girl_view.gd":
+        change(
+            "if not _tex.has(id):\n\t\tvar pixels:",
+            'if not _tex.has(id):\n\t\tvar atlas := preload("res://scripts/web_poses.gd").frame(_dir,id)\n\t\tif atlas != null:\n\t\t\t_tex[id] = atlas\n\t\t\treturn atlas\n\t\tvar pixels:',
+        )
+        change(
+            "if read_ahead and _pose_task == -1:",
+            'if read_ahead and _pose_task == -1 and not preload("res://scripts/web_poses.gd").layout.get(_dir.trim_prefix("/campaign/greybox/"), {}).has(id):',
+        )
+        change(
+            'var path := "%s2x/%s.png" % [directory, id]',
+            'var path := "%s/%s.png" % [directory, id]',
+        )
+        change(
+            'im = Image.load_from_file("%s/%s.png" % [directory, id])'.replace(
+                "Image.load_from_file(", 'preload("res://scripts/web_image.gd").read('
+            ),
+            'im = preload("res://scripts/web_image.gd").read("%s2x/%s.png" % [directory, id])',
+        )
     elif name == "greybox/scripts/b1_bear.gd":
         change("_thread = Thread.new()\n\t\t_thread.start(_read_all)", "pass")
         change(
@@ -162,7 +222,7 @@ def script_adapter(name, data):
     elif name == "greybox/scripts/season_visit.gd":
         change(
             "hearth.visit.opening_completed.connect(_remember_opening)",
-            """hearth.visit.opening_completed.connect(_remember_opening)\n\tJavaScriptBridge.eval('document.documentElement.dataset.scene="hearth-ready"')""",
+            """hearth.visit.opening_completed.connect(_remember_opening)\n\tJavaScriptBridge.get_interface("window").campaignHearthReady()""",
         )
         change(
             "func _ready() -> void:",
@@ -171,6 +231,16 @@ def script_adapter(name, data):
         change(
             'ProjectSettings.globalize_path("res://").path_join("../hearth/save/stars.json").simplify_path()',
             '"user://stars.json"',
+        )
+        change(
+            "hearth.gate_crossed.connect(_depart, CONNECT_ONE_SHOT)",
+            """if hearth.practice_available:
+            JavaScriptBridge.get_interface("window").queueCampaignRoom("tutorial")
+        var floor_season: String = "spring" if last_fire.is_empty() else ORDER[(ORDER.find(last_fire)+1) % ORDER.size()]
+        JavaScriptBridge.get_interface("window").queueCampaignRoom(floor_season + "_01")
+        hearth.gate_crossed.connect(_depart, CONNECT_ONE_SHOT)""".replace(
+                "\n        ", "\n\t"
+            ).replace("\t    ", "\t\t"),
         )
     elif name == "greybox/scripts/campaign_save.gd":
         change(
@@ -189,7 +259,34 @@ def script_adapter(name, data):
         )
         change(
             'film.stream = _movie("film/storybook-full.ogv")',
-            'if not await preload("res://scripts/web_loading.gd").prepare(self, "storybook"):\n\t\treturn\n\tfilm.stream = _movie("film/storybook-full.ogv")',
+            """var page := JavaScriptBridge.get_interface("window")
+        page.playCampaignStory()
+        while str(page.campaignMovieState) == "playing":
+            await get_tree().process_frame
+        var failed := str(page.campaignMovieState) == "error"
+        page.dismissCampaignStory()
+        if not failed:
+            _enter_hearth()
+            return
+        if not await preload("res://scripts/web_loading.gd").prepare(self, "storybook"):
+            return
+        film.stream = _movie("film/storybook-full.ogv")""".replace(
+                "\n        ", "\n\t"
+            ).replace("\t    ", "\t\t"),
+        )
+        change(
+            "if not film.is_playing() or not event.is_pressed() or event.is_echo():",
+            """var page := JavaScriptBridge.get_interface("window")
+        if str(page.campaignMovieState) == "playing" and event.is_pressed() and not event.is_echo():
+            if (event is InputEventKey and event.keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START):
+                page.campaignMovieState = "skipped"
+                get_viewport().set_input_as_handled()
+                return
+        if not film.is_playing() or not event.is_pressed() or event.is_echo():""".replace(
+                "\n        ", "\n\t"
+            )
+            .replace("\t    ", "\t\t")
+            .replace("\t    ", "\t\t"),
         )
     return text.encode()
 
@@ -213,17 +310,80 @@ def hearth_sheet(name, data, scale):
         frame["feet"] = [v / scale for v in frame["feet"]]
         return compact(sheet), False
     with Image.open(io.BytesIO(data)) as image:
-        small = image.resize((image.width // scale, image.height // scale), Image.Resampling.LANCZOS)
+        small = image.resize(
+            (image.width // scale, image.height // scale), Image.Resampling.LANCZOS
+        )
         out = io.BytesIO()
         small.save(out, "WEBP", lossless=name.endswith("_n.png"), quality=92, method=3)
         return out.getvalue(), True
 
 
+# Large parallax and play-plane sheets are drawn below source resolution in the
+# browser. Keep their authored dimensions on the Godot texture for placement.
+def road_sheet(name):
+    if not name.startswith("levels/rooms/") or not name.endswith(".png"):
+        return False
+    stem = name.rsplit("/", 1)[-1][:-4]
+    return stem in {
+        "sky",
+        "far",
+        "mid_a",
+        "mid_b",
+        "backdrop",
+        "play",
+        "hills",
+    } or stem.startswith(("play_p", "back_p", "back_far_p", "fore_"))
+
+
+def road_image(name, data):
+    with Image.open(io.BytesIO(data)) as image:
+        small = image.resize(
+            ((image.width + 1) // 2, (image.height + 1) // 2), Image.Resampling.LANCZOS
+        )
+        out = io.BytesIO()
+        small.save(
+            out,
+            "WEBP",
+            quality=88,
+            method=1,
+            lossless=("sway" in name or "glow" in name),
+        )
+        return out.getvalue(), True
+
+
 def convert(name, data):
+    if name == "title/screen/title-loop.ogv":
+        import imageio_ffmpeg
+
+        result = subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(),
+                "-loglevel",
+                "error",
+                "-i",
+                "pipe:0",
+                "-vf",
+                "scale=768:-2",
+                "-c:v",
+                "libtheora",
+                "-q:v",
+                "6",
+                "-an",
+                "-f",
+                "ogg",
+                "pipe:1",
+            ],
+            input=data,
+            capture_output=True,
+            check=True,
+        )
+        return result.stdout, False
+    if road_sheet(name):
+        return road_image(name, data)
     if name.endswith(".gd"):
         return script_adapter(name, data), False
     scale = hearth_sheet_scale(name)
-    if scale > 1 and (name.endswith(".png") or name.endswith("/sets.json")):
+    if scale > 1 and name.endswith((".png", "/sets.json")):
         return hearth_sheet(name, data, scale)
     if name.endswith("/accepted/sha1.json"):
         return compact(
@@ -243,6 +403,68 @@ def convert(name, data):
                 if result.tell() < len(data) * 0.9:
                     return result.getvalue(), True
     return data, False
+
+
+def room_dependencies(files):
+    # Group the game's declared cast and frequently used movement/audio by room.
+    # Use the same accepted set the native enemy loader resolves.
+    sets_source = (ROOT / "greybox/scripts/painted_enemy.gd").read_text(encoding="utf8")
+    body = sets_source.split("const SETS := {", 1)[1].split("}", 1)[0]
+    kinds = dict(re.findall(r'(\w+)\s*=\s*"([^"]+)"', body))
+    kinds.update(armoured=kinds["great"], brute=kinds["great"])
+    folders = {}
+    for kind, folder in kinds.items():
+        accepted = ROOT / "enemies" / folder / "accepted/sha1.json"
+        folders[kind] = (
+            json.loads(accepted.read_bytes()).get("set", "enemies/" + folder + "/set")
+            if accepted.is_file()
+            else "enemies/" + folder + "/set"
+        )
+    accepted_dirs = set(folders.values())
+    enemy_packs = defaultdict(set)
+    locomotion = defaultdict(set)
+    common = set()
+    for name, (pack, *_) in files.items():
+        parts = name.split("/")
+        if name.startswith("enemies/") and len(parts) > 3:
+            for depth in range(3, len(parts)):
+                directory = "/".join(parts[:depth])
+                if directory in accepted_dirs:
+                    enemy_packs[directory].add(pack)
+                    break
+        if name.startswith("greybox/art/her/") and (
+            parts[3] == "web-atlases" or name.endswith(".json")
+        ):
+            locomotion["autumn"].add(pack)
+        if (
+            name.startswith("greybox/art/characters/")
+            and len(parts) > 4
+            and (parts[4] == "web-atlases" or name.endswith(".json"))
+        ):
+            locomotion[parts[3]].add(pack)
+        if name.startswith(
+            ("audio/sfx/", "greybox/art/fx2x/heel/", "greybox/art/fx2x/step/")
+        ):
+            common.add(pack)
+    deps = {}
+    for room in (ROOT / "levels/rooms").iterdir():
+        level = ROOT / "greybox/levels" / (room.name + ".txt")
+        if not level.is_file() or not (room / "build/manifest.json").is_file():
+            continue
+        cast = ROOT / "greybox/biome1/cast" / (room.name + ".txt")
+        source = level.read_text(encoding="utf8") + (
+            "\n" + cast.read_text(encoding="utf8") if cast.exists() else ""
+        )
+        tokens = set(
+            re.findall(
+                r"\w+", "\n".join(line.split(";")[0] for line in source.splitlines())
+            )
+        )
+        packs = set(common)
+        for kind in tokens & folders.keys():
+            packs.update(enemy_packs[folders[kind]])
+        deps[room.name] = sorted(packs)
+    return deps, {key: sorted(value) for key, value in locomotion.items()}
 
 
 def build():
@@ -265,10 +487,39 @@ def build():
         db.execute(
             "INSERT OR REPLACE INTO settings VALUES('media_version',?)", (str(VERSION),)
         )
-    sheet_version = hashlib.sha256((inspect.getsource(hearth_sheet) + inspect.getsource(hearth_sheet_scale)).encode()).hexdigest()
-    if db.execute("SELECT value FROM settings WHERE name='sheet_version'").fetchone() != (sheet_version,):
-        db.execute("DELETE FROM files WHERE name LIKE 'hearth/art/her/%' OR name LIKE 'hearth/art/bearers/%'")
-        db.execute("INSERT OR REPLACE INTO settings VALUES('sheet_version',?)", (sheet_version,))
+    road_version = hashlib.sha256(
+        (inspect.getsource(road_sheet) + inspect.getsource(road_image)).encode()
+    ).hexdigest()
+    if db.execute(
+        "SELECT value FROM settings WHERE name='road_version'"
+    ).fetchone() != (road_version,):
+        db.execute("DELETE FROM files WHERE name LIKE 'levels/rooms/%/build/%.png'")
+        db.execute(
+            "INSERT OR REPLACE INTO settings VALUES('road_version',?)", (road_version,)
+        )
+    title_version = "768-q6-v1"
+    if db.execute("SELECT value FROM settings WHERE name='title_video'").fetchone() != (
+        title_version,
+    ):
+        db.execute("DELETE FROM files WHERE name='title/screen/title-loop.ogv'")
+        db.execute(
+            "INSERT OR REPLACE INTO settings VALUES('title_video',?)", (title_version,)
+        )
+    sheet_version = hashlib.sha256(
+        (
+            inspect.getsource(hearth_sheet) + inspect.getsource(hearth_sheet_scale)
+        ).encode()
+    ).hexdigest()
+    if db.execute(
+        "SELECT value FROM settings WHERE name='sheet_version'"
+    ).fetchone() != (sheet_version,):
+        db.execute(
+            "DELETE FROM files WHERE name LIKE 'hearth/art/her/%' OR name LIKE 'hearth/art/bearers/%'"
+        )
+        db.execute(
+            "INSERT OR REPLACE INTO settings VALUES('sheet_version',?)",
+            (sheet_version,),
+        )
     adapter = hashlib.sha256(inspect.getsource(script_adapter).encode()).hexdigest()
     files = inputs()
     snapshot = {n: stat(n) for n in files}
@@ -313,6 +564,8 @@ def build():
     names = []
     with ThreadPoolExecutor(max_workers=8) as pool:
         for i, name in enumerate(files):
+            if name == "title/film/storybook-full-small.mp4":
+                continue
             size, stamp = snapshot[name]
             prev = known.get(name)
             h = (
@@ -323,6 +576,10 @@ def build():
             if not h or h not in blobs:
                 data = (ROOT / name).read_bytes()
                 salt = adapter if name.endswith(".gd") else str(VERSION)
+                if name == "title/screen/title-loop.ogv":
+                    salt += "/768-q6-v1"
+                if road_sheet(name):
+                    salt += road_version
                 scale = hearth_sheet_scale(name)
                 if scale > 1:
                     salt += f"/hearth/{scale}/{sheet_version}"
@@ -368,13 +625,33 @@ def build():
             (PACKS / replacement).write_bytes(trimmed)
         for name, offset, length in members:
             manifest[name] = (replacement, offsets[offset], length, manifest[name][3])
+    poses = bake(ROOT, CACHE, PACKS, dict(names), manifest)
     # Small web-only files are installed by the loader directly.
     bootstrap = {
         ("greybox/scripts/" + n): (HERE / n).read_text(encoding="utf8")
-        for n in ("web_image.gd", "web_loading.gd")
+        for n in ("web_image.gd", "web_loading.gd", "web_poses.gd")
     }
     bootstrap["greybox/.godot/global_script_class_cache.cfg"] = "list=[]\n"
-    doc = {"files": manifest, "bootstrap": bootstrap}
+    sizes = {}
+    for name in manifest:
+        if road_sheet(name):
+            with (ROOT / name).open("rb") as source:
+                source.seek(16)
+                sizes[name] = struct.unpack(">II", source.read(8))
+    bootstrap["greybox/web_room_sizes.json"] = compact(sizes).decode()
+    bootstrap["greybox/web_poses.json"] = compact(poses).decode()
+    deps, walk = room_dependencies(manifest)
+    doc = {
+        "files": manifest,
+        "bootstrap": bootstrap,
+        "dependencies": deps,
+        "locomotion": walk,
+    }
+    movie = (ROOT / "title/film/storybook-full-small.mp4").read_bytes()
+    movie_name = "storybook-" + hashlib.sha256(movie).hexdigest()[:20] + ".mp4"
+    if not (SITE / movie_name).exists():
+        (SITE / movie_name).write_bytes(movie)
+    doc["movie"] = movie_name
     raw = compact(doc)
     import gzip
 

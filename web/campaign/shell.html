@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunwise Geis</title><style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none} html.loading-scene canvas{visibility:hidden}
 </style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div>
 <script src="__ENGINE_JS__"></script><script>
 const build=__BUILD__;
@@ -8,34 +8,81 @@ const statusBox=document.getElementById("status");
 const cache=new Map(), downloading=new Map(), groups=new Map();
 let manifest, usedBytes=0, activeGroup="boot";
 const hearthReads=new Set();
-const limit=175*1024*1024;
-function remember(pack,bytes){
-  if(cache.has(pack)) return cache.get(pack);
-  while(usedBytes+bytes.length>limit && cache.size){
-    const key=cache.keys().next().value;
-    usedBytes-=cache.get(key).length; cache.delete(key);
+const ahead=new Map();
+let aheadBytes=0;
+const aheadLimit=48 * 1024 * 1024;
+const limit = 160 * 1024 * 1024;
+let required = new Set(), bearer="autumn";
+const roadReads = new Set(), exits = new Set();
+const historyKey="sunwise-geis.room-assets.v1";
+let learned={}, saveTimer;
+try {
+  const saved=JSON.parse(localStorage.getItem(historyKey)||"null");
+  if(saved?.index===build.index) learned=saved.rooms||{};
+} catch {}
+function saveLearned(){
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(historyKey,JSON.stringify({index:build.index,rooms:learned})); } catch {}
+}
+function rememberMissing(pack){
+  if (["boot","storybook"].includes(activeGroup) || required.has(pack)) return;
+  const packs=learned[activeGroup] ||= [];
+  if(packs.includes(pack))return;
+  packs.push(pack);
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveLearned,2000);
+}
+const disk = window.caches ? caches.open("sunwise-geis-packs-v1").catch(()=>null) : Promise.resolve(null);
+
+function remember(pack, bytes) {
+  if (cache.has(pack)) return cache.get(pack);
+  // Keep the active scene resident, even on a long room with several enemy sets.
+  for (const [key, value] of cache) {
+    if (usedBytes + bytes.length <= limit) break;
+    if (required.has(key)) continue;
+    usedBytes -= value.length;
+    cache.delete(key);
   }
-  cache.set(pack,bytes); usedBytes+=bytes.length;
+  cache.set(pack, bytes);
+  usedBytes += bytes.length;
   return bytes;
 }
-function packURL(name){return build.assets+name}
-async function fetchPack(pack){
-  if(cache.has(pack))return cache.get(pack);
-  if(!downloading.has(pack))downloading.set(pack,(async()=>{
-    try {
-      const r=await fetch(packURL(pack));
-      if(!r.ok)throw Error("Could not download game art ("+r.status+"). Reload to retry.");
-      return remember(pack,new Uint8Array(await r.arrayBuffer()));
-    }finally{downloading.delete(pack)}
-  })());
-  return downloading.get(pack);
+function packURL(name) { return build.assets + name; }
+function takeAhead(pack) {
+  const bytes=ahead.get(pack);
+  ahead.delete(pack);
+  aheadBytes-=bytes.length;
+  return remember(pack,bytes);
+}
+async function fetchPack(pack, resident=true) {
+  if (ahead.has(pack)) return resident ? takeAhead(pack) : ahead.get(pack);
+  if (cache.has(pack)) return cache.get(pack);
+  if (!downloading.has(pack)) {
+    const job=(async()=>{
+      const store=await disk;
+      const url=packURL(pack);
+      let response=store && await store.match(url).catch(()=>null);
+      if (!response) {
+        response=await fetch(url);
+        if (!response.ok) throw Error("Could not download game art ("+response.status+"). Reload to retry.");
+        if(store) store.put(url,response.clone()).catch(()=>{});
+      }
+      return new Uint8Array(await response.arrayBuffer());
+    })();
+    downloading.set(pack,job);
+    job.finally(()=>downloading.delete(pack)).catch(()=>{});
+  }
+  const bytes=await downloading.get(pack);
+  return resident ? remember(pack,bytes) : bytes;
 }
 // Godot opens raw frames synchronously. Scene prefetch handles the common path.
 // A first visit to an optional character can also open a pack on demand.
 function bytesFor(pack){
+  if(ahead.has(pack))return takeAhead(pack);
   if(cache.has(pack)){
     const bytes=cache.get(pack);cache.delete(pack);cache.set(pack,bytes);return bytes;
   }
+  rememberMissing(pack);
   const req=new XMLHttpRequest();req.open("GET",packURL(pack),false);
   req.overrideMimeType("text/plain; charset=x-user-defined");req.send();
   if(req.status!==200)throw Error("Game art unavailable ("+req.status+")");
@@ -103,6 +150,7 @@ window.installCampaignFiles=function(fs){
     node.stream_ops={...ops,read(stream,dest,start,count,pos){
       const n=Math.max(0,Math.min(count,size-pos));
       if(n && activeGroup==="hearth")hearthReads.add(pack);
+      if(n && groups.has(activeGroup) && !["boot","storybook","hearth"].includes(activeGroup))roadReads.add(pack);
       if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
       return n;
     }};
@@ -118,36 +166,121 @@ window.installCampaignFiles=function(fs){
   }
   fs.chdir(root+"greybox");
 };
-async function loadGroup(group){
-  const packs=group==="hearth" && build.hearth?.length ? [...new Set([...build.hearth,...groups.get("bearer-sheets")])] : [...(groups.get(group)||[])];let index=0,count=0;
-  async function worker(){while(index<packs.length){
-    await fetchPack(packs[index++]); count++;
-    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(count*100/packs.length)+"%";
-  }}
-  await Promise.all(Array.from({length:4},worker));
+function packList(group) {
+  if (group==="hearth" && build.hearth?.length) return [...new Set([...build.hearth,...(groups.get("bearer-sheets")||[]),...(learned.hearth||[])])];
+  if (group==="boot" || group==="storybook" || group==="hearth") return [...(groups.get(group)||[])];
+  return [...new Set([...(groups.get(group)||[]), ...(manifest.dependencies?.[group]||[]), ...(manifest.locomotion?.[bearer]||[]),
+    ...(build.road?.common||[]), ...(build.road?.[group]||[]), ...(learned[group]||[])])];
 }
-window.campaignRoadReady=room=>{document.documentElement.dataset.scene=room+"-ready"};
-window.prepareCampaign=function(group){
-  activeGroup=group;
+async function loadGroup(group) {
+  const packs=packList(group);
+  required=new Set(packs);
+  let index=0,done=0;
+  async function worker(){while(index<packs.length){
+    await fetchPack(packs[index++]);done++;
+    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(done*100/packs.length)+"%";
+  }}
+  await Promise.all(Array.from({length:6},worker));
+}
+let warming=false, generation=0;
+const warmQueue=new Set();
+async function warmExits() {
+  if(warming || !warmQueue.size) return;
+  warming=true;
+  try {
+    while(warmQueue.size) {
+      const next=warmQueue.values().next().value;warmQueue.delete(next);
+      if(!cache.has(next)) {
+        try {
+          const token=generation;
+          const bytes=await fetchPack(next,false);
+          if(token===generation && !cache.has(next) && !ahead.has(next) && aheadBytes+bytes.length<=aheadLimit){
+            ahead.set(next,bytes);
+            aheadBytes+=bytes.length;
+          }
+        } catch { /* Entry retries a failed prefetch. */ }
+      }
+    }
+  } finally { warming=false; }
+}
+function warm(group) {
+  for(const pack of packList(group)) if(!required.has(pack) && !cache.has(pack) && !ahead.has(pack))warmQueue.add(pack);
+  warmExits();
+}
+window.queueCampaignRoom=group=>exits.add(group);
+function sceneDrawn(group) {
+  const token=generation;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(token!==generation)return;
+    document.documentElement.classList.remove("loading-scene");statusBox.textContent="";
+    document.documentElement.dataset.scene=group+"-ready";
+    ahead.clear();aheadBytes=0;
+    for(const next of exits)warm(next);
+    exits.clear();
+  }));
+}
+window.campaignRoadReady=sceneDrawn;
+window.campaignHearthReady=()=>{
+  sceneDrawn("hearth");
+};
+window.prepareCampaign=function(group, activeBearer){
+  bearer=activeBearer||"autumn";
+  generation++;activeGroup=group;
+  exits.clear();warmQueue.clear();roadReads.clear();
   window.campaignLoading=true;window.campaignLoadOK=false;
+  document.documentElement.classList.add("loading-scene");
   loadGroup(group).then(()=>{
     document.documentElement.dataset.scene=group;
-    statusBox.textContent="";window.campaignLoadOK=true;
+    if(group==="storybook"){
+      statusBox.textContent="";document.documentElement.classList.remove("loading-scene");
+      warm("hearth");
+    } else statusBox.textContent="Preparing "+group.replaceAll("_"," ")+"…";
+    window.campaignLoadOK=true;
   }).catch(fail).finally(()=>window.campaignLoading=false);
 };
 function fail(error){console.error(error);statusBox.textContent=String(error.message||error)}
-async function launch(){
+let storyPlayer=null;
+window.playCampaignStory=()=>{
+  const video=document.createElement("video");
+  storyPlayer=video;
+  video.style.cssText="position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:black";
+  video.playsInline=true;
+  video.src=manifest.movie;
+  const played=()=>{document.documentElement.dataset.scene="storybook";statusBox.textContent="";};
+  video.onplaying=played;
+  video.onended=()=>window.campaignMovieState="ended";
+  video.onerror=()=>window.campaignMovieState="error";
+  document.body.append(video);
+  window.campaignMovieState="playing";
+  video.play().catch(error=>{
+    if(error.name==="NotAllowedError")video.controls=true;
+    else window.campaignMovieState="error";
+  });
+  if(build.hearth)warm("hearth");
+};
+window.dismissCampaignStory=()=>{
+  if(!storyPlayer)return;
+  storyPlayer.onerror=null;
+  storyPlayer.pause();storyPlayer.removeAttribute("src");storyPlayer.load();storyPlayer.remove();storyPlayer=null;
+  document.getElementById("canvas").focus();
+};
+async function readManifest(){
   const res=await fetch(build.index);
   if(!res.ok)throw Error("Could not load the campaign manifest.");
   const bytes=new Uint8Array(await res.arrayBuffer());
   manifest=JSON.parse(await (bytes[0]===31?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))):new Response(bytes)).text());
+}
+async function launch(){
   const canvas=document.getElementById("canvas");
   let finish;
   const running=new Promise(resolve=>finish=resolve);
   const engine=new Engine({canvas,executable:build.engine,canvasResizePolicy:0,persistentPaths:["/userfs"],
     onExit:()=>{statusBox.textContent="Game closed. Reload to play again.";finish()}});
-  await engine.init(build.engine);installCampaignFiles(campaignFS);await loadGroup("boot");
-  statusBox.textContent="";canvas.focus();await engine.start({args:[]});await running;
+  await Promise.all([engine.init(build.engine),readManifest()]);installCampaignFiles(campaignFS);await loadGroup("boot");
+  statusBox.textContent="";canvas.focus();
+  await engine.start({args:[]});
+  if(build.hearth && activeGroup==="boot")warm("hearth");
+  await running;
 }
 navigator.locks.request("sunwise-geis-campaign",{ifAvailable:true},async lock=>{
   if(!lock){statusBox.textContent="The campaign is already open in another tab.";return}
