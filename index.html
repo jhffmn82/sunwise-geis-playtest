@@ -3,7 +3,7 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none}
 </style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div>
 <script src="engine/2816917cd73d955663d3/godot.js"></script><script>
-const build={"index":"campaign-999486f16730f9ec4432.json.gz","assets":"https://raw.githubusercontent.com/jhffmn82/sunwise-geis-playtest/campaign-assets/packs/","engine":"engine/2816917cd73d955663d3/godot","hearth":["02124727b94bab22a6c0ac7be549bf78.bin","04c1f07b3bb763a61afa41e09d91e3b4.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","0b487b2557d68e434ad84a328270e0be.bin","0e06749c9ad28d727e5e83b18e71f285.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","2116b9044a4ff23df25f499ba8463929.bin","232743497f9084f3269795de76e622a8.bin","2fa629be7264c4cc60bd5ab782f4397a.bin","4f246600e9b94d4390286bab22a149fb.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","614d8f99348becea040ea7b915edfbb6.bin","71e8941dd4d2ea97ec7bf4c765058dc1.bin","7a97027335582adef4d5a38a59fe621b.bin","7fa9abf5a93b4ca070aa35b98d9330c4.bin","8244d6af3cf624c7f822c6b6b5866a17.bin","8323490d7cdfd35ea4699e2826eec93f.bin","88fb3913bfffa63886384c78697897f3.bin","9c2fc9274590a3be22bac8534df90a1e.bin","b0744e83c2951b73f6e5b89483634fa6.bin","cace6dc4a07baa2e6cb8dcbc48589b59.bin","ccdc656955bc81846b6c0bf57ff33eea.bin","dd55b17458e846490be50135ba3c7f62.bin","e164754c636fba6bc896471483a56855.bin","e725587f8188aa460255e3dbee2e8d41.bin","e83838eb1605b5edf738888f5429d483.bin","f635b27ef4056dbeb7769504668537f6.bin","f77e7fb4e97c8786753609033054778a.bin","fa872480c65d22376daaa4f9c7b512db.bin","fed59e608e5b75e489614e13d9c4ba26.bin"]};
+const build={"index":"campaign-05fab641cdd4e9ed0fad.json.gz","assets":"https://raw.githubusercontent.com/jhffmn82/sunwise-geis-playtest/campaign-assets/packs/","engine":"engine/2816917cd73d955663d3/godot","hearth":["0100b33b0ff8d13ba470d702d3198000.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","0b487b2557d68e434ad84a328270e0be.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","185bce6aaf46e346ceb77d8b5c433ab5.bin","2116b9044a4ff23df25f499ba8463929.bin","232743497f9084f3269795de76e622a8.bin","23864bdb442309b31c3b4c167950cbf2.bin","2fa629be7264c4cc60bd5ab782f4397a.bin","3b30c3fb7b075eba58ef91c1cfe41a41.bin","524188dd5d3ccab7cf5c847649af45d0.bin","56fc69692906e296ba52503da3040380.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","6047fd6e573bd350669bf52317d62d07.bin","614d8f99348becea040ea7b915edfbb6.bin","7a97027335582adef4d5a38a59fe621b.bin","8244d6af3cf624c7f822c6b6b5866a17.bin","8323490d7cdfd35ea4699e2826eec93f.bin","88fb3913bfffa63886384c78697897f3.bin","9c2fc9274590a3be22bac8534df90a1e.bin","b0744e83c2951b73f6e5b89483634fa6.bin","bc4e369f98e344e7cd31ce851edb51ab.bin","cace6dc4a07baa2e6cb8dcbc48589b59.bin","d212fa98c6faab8c024a372d2ad54473.bin","dd55b17458e846490be50135ba3c7f62.bin","e725587f8188aa460255e3dbee2e8d41.bin","f77e7fb4e97c8786753609033054778a.bin","fa872480c65d22376daaa4f9c7b512db.bin"]};
 const statusBox=document.getElementById("status");
 const cache=new Map(), downloading=new Map(), groups=new Map();
 let manifest, usedBytes=0, activeGroup="boot";
@@ -109,6 +109,7 @@ window.installCampaignFiles=function(fs){
     if(webp)fs.create(path+".campaign-webp");
     if(/\.(gd|gdshader|godot|tscn|otf|cfg)$/.test(name) || name.startsWith("greybox/art/title/") || name.startsWith("title/screen/"))addGroup("boot",pack);
     if(name.startsWith("title/film/"))addGroup("storybook",pack);
+    if(name.startsWith("hearth/art/her/") || name.startsWith("hearth/art/bearers/"))addGroup("bearer-sheets",pack);
     if(name.startsWith("hearth/") || /^(audio\/hearth\/|audio\/music\/hearth|portraits\/(aodhnait|keeper)\.png|greybox\/ui\/art\/(box|pip-flame)\.png)/.test(name))addGroup("hearth",pack);
     if(name.startsWith("levels/rooms/") && !name.endsWith(".dds"))addGroup(name.split("/")[2],pack);
   }
@@ -118,7 +119,7 @@ window.installCampaignFiles=function(fs){
   fs.chdir(root+"greybox");
 };
 async function loadGroup(group){
-  const packs=group==="hearth" && build.hearth?.length ? build.hearth : [...(groups.get(group)||[])];let index=0,count=0;
+  const packs=group==="hearth" && build.hearth?.length ? [...new Set([...build.hearth,...groups.get("bearer-sheets")])] : [...(groups.get(group)||[])];let index=0,count=0;
   async function worker(){while(index<packs.length){
     await fetchPack(packs[index++]); count++;
     statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(count*100/packs.length)+"%";

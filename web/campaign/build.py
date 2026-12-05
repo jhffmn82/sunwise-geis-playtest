@@ -194,9 +194,37 @@ def script_adapter(name, data):
     return text.encode()
 
 
+# Hearth animation sheets are authored at two or four times their game-pixel size.
+# Scale the complete grid together with its feet and height to preserve every pose.
+def hearth_sheet_scale(name):
+    if name.startswith("hearth/art/her/"):
+        return 4
+    if name.startswith("hearth/art/bearers/"):
+        return 2
+    return 1
+
+
+def hearth_sheet(name, data, scale):
+    if name.endswith("/sets.json"):
+        sheet = json.loads(data)
+        frame = sheet["_frame"]
+        for key in ("w", "h", "her_height_px", "px_per_game_px"):
+            frame[key] /= scale
+        frame["feet"] = [v / scale for v in frame["feet"]]
+        return compact(sheet), False
+    with Image.open(io.BytesIO(data)) as image:
+        small = image.resize((image.width // scale, image.height // scale), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        small.save(out, "WEBP", lossless=name.endswith("_n.png"), quality=92, method=3)
+        return out.getvalue(), True
+
+
 def convert(name, data):
     if name.endswith(".gd"):
         return script_adapter(name, data), False
+    scale = hearth_sheet_scale(name)
+    if scale > 1 and (name.endswith(".png") or name.endswith("/sets.json")):
+        return hearth_sheet(name, data, scale)
     if name.endswith("/accepted/sha1.json"):
         return compact(
             {"set": json.loads(data).get("set", name.split("/accepted/")[0] + "/set")}
@@ -237,6 +265,10 @@ def build():
         db.execute(
             "INSERT OR REPLACE INTO settings VALUES('media_version',?)", (str(VERSION),)
         )
+    sheet_version = hashlib.sha256((inspect.getsource(hearth_sheet) + inspect.getsource(hearth_sheet_scale)).encode()).hexdigest()
+    if db.execute("SELECT value FROM settings WHERE name='sheet_version'").fetchone() != (sheet_version,):
+        db.execute("DELETE FROM files WHERE name LIKE 'hearth/art/her/%' OR name LIKE 'hearth/art/bearers/%'")
+        db.execute("INSERT OR REPLACE INTO settings VALUES('sheet_version',?)", (sheet_version,))
     adapter = hashlib.sha256(inspect.getsource(script_adapter).encode()).hexdigest()
     files = inputs()
     snapshot = {n: stat(n) for n in files}
@@ -291,6 +323,9 @@ def build():
             if not h or h not in blobs:
                 data = (ROOT / name).read_bytes()
                 salt = adapter if name.endswith(".gd") else str(VERSION)
+                scale = hearth_sheet_scale(name)
+                if scale > 1:
+                    salt += f"/hearth/{scale}/{sheet_version}"
                 h = hashlib.sha256(
                     salt.encode() + bytes([name.endswith(".png")]) + data
                 ).hexdigest()

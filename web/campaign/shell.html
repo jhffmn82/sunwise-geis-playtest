@@ -109,6 +109,7 @@ window.installCampaignFiles=function(fs){
     if(webp)fs.create(path+".campaign-webp");
     if(/\.(gd|gdshader|godot|tscn|otf|cfg)$/.test(name) || name.startsWith("greybox/art/title/") || name.startsWith("title/screen/"))addGroup("boot",pack);
     if(name.startsWith("title/film/"))addGroup("storybook",pack);
+    if(name.startsWith("hearth/art/her/") || name.startsWith("hearth/art/bearers/"))addGroup("bearer-sheets",pack);
     if(name.startsWith("hearth/") || /^(audio\/hearth\/|audio\/music\/hearth|portraits\/(aodhnait|keeper)\.png|greybox\/ui\/art\/(box|pip-flame)\.png)/.test(name))addGroup("hearth",pack);
     if(name.startsWith("levels/rooms/") && !name.endsWith(".dds"))addGroup(name.split("/")[2],pack);
   }
@@ -118,7 +119,7 @@ window.installCampaignFiles=function(fs){
   fs.chdir(root+"greybox");
 };
 async function loadGroup(group){
-  const packs=group==="hearth" && build.hearth?.length ? build.hearth : [...(groups.get(group)||[])];let index=0,count=0;
+  const packs=group==="hearth" && build.hearth?.length ? [...new Set([...build.hearth,...groups.get("bearer-sheets")])] : [...(groups.get(group)||[])];let index=0,count=0;
   async function worker(){while(index<packs.length){
     await fetchPack(packs[index++]); count++;
     statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(count*100/packs.length)+"%";
