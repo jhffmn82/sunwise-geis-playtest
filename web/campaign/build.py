@@ -7,7 +7,6 @@ import json
 import os
 import re
 import sqlite3
-import struct
 import subprocess
 import zipfile
 from collections import defaultdict, deque
@@ -15,8 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
-from poses import bake
-from swan_sheets import bake_swans
+from poses import bake, bundle_sheets
+from swan_sheets import bake_set, bake_swans
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -44,7 +43,7 @@ def inputs():
         for path in ROOT.glob(pattern):
             if (
                 extensions is None or path.suffix.lower() in extensions
-            ) and path.is_file():
+            ) and ".tmp." not in path.name and path.is_file():
                 files.add(path.relative_to(ROOT).as_posix())
 
     for name in [
@@ -58,6 +57,7 @@ def inputs():
         "portraits/portraits.gd",
         "title/film/storybook-full.ogv",
         "title/screen/title-loop.ogv",
+        "title/screen/title-screen.png",
     ]:
         if not (ROOT / name).is_file():
             raise FileNotFoundError(name)
@@ -158,17 +158,47 @@ def script_adapter(name, data):
         )
         change('OS.has_feature("web") or opts.has("bot")', 'opts.has("bot")')
         change('not opts.has("demo") and recorded_steps < PLAYED_MAX', "false")
+        change("_next_t = 1.8", "_next_t = 0.0")
         change(
             "\tlevel = Level.new()",
             '\tif not await preload("res://scripts/web_loading.gd").prepare(self, level_name):\n\t\treturn\n\tlevel = Level.new()',
         )
         change(
-            "\n\t\t_guard_read_task = -1\n\n\nfunc _warm_tutorial_guards",
-            "\n\t\t_guard_read_task = -1\n\tPaintedEnemy.cache.clear()\n\n\nfunc _warm_tutorial_guards",
+            "floor_i = maxi(i, 0)\n\tCampaignSave.checkpoint(true)",
+            'var dest: Dictionary = floor_rooms[maxi(i,0)]\n\tif b1_gate == "lower" and dest.has("lower"):\n\t\tdest = dest.lower\n\tif not await preload("res://scripts/web_loading.gd").wait_for_exit(self,str(_b1_drawn(maxi(i,0),dest).level)):\n\t\treturn\n\tfloor_i = maxi(i, 0)\n\tCampaignSave.checkpoint(true)\n\tJavaScriptBridge.get_interface("window").beginCampaignTransition()',
+        )
+        change('transition.tween_callback(func(): get_tree().change_scene_to_file.call_deferred("res://scenes/season_hearth.tscn"))',
+               'transition.tween_callback(_web_enter_hearth)')
+        change("var transition := create_tween()\n\t\ttransition.tween_interval(1.45)", 'await get_tree().create_timer(1.45).timeout\n\t\tif not await preload("res://scripts/web_loading.gd").wait_for_exit(self,"hearth"):\n\t\t\treturn\n\t\tvar transition := create_tween()')
+        change('get_tree().change_scene_to_file("res://scenes/season_hearth.tscn")', '_web_enter_hearth()')
+        change('get_tree().change_scene_to_file.call_deferred("res://scenes/season_hearth.tscn")', '_web_enter_hearth()')
+        text += '\nfunc _web_enter_hearth() -> void:\n\tif await preload("res://scripts/web_loading.gd").wait_for_exit(self,"hearth"):\n\t\tget_tree().change_scene_to_file.call_deferred("res://scenes/season_hearth.tscn")\n'
+        change(
+            "level = Level.new()\n\tadd_child(level)",
+            'var staged := preload("res://scripts/web_rooms.gd").take(level_name)\n\tlevel = staged.level if not staged.is_empty() else Level.new()\n\tadd_child(level)',
         )
         change(
-            "floor_i = maxi(i, 0)\n\tCampaignSave.checkpoint(true)",
-            'floor_i = maxi(i, 0)\n\tCampaignSave.checkpoint(true)\n\tJavaScriptBridge.get_interface("window").beginCampaignTransition()',
+            "\n\tlevel.load_file(", "\n\tif staged.is_empty():\n\t\tlevel.load_file("
+        )
+        change(
+            "var pr := PaintedRoom.new()",
+            'var pr: PaintedRoom = staged.get("paint") if not opts.has("grey") else null\n\t\tif pr == null:\n\t\t\tpr = PaintedRoom.new()',
+        )
+        change(
+            "\n\t\tpr.load_room(painted_dir)",
+            '\n\t\tif not staged.get("built", false):\n\t\t\tpr.load_room(painted_dir)',
+        )
+        change(
+            "_load_floor(next_floor, 1)\n",
+            '_load_floor(next_floor, 1)\n\t\tvar planned = preload("res://scripts/web_rooms.gd")\n\t\tif next_floor == planned.departure_floor and not opts.has("alt"):\n\t\t\tb1_picks[0] = planned.departure_room\n\t\t\tif FRIENDS.has(str(floor_rooms[0].level)) and not b1_met.has(planned.departure_room):\n\t\t\t\tb1_met.append(planned.departure_room)\n\t\tplanned.departure_floor = ""\n',
+        )
+        change(
+            "SeasonVisit.fall(Combat.outs)",
+            'SeasonVisit.fall(Combat.outs)\n\t\tpreload("res://scripts/web_rooms.gd").discard_except("hearth")\n\t\tJavaScriptBridge.get_interface("window").redirectCampaign("hearth")',
+        )
+        change(
+            'if level.markers.has("Y"):',
+            'if level.markers.has("Y"):\n\t\tJavaScriptBridge.get_interface("window").queueCampaignRoom("hearth")',
         )
         # Warm guard textures before the tutorial's first visible frame on the single-threaded browser.
         change("_warm_tutorial_guards.call_deferred()", "_warm_web_guards()")
@@ -188,6 +218,7 @@ func _warm_web_guards() -> void:
             'var lv := str(e.level)\n\t\tJavaScriptBridge.get_interface("window").queueCampaignRoom(lv)',
         )
     elif name == "greybox/scripts/painted_room.gd":
+        change("var _layer_noise: NoiseTexture2D", "static var _layer_noise: NoiseTexture2D")
         change(
             "func _tex(file: String) -> ImageTexture:",
             'static var web_sizes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://web_room_sizes.json"))\n\nfunc _tex(file: String) -> ImageTexture:',
@@ -258,13 +289,13 @@ func _warm_web_guards() -> void:
         )
         change(
             "func _exit_tree() -> void:",
-            'func _exit_tree() -> void:\n\tpair.erase(self)\n\tif pair.is_empty():\n\t\tpreload("res://scripts/web_swans.gd").clear()',
+            'func _exit_tree() -> void:\n\tpair.erase(self)',
         )
     elif name == "greybox/scripts/b1_bear.gd":
         change("_thread = Thread.new()\n\t\t_thread.start(_read_all)", "pass")
         change(
             'return tex.get(s + "/" + name, null)',
-            'var key := s + "/" + name\n\tif not tex.has(key):\n\t\tvar im := preload("res://scripts/web_image.gd").read(_art(s) + key)\n\t\tif im != null:\n\t\t\ttex[key] = ImageTexture.create_from_image(im)\n\treturn tex.get(key)',
+            'return preload("res://scripts/web_enemy_art.gd").texture(_art(s) + s + "/" + name)',
         )
     elif name == "greybox/scripts/season_visit.gd":
         change(
@@ -283,11 +314,100 @@ func _warm_web_guards() -> void:
             "hearth.gate_crossed.connect(_depart, CONNECT_ONE_SHOT)",
             """if hearth.practice_available:
             JavaScriptBridge.get_interface("window").queueCampaignRoom("tutorial")
-        var floor_season: String = "spring" if last_fire.is_empty() else ORDER[(ORDER.find(last_fire)+1) % ORDER.size()]
-        JavaScriptBridge.get_interface("window").queueCampaignRoom(floor_season + "_01")
+        var floor_season: String = "spring" if last_fire.is_empty() or last_fire == "night" else ORDER[(ORDER.find(last_fire)+1) % ORDER.size()]
+        JavaScriptBridge.get_interface("window").queueCampaignRoom(preload("res://scripts/web_rooms.gd").first_room(floor_season + "_walk"))
         hearth.gate_crossed.connect(_depart, CONNECT_ONE_SHOT)""".replace(
                 "\n        ", "\n\t"
             ).replace("\t    ", "\t\t"),
+        )
+        change(
+            'visits.set_value("hearth", "bearer", key)',
+            'visits.set_value("hearth", "bearer", key)\n\tJavaScriptBridge.get_interface("window").changeCampaignBearer(key)',
+        )
+    elif name == "hearth/hearth.gd":
+        change('var im := preload("res://scripts/web_image.gd").read(asset("art/%s.png" % n))\n\t\tim.generate_mipmaps()\n\t\ttex[n] = ImageTexture.create_from_image(im)', 'tex[n] = preload("res://scripts/web_rooms.gd").court_texture(asset("art/%s.png" % n), true)')
+        for suffix in (".png", "_n.png"):
+            change(f'ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(path + "{suffix}"))', f'preload("res://scripts/web_rooms.gd").court_texture(path + "{suffix}", false)')
+        change(
+            "doc.append_from_file(path, state)\n\tvar scene: Node3D = doc.generate_scene(state)",
+            'var prepared := preload("res://scripts/web_rooms.gd").models\n\tvar scene: Node3D = prepared.get(path.simplify_path())\n\tif scene == null:\n\t\tdoc.append_from_file(path, state)\n\t\tscene = doc.generate_scene(state)\n\telse:\n\t\tprepared.erase(path.simplify_path())',
+        )
+    elif name == "greybox/scripts/sound.gd":
+        change("AudioStreamOggVorbis.load_from_file(ogg)", 'preload("res://scripts/web_rooms.gd").music(ogg)')
+    elif name == "greybox/scripts/b1_rewards.gd":
+        change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read("res://art/pickups/%s.png" % k))', 'preload("res://scripts/web_rooms.gd").art("res://art/pickups/%s.png" % k)')
+    elif name == "greybox/ui/ui.gd":
+        change("if not tex.has(name):", 'if name in ["box", "tab", "pip-flame", "ring"]:\n\t\treturn preload("res://scripts/web_rooms.gd").art(ART + name + ".png")\n\tif not tex.has(name):')
+    elif name == "greybox/scripts/spells.gd":
+        change("var _painted_fire_wheel:", "static var _painted_fire_wheel:")
+        change("var _wheel_contact :=", "static var _wheel_contact :=")
+        begin = text.index("\tvar wheel_path :=")
+        end = text.index("\t_pack = ", begin)
+        wheel = text[begin:end]
+        text = text[:begin] + "\tprepare_web_wheel()\n" + text[end:]
+        text += '\nstatic func prepare_web_wheel() -> void:\n\tif _painted_fire_wheel != null:\n\t\treturn\n\tvar dir := ProjectSettings.globalize_path("res://art/spells2x")\n' + wheel
+        change("func _measure_wheel_contact(", "static func _measure_wheel_contact(")
+        change('if m.level_name != "tutorial":\n\t\t\tfor i in arr.size():\n\t\t\t\tframe(name, i)', "")
+        change("var _rival := {}", "static var _rival := {}")
+        change('var rd := ProjectSettings.globalize_path("res://art/rival")', 'if not _rival.is_empty():\n\t\treturn\n\tvar rd := ProjectSettings.globalize_path("res://art/rival")')
+        change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read("%s/%s/%03d.png" % [rd, mv, i]))', 'preload("res://scripts/web_poses.gd").frame(rd, "%s/%03d" % [mv,i])')
+        change('var im := preload("res://scripts/web_image.gd").read("%s/%s/%03d.png" % [_spell_art_dir, name, index])\n\t\tim.generate_mipmaps()\n\t\tarr[index] = ImageTexture.create_from_image(im)', 'arr[index] = preload("res://scripts/web_poses.gd").frame(_spell_art_dir, "%s/%03d" % [name,index])')
+    elif name == "greybox/scripts/painted_enemy.gd":
+        change('static func set_dir(k: String) -> String:', 'static var web_dirs := {}\nstatic func set_dir(k: String) -> String:\n\tif not web_dirs.has(k):\n\t\tweb_dirs[k] = _resolve_dir(k)\n\treturn web_dirs[k]\n\nstatic func _resolve_dir(k: String) -> String:')
+        change(
+            "while not c.pending.is_empty():\n\t\tload_next_frame(c)\n\treturn c",
+            'return preload("res://scripts/web_enemy_art.gd").prepare(set_dir(k),c)',
+        )
+        for expr in (
+            "hl[sd.hit]",
+            "fl[sd.f % fl.size()]",
+            "arr[mini(f, arr.size() - 1)]",
+        ):
+            change(
+                "texture = " + expr,
+                'texture = preload("res://scripts/web_enemy_art.gd").frame('
+                + expr
+                + ")",
+            )
+    elif name == "greybox/scripts/kinds/art.gd":
+        change('m.frames.map(func(f): return ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(d.path_join(f))))',
+               'm.frames.map(func(f): return d.path_join(f).simplify_path())')
+        change("canvas.draw_texture(m.tex[i],", 'canvas.draw_texture(preload("res://scripts/web_enemy_art.gd").texture(m.tex[i]),')
+    elif name in ("greybox/scripts/kinds/hang.gd","greybox/scripts/kinds/burrow.gd"):
+        expr="pose.tex[frame]" if "hang.gd" in name else "m.tex[frame]"
+        change("= "+expr, '= preload("res://scripts/web_enemy_art.gd").texture('+expr+')')
+        # Alpha tests use the original padded canvas; reconstruct it from the atlas just once.
+        expr="texture" if "hang.gd" in name else "tex"
+        change(expr+".get_image()", 'preload("res://scripts/web_enemy_art.gd").pixels('+expr+')')
+    elif name == "greybox/scripts/kinds/roller.gd":
+        change("task = WorkerThreadPool.add_task(_read_ahead.bind(paths))","pass")
+        a=text.index("\t\tif textures.has(path):",text.index("func frame(k: String"))
+        b=text.index("\n\tfunc paint(",a)
+        text=text[:a]+'\t\treturn {tex=preload("res://scripts/web_enemy_art.gd").texture(path), off=-m.pivot_px}\n\n'+text[b:]
+    elif name in ("greybox/scripts/kinds/ox.gd","greybox/scripts/kinds/bat.gd","greybox/scripts/bosses/boss_winter.gd"):
+        change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(file))', 'preload("res://scripts/web_enemy_art.gd").texture(file)')
+        if name.endswith("boss_winter.gd"):
+            change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(sd.path_join(k + ".png")))', 'preload("res://scripts/web_enemy_art.gd").texture(sd.path_join(k + ".png"))')
+    elif name in ("greybox/scripts/kinds/robins.gd","greybox/scripts/kinds/evergreen.gd"):
+        change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(path))', 'preload("res://scripts/web_enemy_art.gd").texture(path)')
+    elif name == "greybox/scripts/bosses/creeper_art.gd":
+        change('ImageTexture.create_from_image(ART.picture("creeper/%s.png" % k))', 'preload("res://scripts/web_enemy_art.gd").texture(ART.dir().path_join("creeper/%s.png" % k))')
+    elif name == "greybox/scripts/bosses/thorn_art.gd":
+        change('ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(root.path_join(k + ".png")))', 'preload("res://scripts/web_enemy_art.gd").texture(root.path_join(k + ".png"))')
+    elif name == "greybox/scripts/bosses/giant_art.gd":
+        a=text.index("\tvar im :=",text.index("static func picture("))
+        b=text.index("\n\n",a)
+        text=text[:a]+'\treturn preload("res://scripts/web_enemy_art.gd").texture(dir().path_join(file))'+text[b:]
+    elif name == "greybox/scripts/bosses/stag_art.gd":
+        a=text.index("\n",text.index("func read(list:"))
+        b=text.index("\nfunc _read(",a)
+        text=text[:a]+'\n\tpass\n\n'+text[b:]
+        change('ImageTexture.create_from_image(picture(f))', 'preload("res://scripts/web_enemy_art.gd").texture(dir().path_join(f))')
+        change('ImageTexture.create_from_image(picture("parts/%s.png" % k))', 'preload("res://scripts/web_enemy_art.gd").texture(dir().path_join("parts/%s.png" % k))')
+    elif name == "greybox/scripts/kinds/sunflower.gd":
+        change(
+            "= tex[strip][phase]",
+            '= preload("res://scripts/web_enemy_art.gd").frame(tex[strip][phase])',
         )
     elif name == "greybox/scripts/campaign_save.gd":
         change(
@@ -295,11 +415,14 @@ func _warm_web_guards() -> void:
             "OK",
         )  # Web Locks owns the browser profile.
     elif name == "hearth/visit.gd":
+        change('if leaving:\n\t\tfade.color.a', 'if leaving:\n\t\tvar dest: String = "tutorial" if leaving_for_practice else preload("res://scripts/web_rooms.gd").departure_room\n\t\tif main.campaign_return != "" and not dest.is_empty():\n\t\t\tvar page := JavaScriptBridge.get_interface("window")\n\t\t\tif int(page.campaignExitState(page.selectCampaignExit(dest, main.bearer))) != 1:\n\t\t\t\treturn\n\t\tfade.color.a')
         change(
             'OS.get_data_dir().path_join("Godot/app_userdata/Little Flame greybox").path_join(name)',
             '"user://".path_join(name)',
         )
     elif name == "greybox/scripts/opening.gd":
+        change('get_tree().change_scene_to_file.call_deferred("res://main.tscn")', 'var preview = load("res://scripts/main.gd").new()\n\t\t\tvar target: String = preview._b1_entry().level\n\t\t\tpreview.free()\n\t\t\tif await preload("res://scripts/web_loading.gd").wait_for_exit(self,target):\n\t\t\t\tget_tree().change_scene_to_file.call_deferred("res://main.tscn")')
+        change('get_tree().change_scene_to_file.call_deferred("res://scenes/season_hearth.tscn")', 'if await preload("res://scripts/web_loading.gd").wait_for_exit(self,"hearth"):\n\t\tJavaScriptBridge.get_interface("window").dismissCampaignStory()\n\t\tget_tree().change_scene_to_file.call_deferred("res://scenes/season_hearth.tscn")')
         change(
             "Release.title(self, _start,",
             "JavaScriptBridge.eval('document.documentElement.dataset.scene=\"title\"')\n\tRelease.title(self, _start,",
@@ -307,14 +430,15 @@ func _warm_web_guards() -> void:
         change(
             'film.stream = _movie("film/storybook-full.ogv")',
             """var page := JavaScriptBridge.get_interface("window")
+        preload("res://scripts/web_rooms.gd").install(get_tree())
         page.playCampaignStory()
         while str(page.campaignMovieState) == "playing":
             await get_tree().process_frame
         var failed := str(page.campaignMovieState) == "error"
-        page.dismissCampaignStory()
         if not failed:
             _enter_hearth()
             return
+        page.dismissCampaignStory()
         if not await preload("res://scripts/web_loading.gd").prepare(self, "storybook"):
             return
         film.stream = _movie("film/storybook-full.ogv")""".replace(
@@ -335,6 +459,16 @@ func _warm_web_guards() -> void:
             .replace("\t    ", "\t\t")
             .replace("\t    ", "\t\t"),
         )
+    if name in ("greybox/scripts/main.gd","greybox/scripts/season_visit.gd","greybox/scripts/opening.gd"):
+        rooms = 'preload("res://scripts/web_rooms.gd")'
+        for scene in ("res://scenes/season_hearth.tscn","res://main.tscn"):
+            text = text.replace(f'get_tree().change_scene_to_file.call_deferred("{scene}")',f'{rooms}.enter(self,"{scene}")')
+        if name == "greybox/scripts/main.gd":
+            change('CampaignSave.checkpoint(true)\n\tJavaScriptBridge.get_interface("window").beginCampaignTransition()\n\tget_tree().reload_current_scene()',
+                   'CampaignSave.checkpoint(true)\n\tJavaScriptBridge.get_interface("window").beginCampaignTransition()\n\t'+rooms+'.enter(self,"res://main.tscn")')
+            change('JavaScriptBridge.get_interface("window").campaignRoadReady(level_name)', rooms+'.drawn(self)\n\tJavaScriptBridge.get_interface("window").campaignRoadReady(level_name)')
+        elif name == "greybox/scripts/season_visit.gd":
+            change('JavaScriptBridge.get_interface("window").campaignHearthReady()', rooms+'.drawn(self)\n\tJavaScriptBridge.get_interface("window").campaignHearthReady()')
     return text.encode()
 
 
@@ -452,9 +586,7 @@ def convert(name, data):
     return data, False
 
 
-def room_dependencies(files):
-    # Group the game's declared cast and frequently used movement/audio by room.
-    # Use the same accepted set the native enemy loader resolves.
+def enemy_folders():
     sets_source = (ROOT / "greybox/scripts/painted_enemy.gd").read_text(encoding="utf8")
     body = sets_source.split("const SETS := {", 1)[1].split("}", 1)[0]
     kinds = dict(re.findall(r'(\w+)\s*=\s*"([^"]+)"', body))
@@ -467,8 +599,27 @@ def room_dependencies(files):
             if accepted.is_file()
             else "enemies/" + folder + "/set"
         )
-    accepted_dirs = set(folders.values())
-    enemy_packs = defaultdict(set)
+    for source in (ROOT/"greybox/scripts/kinds").glob("*.gd"):
+        code = source.read_text(encoding="utf8")
+        found = re.search(r'(?:\bprepare\(|\bArt\.of\(|var folder := )"([\w/]+)"',code)
+        if found and (ROOT/"enemies"/found[1]/"set").is_dir():
+            folders[source.stem] = "enemies/"+found[1]+"/set"
+    return folders
+
+
+def extra_cast():
+    return {
+        "swan_ledge": ["enemies/briar_swans/set"], "swan_water": ["enemies/briar_swans/set"],
+        "bat": ["enemies/dusk_bats/set"], "ox": ["enemies/frost_ox/set","enemies/frost_ox/fx"],
+        "roller": ["enemies/sun_rollers/"+p for p in ("set","set2","fx","fx2")],
+        "boss_autumn": ["enemies/briar_stag/set"], "boss_summer": ["enemies/harvest_giant/set"],
+        "boss_winter": ["enemies/white_owl/set"],
+        "boss_spring": [p.relative_to(ROOT).as_posix() for root in ("bear","bear2")
+                        for p in (ROOT/"greybox/art"/root).iterdir() if (p/"moves.json").is_file() and p.name not in ("set","set2","set3")],
+    }
+
+
+def room_dependencies(files, folders, enemies):
     locomotion = defaultdict(set)
     common = set()
     rival_packs = set()
@@ -482,12 +633,6 @@ def room_dependencies(files):
             swan_packs.add(pack)
         if name.startswith("greybox/art/rival/web-atlases/"):
             rival_packs.add(pack)
-        if name.startswith("enemies/") and len(parts) > 3:
-            for depth in range(3, len(parts)):
-                directory = "/".join(parts[:depth])
-                if directory in accepted_dirs:
-                    enemy_packs[directory].add(pack)
-                    break
         if name.startswith("greybox/art/her/") and (
             parts[3] == "web-atlases" or name.endswith(".json")
         ):
@@ -498,13 +643,14 @@ def room_dependencies(files):
             and (parts[4] == "web-atlases" or name.endswith(".json"))
         ):
             locomotion[parts[3]].add(pack)
-        if name.startswith(("audio/sfx/", "greybox/art/fx2x/web-atlases/")):
+        if name.startswith(("audio/sfx/", "greybox/art/fx2x/web-atlases/", "greybox/art/spells2x/web-atlases/")):
             common.add(pack)
+    extras = extra_cast()
     deps = {}
-    for room in (ROOT / "levels/rooms").iterdir():
-        level = ROOT / "greybox/levels" / (room.name + ".txt")
-        if not level.is_file() or not (room / "build/manifest.json").is_file():
-            continue
+    casts = {}
+    for level in (ROOT / "greybox/levels").glob("*.txt"):
+        room = ROOT / "levels/rooms" / level.stem
+        grid = level.read_text(encoding="utf8").partition("---")[2]
         cast = ROOT / "greybox/biome1/cast" / (room.name + ".txt")
         source = level.read_text(encoding="utf8") + (
             "\n" + cast.read_text(encoding="utf8") if cast.exists() else ""
@@ -517,12 +663,30 @@ def room_dependencies(files):
         packs = set(common)
         if tokens & {"swan_ledge", "swan_water"}:
             packs.update(swan_packs)
-        if "C" in source:
+        if "C" in grid:
             packs.update(rival_packs)
-        for kind in tokens & folders.keys():
-            packs.update(enemy_packs[folders[kind]])
+        if "s" in grid or ("C" not in grid and any(marker in grid for marker in "abcd")):
+            tokens.add("shade")
+        if room.name != "tutorial" and "H" in grid:
+            season = next((s for s in ("summer","autumn","winter","night") if s in room.name.split("_")), "spring")
+            gates = (ROOT/"greybox/scripts/main.gd").read_text(encoding="utf8").split("const GATE_SHADES := {",1)[1].split("}",1)[0]
+            tokens.update(re.findall(r'"(\w+)"', re.search(r"\b"+season+r"\s*=\s*\[([^\]]+)\]",gates)[1]))
+            if season in ("summer","autumn"):tokens.add("brute")
+            if season == "autumn":tokens.add("spit")
+        bases = {folders[kind] for kind in tokens & folders.keys()}
+        for kind in tokens | {room.name}:
+            bases.update(extras.get(kind, []))
+        casts[room.name] = sorted(b for b in bases if b in enemies or b=="enemies/briar_swans/set")
+        for base in casts[room.name]:
+            sheets = [row[0] for row in enemies.get(base, {}).values()]
+            packs.update(
+                files[path.replace("res://", "greybox/")][0] for path in set(sheets)
+            )
+            for path in (base + "/moves.json", base.rsplit("/",1)[0] + "/touch.json", base.rsplit("/",1)[0] + "/accepted/sha1.json"):
+                if path in files:
+                    packs.add(files[path][0])
         deps[room.name] = sorted(packs)
-    return deps, {key: sorted(value) for key, value in locomotion.items()}
+    return deps, {key: sorted(value) for key, value in locomotion.items()}, casts
 
 
 def build():
@@ -685,28 +849,66 @@ def build():
             manifest[name] = (replacement, offsets[offset], length, manifest[name][3])
     sources = dict(names)
     poses = bake(ROOT, CACHE, PACKS, sources, manifest)
-    swans = bake_swans(ROOT, CACHE, PACKS, sources, manifest)
+    enemy_pages = {}
+    swans = bake_swans(ROOT, CACHE, PACKS, sources, manifest, enemy_pages)
+    bundle_sheets(sorted({r[0].replace("res://","greybox/",1) for r in swans.values()}),PACKS,manifest)
     # Small web-only files are installed by the loader directly.
     bootstrap = {
         ("greybox/scripts/" + n): (HERE / n).read_text(encoding="utf8")
-        for n in ("web_image.gd", "web_loading.gd", "web_poses.gd", "web_swans.gd")
+        for n in (
+            "web_image.gd",
+            "web_loading.gd",
+            "web_poses.gd",
+            "web_swans.gd",
+            "web_enemy_art.gd",
+            "web_rooms.gd",
+        )
     }
     bootstrap["greybox/.godot/global_script_class_cache.cfg"] = "list=[]\n"
     sizes = {}
+    paint_sizes = {}
     for name in manifest:
-        if road_sheet(name):
-            with (ROOT / name).open("rb") as source:
-                source.seek(16)
-                sizes[name] = struct.unpack(">II", source.read(8))
+        if name.startswith(("levels/rooms/", "hearth/art/")) and name.endswith((".png", ".webp")):
+            with Image.open(ROOT / name) as source:
+                w, h = source.size
+            if road_sheet(name):
+                sizes[name] = (w, h)
+                w, h = (w + 1) // 2, (h + 1) // 2
+            elif name.startswith("hearth/art/"):
+                scale = hearth_sheet_scale(name)
+                w, h = (w + scale - 1) // scale, (h + scale - 1) // scale
+            paint_sizes[name] = (w, h)
     bootstrap["greybox/web_room_sizes.json"] = compact(sizes).decode()
+    bootstrap["greybox/web_paint_sizes.json"] = compact(paint_sizes).decode()
     bootstrap["greybox/web_swans.json"] = compact(swans).decode()
     bootstrap["greybox/web_poses.json"] = compact(poses).decode()
-    deps, walk = room_dependencies(manifest)
+    folders = enemy_folders()
+    enemies = {}
+    extra = set().union(*extra_cast().values()) - {"enemies/briar_swans/set"}
+    for base in sorted(set(folders.values()) | extra):
+        folder = ROOT / base
+        if folder.is_dir():
+            prefix = "greybox/art/road-enemies/" + base.replace("/","-")
+            enemies[base] = bake_set(
+                base,
+                folder,
+                CACHE / "road-enemy-gpu-v1",
+                PACKS,
+                sources,
+                manifest,
+                prefix, enemy_pages,
+            )
+            bundle_sheets(sorted({row[0].replace("res://", "greybox/", 1) for row in enemies[base].values()}), PACKS, manifest)
+    bootstrap["greybox/web_enemies.json"] = compact(enemies).decode()
+    bootstrap["greybox/web_enemy_pages.json"] = compact(enemy_pages).decode()
+    deps, walk, casts = room_dependencies(manifest, folders, enemies)
     doc = {
         "files": manifest,
         "bootstrap": bootstrap,
         "dependencies": deps,
         "locomotion": walk,
+        "casts": casts,
+        "rivals": sorted(room for room in casts if "C" in (ROOT/"greybox/levels"/(room+".txt")).read_text(encoding="utf8").partition("---")[2]),
     }
     movie = (ROOT / "title/film/storybook-full-small.mp4").read_bytes()
     movie_name = "storybook-" + hashlib.sha256(movie).hexdigest()[:20] + ".mp4"

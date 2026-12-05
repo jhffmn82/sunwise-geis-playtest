@@ -1,20 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunwise Geis</title><style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none} #retry{position:fixed;bottom:1%;font:inherit;cursor:pointer} html.loading-scene canvas{visibility:hidden}
-</style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div><button id="retry" type="button" hidden>Reload from checkpoint</button>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{background:center/contain no-repeat url("data:image/webp;base64,__TITLE_PAINT__");display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none} #retry{position:fixed;bottom:1%;font:inherit;cursor:pointer}
+</style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status"></div><button id="retry" type="button" hidden>Reload from checkpoint</button>
 <script src="__ENGINE_JS__"></script><script>
 const build=__BUILD__;
 const statusBox=document.getElementById("status");
 const retryButton=document.getElementById("retry");
 retryButton.onclick=()=>location.reload();
-let retryTimer;
-window.beginCampaignTransition=()=>{
-  clearTimeout(retryTimer);
-  retryButton.hidden=true;
-  document.documentElement.classList.add("loading-scene");
-  statusBox.textContent="Loading the next room…";
-  retryTimer=setTimeout(()=>{retryButton.hidden=false;},30000);
-};
+let transitionStart=null;
+window.beginCampaignTransition=()=>{transitionStart??=performance.now();};
+__ROOM_PRELOAD_JS__
 const cache=new Map(), downloading=new Map(), groups=new Map();
 let manifest, usedBytes=0, activeGroup="boot";
 const hearthReads=new Set();
@@ -35,7 +30,7 @@ function saveLearned(){
   try { localStorage.setItem(historyKey,JSON.stringify({index:build.index,rooms:learned})); } catch {}
 }
 function rememberMissing(pack){
-  if (["boot","storybook"].includes(activeGroup) || required.has(pack)) return;
+  if (stagingFiles || ["boot","storybook"].includes(activeGroup) || required.has(pack)) return;
   const packs=learned[activeGroup] ||= [];
   if(packs.includes(pack))return;
   packs.push(pack);
@@ -58,6 +53,20 @@ function remember(pack, bytes) {
   return bytes;
 }
 function packURL(name) { return build.assets + name; }
+async function downloadBytes(url) {
+  for (let attempt=0; ; attempt++) {
+    let response;
+    try {
+      response=await fetch(url);
+      if (!response.ok) throw Error("Could not download "+url+" ("+response.status+")");
+      return new Uint8Array(await response.arrayBuffer());
+    } catch (error) {
+      const status=response?.status;
+      if (attempt>=3 || (status>=400 && status<500 && status!==408 && status!==429)) throw error;
+      await new Promise(resolve=>setTimeout(resolve,200*2**attempt));
+    }
+  }
+}
 function takeAhead(pack) {
   const bytes=ahead.get(pack);
   ahead.delete(pack);
@@ -71,13 +80,14 @@ async function fetchPack(pack, resident=true) {
     const job=(async()=>{
       const store=await disk;
       const url=packURL(pack);
-      let response=store && await store.match(url).catch(()=>null);
-      if (!response) {
-        response=await fetch(url);
-        if (!response.ok) throw Error("Could not download game art ("+response.status+"). Reload to retry.");
-        if(store) store.put(url,response.clone()).catch(()=>{});
+      const response=store && await store.match(url).catch(()=>null);
+      if (response) {
+        try { return new Uint8Array(await response.arrayBuffer()); }
+        catch { await store.delete(url).catch(()=>{}); }
       }
-      return new Uint8Array(await response.arrayBuffer());
+      const bytes=await downloadBytes(url);
+      if (store) store.put(url,new Response(bytes)).catch(()=>{});
+      return bytes;
     })();
     downloading.set(pack,job);
     job.finally(()=>downloading.delete(pack)).catch(()=>{});
@@ -164,9 +174,12 @@ window.installCampaignFiles=function(fs){
           child.usedBytes=size;
           child.stream_ops={...child.stream_ops,read(stream,dest,start,count,pos){
             const n=Math.max(0,Math.min(count,size-pos));
-            if(n && activeGroup==="hearth")hearthReads.add(pack);
-            if(n && activeGroup!=="boot" && activeGroup!=="storybook" && activeGroup!=="hearth")roadReads.add(pack);
-            if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+            if(n && !stagingFiles && activeGroup==="hearth")hearthReads.add(pack);
+            if(n && !stagingFiles && activeGroup!=="boot" && activeGroup!=="storybook" && activeGroup!=="hearth")roadReads.add(pack);
+            if(n){
+              const pinned=routeFiles.get(dir.slice("/campaign/".length)+"/"+name);
+              dest.set(pinned?pinned.subarray(pos,pos+n):bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+            }
             return n;
           }};
         }
@@ -200,21 +213,20 @@ function packList(group) {
   return [...new Set([...(groups.get(group)||[]), ...(manifest.dependencies?.[group]||[]), ...(manifest.locomotion?.[bearer]||[]),
     ...(build.road?.common||[]), ...(build.road?.[group]||[]), ...(learned[group]||[])])];
 }
-async function loadGroup(group) {
+async function loadGroup(group, keepCurrent=false) {
   const packs=packList(group);
-  required=new Set(packs);
-  let index=0,done=0;
+  required=new Set(keepCurrent?[...required,...packs]:packs);
+  let index=0;
   async function worker(){while(index<packs.length){
-    await fetchPack(packs[index++]);done++;
-    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(done*100/packs.length)+"%";
+    await fetchPack(packs[index++]);
   }}
   await Promise.all(Array.from({length:6},worker));
 }
-let warming=false, generation=0;
+let warming=0, generation=0;
 const warmQueue=new Set();
 async function warmExits() {
-  if(warming || !warmQueue.size) return;
-  warming=true;
+  if(warming>=3 || !warmQueue.size) return;
+  warming++;
   try {
     while(warmQueue.size) {
       const next=warmQueue.values().next().value;warmQueue.delete(next);
@@ -222,32 +234,69 @@ async function warmExits() {
         try {
           const token=generation;
           const bytes=await fetchPack(next,false);
-          if(token===generation && !cache.has(next) && !ahead.has(next) && aheadBytes+bytes.length<=aheadLimit){
+          // A small hearth can lend unused active-scene memory to the two exits.
+          const spare=Math.max(aheadLimit,limit+aheadLimit-usedBytes);
+          if(token===generation && !cache.has(next) && !ahead.has(next) && aheadBytes+bytes.length<=spare){
             ahead.set(next,bytes);
             aheadBytes+=bytes.length;
           }
         } catch { /* Entry retries a failed prefetch. */ }
       }
     }
-  } finally { warming=false; }
+  } finally { warming--; }
 }
 function warm(group) {
   warmShaders(group);
   for(const pack of packList(group)) if(!required.has(pack) && !cache.has(pack) && !ahead.has(pack))warmQueue.add(pack);
-  warmExits();
+  for(let i=0;i<3;i++)warmExits();
 }
-window.queueCampaignRoom=group=>exits.add(group);
+window.queueCampaignRoom=group=>{
+  exits.add(group);
+  if(document.documentElement.dataset.scene===activeGroup+"-ready"){warm(group);prepareRoomAhead(group);}
+};
+window.redirectCampaign=group=>{
+  if(routePlans.size===1 && routePlans.has(group)){warm(group);return;}
+  generation++;warmQueue.clear();exits.clear();stopRoomJobs();routeFiles.clear();
+  ahead.clear();aheadBytes=0;warm(group);prepareRoomAhead(group);
+};
+let selection=null, selectionNumber=0;
+window.selectCampaignExit=(group,activeBearer)=>{
+  if(activeBearer)bearer=activeBearer;
+  if(selection?.group===group && selection.bearer===bearer)return selection.id;
+  const pick={id:++selectionNumber,group,bearer,files:false};
+  selection=pick;
+  prepareRoomAhead(group);
+  warmShaders(group);
+  loadGroup(group,true).then(()=>pick.files=true).catch(error=>{
+    if(selection===pick){pick.error=true;fail(error);}
+  });
+  return pick.id;
+};
+window.campaignExitState=id=>{
+  if(!selection || selection.id!==id)return -1;
+  const plan=routePlans.get(selection.group);
+  if(plan?.error && !selection.error){selection.error=true;fail(plan.error);}
+  if(selection.error)return -1;
+  return selection.files && plan?.ready?1:0;
+};
+window.changeCampaignBearer=key=>{
+  bearer=key;
+  for(const group of routePlans.keys())warm(group);
+};
 function sceneDrawn(group) {
   const token=generation;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(token!==generation)return;
-    clearTimeout(retryTimer);retryButton.hidden=true;
-    document.documentElement.classList.remove("loading-scene");statusBox.textContent="";
+    retryButton.hidden=true;
+    statusBox.textContent="";
     document.getElementById("canvas").focus({preventScroll:true});
     document.documentElement.dataset.scene=group+"-ready";
+    if(window.lastPreparedRoom && transitionStart!==null)
+      window.lastPreparedRoom.milliseconds=Math.round(performance.now()-transitionStart);
+    transitionStart=null;
     releaseShaders(group);
-    ahead.clear();aheadBytes=0;
-    for(const next of exits)warm(next);
+    if(!routePlans.size){ahead.clear();aheadBytes=0;routeFiles.clear();}
+    for(const next of exits){warm(next);prepareRoomAhead(next);}
     exits.clear();
   }));
 }
@@ -259,21 +308,37 @@ window.prepareCampaign=function(group, activeBearer){
   if(group!=="storybook")window.beginCampaignTransition();
   bearer=activeBearer||"autumn";
   if(group!=="storybook")warmShaders(group);
+  const plan=routePlans.get(group);
+  window.lastPreparedRoom={group,ready:!!plan?.ready,assembled:!!plan?.assembled,held:selection?.group===group && selection.files};
+  selection=null;
+  keepEnemyRooms(window.carryTutorial && group==="hearth"?[group,"tutorial"]:[group]);
+  if(window.carryTutorial && group==="hearth")routePlans.delete("hearth");
+  else stopRoomJobs();
+  window.carryTutorial=false;
   generation++;activeGroup=group;
   exits.clear();warmQueue.clear();roadReads.clear();
   window.campaignLoading=true;window.campaignLoadOK=false;
-  document.documentElement.classList.add("loading-scene");
-  loadGroup(group).then(()=>{
+  function loaded(){
+    window.lastPreparedRoom.fileWaitMs=Math.round(performance.now()-fileStart);
     document.documentElement.dataset.scene=group;
     if(group==="storybook"){
-      statusBox.textContent="";document.documentElement.classList.remove("loading-scene");
+      statusBox.textContent="";
       warm("hearth");
-    } else statusBox.textContent="Preparing "+group.replaceAll("_"," ")+"…";
-    window.campaignLoadOK=true;
-  }).catch(fail).finally(()=>window.campaignLoading=false);
+    }
+    window.campaignLoadOK=true;window.campaignLoading=false;
+  }
+  const fileStart=performance.now(), packs=packList(group);
+  if(plan && packs.every(pack=>cache.has(pack)||ahead.has(pack))){
+    required=new Set(packs);
+    for(const pack of packs)if(ahead.has(pack))takeAhead(pack);
+
+    loaded();
+  }else{
+    loadGroup(group).then(loaded).catch(error=>{window.campaignLoading=false;fail(error);});
+  }
 };
 function fail(error){
-  clearTimeout(retryTimer);
+
   console.error(error);
   statusBox.textContent=String(error.message||error);
   retryButton.hidden=false;
@@ -303,7 +368,9 @@ window.playCampaignStory=()=>{
     if(error.name==="NotAllowedError")video.controls=true;
     else window.campaignMovieState="error";
   });
-  if(build.hearth)warm("hearth");
+  warm("hearth");prepareRoomAhead("hearth");
+  window.carryTutorial=true;
+  warm("tutorial");prepareRoomAhead("tutorial");
 };
 window.dismissCampaignStory=()=>{
   if(!storyPlayer)return;
@@ -312,9 +379,7 @@ window.dismissCampaignStory=()=>{
   document.getElementById("canvas").focus();
 };
 async function readJSON(url){
-  const res=await fetch(url);
-  if(!res.ok)throw Error("Could not load "+url);
-  const bytes=new Uint8Array(await res.arrayBuffer());
+  const bytes=await downloadBytes(url);
   const body=bytes[0]===31 ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")) : bytes;
   return new Response(body).json();
 }

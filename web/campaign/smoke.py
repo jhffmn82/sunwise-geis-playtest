@@ -15,7 +15,34 @@ import aiohttp
 from PIL import Image, ImageStat
 
 
+PRACTICE_DRIVER = r"""
+Object.defineProperty(window,"installCampaignFiles",{set(install){
+  Object.defineProperty(window,"installCampaignFiles",{value:fs=>{
+    install(fs);
+    const patch=(path,from,to)=>{
+      const source=fs.readFile(path,{encoding:"utf8"});
+      if(!source.includes(from))throw Error("Review campaign practice fixture: "+path);
+      const bytes=new TextEncoder().encode(source.replace(from,to));
+      const node=fs.lookupPath(path).node;
+      node.usedBytes=bytes.length;
+      node.stream_ops={...node.stream_ops,read(stream,dest,start,count,pos){
+        const n=Math.max(0,Math.min(count,bytes.length-pos));
+        dest.set(bytes.subarray(pos,pos+n),start);return n;
+      }};
+    };
+    const pos="var p: Vector3 = main.her.position";
+    patch("/campaign/hearth/visit.gd",pos,
+      'if practice_ready and JavaScriptBridge.get_interface("window").testDummy:\n\t\tmain.her.position = main.dummy_at\n\t\tJavaScriptBridge.get_interface("window").atDummy = true\n\t'+pos);
+    const marker='JavaScriptBridge.get_interface("window").campaignRoadReady(level_name)';
+    patch("/campaign/greybox/scripts/main.gd",marker,marker+
+      '\n\tif level_name == "tutorial" and JavaScriptBridge.get_interface("window").testDummy:\n\t\tget_tree().create_timer(2.0).timeout.connect(on_out)');
+  }});
+},configurable:true});
+"""
+
+
 async def check(url, index, profile, room, capture_shaders, swan_destination):
+    practice_flow = not room and not swan_destination and (capture_shaders or url.startswith("https://"))
     chrome = (
         os.environ.get("CHROME")
         or shutil.which("chrome")
@@ -32,7 +59,7 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
             "--no-first-run",
             "--no-default-browser-check",
             "--use-angle=d3d11"
-            if capture_shaders or swan_destination
+            if capture_shaders or swan_destination or practice_flow
             else "--use-angle=swiftshader",
             "--enable-unsafe-swiftshader",
             "--autoplay-policy=no-user-gesture-required",
@@ -128,14 +155,28 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                             "Input.dispatchKeyEvent",
                             {
                                 "type": kind,
-                                "key": name,
+                                "key": " " if name == "Space" else name,
                                 "code": name,
                                 "windowsVirtualKeyCode": code,
                             },
                         )
+                        if kind == "keyDown":
+                            await asyncio.sleep(0.15)
+
+                async def prepared(expression, message):
+                    until = time.monotonic() + 120
+                    while time.monotonic() < until:
+                        if failures:
+                            raise RuntimeError(failures[0])
+                        if await evaluate(expression):
+                            return
+                        await asyncio.sleep(0.25)
+                    raise RuntimeError(message)
 
                 await call("Runtime.enable")
                 await call("Page.enable")
+                if practice_flow:
+                    await call("Page.addScriptToEvaluateOnNewDocument", {"source": PRACTICE_DRIVER})
                 if capture_shaders:
                     script = (
                         Path(__file__)
@@ -155,6 +196,17 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                             await scene("title")
                             await key("Enter", 13)
                         await scene(swan_destination + "-ready")
+                        if visit == "exit":
+                            handoff = await evaluate("lastPreparedRoom")
+                            print("Swan gate handoff", handoff, flush=True)
+                            if not handoff.get("held") or not handoff.get("previousWasPresent") or not await evaluate("testGate.held"):
+                                raise RuntimeError("The previous room did not stay up through the delayed gate.")
+                            if await evaluate("window.enemyPageMisses || 0"):
+                                raise RuntimeError("Enemy animation first loaded after entering the swan fight or its exit.")
+                            if not handoff.get("assembled"):
+                                raise RuntimeError("Swan exit rebuilt its painted room at the gate.")
+                            await prepared("routePlans.size===2 && [...routePlans.values()].every(p=>p.ready)",
+                                           "Both rooms at the fork did not finish preparation.")
                         shot = await call("Page.captureScreenshot", {"format": "png"})
                         with Image.open(
                             io.BytesIO(base64.b64decode(shot["data"]))
@@ -204,6 +256,8 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                     if failures:
                         raise RuntimeError(failures[0])
                     packs = await evaluate("[...roadReads].sort()")
+                    if await evaluate("window.enemyPageMisses || 0"):
+                        raise RuntimeError("Enemy frames were still loading in "+room)
                     return (
                         (packs, await evaluate("campaignShaderProfile"))
                         if capture_shaders
@@ -214,9 +268,13 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                     raise RuntimeError("Browser loaded a different revision.")
                 await key("Enter", 13)
                 await scene("storybook")
+                if not await evaluate("routePlans.has('tutorial')"):
+                    raise RuntimeError("The first opening did not start preparing the tutorial.")
                 await asyncio.sleep(1)
                 await key("Escape", 27)
                 await scene("hearth-ready")
+                await prepared("routePlans.get('tutorial')?.ready && routePlans.get('tutorial')?.assembled",
+                               "The first hearth visit did not finish preparing the tutorial.")
                 hearth_packs = await evaluate("[...hearthReads].sort()")
                 shaders = (
                     await evaluate("campaignShaderProfile") if capture_shaders else None
@@ -270,6 +328,18 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                     "Chrome restored the hearth and the test wallet after reload.",
                     flush=True,
                 )
+                if practice_flow:
+                    await prepared("routePlans.get('tutorial')?.ready", "Tutorial preparation failed after reload.")
+                    await evaluate("window.testDummy=true")
+                    await prepared("window.atDummy", "The opening dialogue never released the dummy.")
+                    await key("Space", 32)
+                    await scene("tutorial-ready")
+                    handoff = await evaluate("lastPreparedRoom")
+                    if not handoff.get("assembled") or not handoff.get("previousWasPresent"):
+                        raise RuntimeError("The dummy did not enter the prepared tutorial.")
+                    print("Training dummy handoff", handoff, flush=True)
+                    await scene("hearth-ready")
+                    print("Death returned the player to the hearth.", await evaluate("lastPreparedRoom"), flush=True)
                 await asyncio.sleep(1)
                 await evaluate("document.title")
                 if failures:

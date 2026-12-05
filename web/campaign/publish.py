@@ -1,20 +1,24 @@
 """Build, playtest in Chrome, then deploy the current shared workspace to GitHub Pages."""
 
 import argparse
+import base64
 import contextlib
 import gzip
 import hashlib
+import io
 import http.server
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 from pathlib import Path
 
 import requests
+from PIL import Image
 from build import (
     CACHE,
     HERE,
@@ -219,10 +223,18 @@ def entry(index, assets, hearth_packs=None, roads=None, shaders=None):
         config["road"] = roads
     if hearth_packs:
         config["hearth"] = hearth_packs
+    title = io.BytesIO()
+    with Image.open(ROOT / "title/screen/title-screen.png") as image:
+        image.thumbnail((960,540),Image.Resampling.LANCZOS)
+        image.save(title,"WEBP",quality=83,method=2)
     html = (
         (HERE / "shell.html")
         .read_text(encoding="utf8")
+        .replace(
+            "__ROOM_PRELOAD_JS__", (HERE / "room_preload.js").read_text(encoding="utf8")
+        )
         .replace("__BUILD__", compact(config).decode())
+        .replace("__TITLE_PAINT__", base64.b64encode(title.getvalue()).decode())
         .replace("__ENGINE_JS__", config["engine"] + ".js")
     )
     (SITE / "index.html").write_text(html, encoding="utf8")
@@ -238,6 +250,25 @@ def swan_test_page(html, alternate):
     driver = (HERE / "swan_test.gd").read_text(encoding="utf8")
     args = ["--", "--floor", "spring_walk", "--room", "6", "--alt", str(alternate)]
     setup = """
+    const exitState=window.campaignExitState;
+    const selectExit=window.selectCampaignExit;
+    window.selectCampaignExit=(...args)=>{
+      const id=selectExit(...args);
+      if(document.documentElement.dataset.scene==="elite_spring-ready" && !window.testGate){
+        window.testGate={id,until:performance.now()+450,held:false};
+      }
+      return id;
+    };
+    window.campaignExitState=id=>{
+      if(window.testGate?.id===id && performance.now()<testGate.until){
+        if(document.documentElement.dataset.scene!=="elite_spring-ready" ||
+           getComputedStyle(document.querySelector("canvas")).visibility==="hidden" || statusBox.textContent)
+          throw Error("The swan room disappeared during a delayed gate.");
+        testGate.held=true;
+        return 0;
+      }
+      return exitState(id);
+    };
     const first = !sessionStorage.getItem("swan-test-started");
     if(first){
       sessionStorage.setItem("swan-test-started","1");
@@ -311,7 +342,10 @@ def serve(room=None, swan_alt=None):
                 return str(PACKS / Path(path).name)
             return super().translate_path(path)
 
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 64
+
+    with Server(("127.0.0.1", 0), Handler) as server:
         t = threading.Thread(target=server.serve_forever, daemon=True)
         t.start()
         try:
@@ -321,7 +355,13 @@ def serve(room=None, swan_alt=None):
             t.join()
 
 
+def publisher_sources():
+    return {p.name: p.stat().st_mtime_ns for p in HERE.iterdir()
+            if p.suffix in {".py", ".gd", ".js", ".html"}}
+
+
 def run(local):
+    publisher_version = publisher_sources()
     if not local:
         check_destination()
     snapshot = {p: stat(p) for p in inputs()}
@@ -362,7 +402,7 @@ def run(local):
         parent = open_branch(work, "main")
         if not parent:
             raise RuntimeError("Existing playtest branch is missing.")
-        if snapshot != {p: stat(p) for p in inputs()}:
+        if publisher_version != publisher_sources() or snapshot != {p: stat(p) for p in inputs()}:
             raise WorkspaceChanged(
                 "Game files changed during staging. Rebuilding the updated workspace."
             )
@@ -378,6 +418,9 @@ def run(local):
             "swan_sheets.py",
             "swan_test.gd",
             "web_swans.gd",
+            "web_enemy_art.gd",
+            "web_rooms.gd",
+            "room_preload.js",
             "capture_shaders.js",
             "shell.html",
             "README.md",
@@ -413,6 +456,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
+    loaded_sources = publisher_sources()
     with (CACHE / "publish.lock").open("a+b") as lock:
         lock.seek(0)
         msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
@@ -422,4 +466,8 @@ if __name__ == "__main__":
                 break
             except WorkspaceChanged as error:
                 print(error, flush=True)
+                if publisher_sources() != loaded_sources:
+                    break
                 time.sleep(2)
+    if publisher_sources() != loaded_sources:
+        os.execv(sys.executable, [sys.executable, "-u", *sys.argv])

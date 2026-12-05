@@ -3,33 +3,47 @@
 import hashlib
 import io
 import json
+import zlib
 
 from PIL import Image
 
 
-def bake_swans(root, cache, packs, sources, files):
+def bake_swans(root, cache, packs, sources, files, pages):
     base = "enemies/briar_swans/set"
     folder = root / base
-    moves = json.loads((folder / "moves.json").read_bytes())
-    frames = list(
-        dict.fromkeys(
-            name for move in moves["moves"].values() for name in move["frames"]
-        )
+    return bake_set(
+        base,
+        folder,
+        cache / "swan-gpu-v1",
+        packs,
+        sources,
+        files,
+        "greybox/art/swan-sheets",
+        pages, swan=True,
     )
-    receipts = cache / "swan-sheets-v1"
+
+
+def bake_set(base, folder, receipts, packs, sources, files, prefix, pages, swan=False):
+    pivot = json.loads((folder / "moves.json").read_bytes())["pivot"] if swan else None
+    frames = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*")
+                    if p.suffix.lower() in {".webp",".png"} and base+"/"+p.relative_to(folder).as_posix() in sources)
     receipts.mkdir(exist_ok=True)
     result = {}
     for first in range(0, len(frames), 12):
         batch = frames[first : first + 12]
-        recipe = [moves["pivot"], [(name, sources[f"{base}/{name}"]) for name in batch]]
+        recipe = [pivot, [(name, sources[f"{base}/{name}"]) for name in batch]]
+        half = base.startswith("greybox/art/bear2/")
+        if half:
+            recipe.append("half")
         key = hashlib.sha256(json.dumps(recipe).encode()).hexdigest()
         receipt = receipts / (key + ".json")
         entry = json.loads(receipt.read_bytes()) if receipt.is_file() else {}
         if not entry or not (packs / entry["pack"]).exists():
-            entry = make_sheet(folder, batch, moves["pivot"], packs)
+            entry = make_sheet(folder, batch, pivot, packs, half)
             receipt.write_text(json.dumps(entry), encoding="utf8")
-        path = f"greybox/art/swan-sheets/{first}.webp"
+        path = f"{prefix}/{first}.bc3"
         files[path] = (entry["pack"], 0, entry["length"], 0)
+        pages["res://" + path.removeprefix("greybox/")] = entry["size"]
         for name, frame in entry["frames"].items():
             result[name] = ["res://" + path.removeprefix("greybox/"), *frame]
     return result
@@ -49,7 +63,7 @@ def head_point(name, crop, left, top, pivot):
     return [0, 0]
 
 
-def make_sheet(folder, names, pivot, packs):
+def make_sheet(folder, names, pivot, packs, half=False):
     entries = {}
     crops = []
     x = y = row_height = width = 0
@@ -67,19 +81,26 @@ def make_sheet(folder, names, pivot, packs):
             crop.width,
             crop.height,
             *bounds[:2],
-            *head_point(name, crop, *bounds[:2], pivot),
+            *(
+                head_point(name, crop, *bounds[:2], pivot)
+                if pivot is not None
+                else image.size
+            ),
         ]
         crops.append((crop, x + 1, y + 1))
         x += crop.width + 2
         width = max(width, x)
         row_height = max(row_height, crop.height + 2)
-    atlas = Image.new("RGBA", (width, y + row_height))
+    atlas = Image.new("RGBA", ((width+3)//4*4,(y+row_height+3)//4*4))
     for crop, left, top in crops:
         atlas.paste(crop, (left, top))
+    logical = atlas.size
+    if half:
+        atlas = atlas.resize((max(4,(atlas.width+7)//8*4),max(4,(atlas.height+7)//8*4)),Image.Resampling.LANCZOS)
     data = io.BytesIO()
-    atlas.save(data, "WEBP", quality=90, method=2)
-    payload = data.getvalue()
+    atlas.save(data, "DDS", pixel_format="DXT5")
+    payload = zlib.compress(data.getvalue()[128:], 3)
     pack = hashlib.sha256(payload).hexdigest()[:32] + ".bin"
     if not (packs / pack).exists():
         (packs / pack).write_bytes(payload)
-    return {"frames": entries, "pack": pack, "length": len(payload)}
+    return {"frames": entries, "pack": pack, "length": len(payload), "size": [*atlas.size,*logical] if half else atlas.size}

@@ -60,6 +60,8 @@ def bake(root, cache, packs, sources, manifest):
     actors.extend(
         [("greybox/art/fx2x", effects, 2), ("greybox/art/rival", rival_moves, 1)]
     )
+    spell_effects = json.loads((root / "greybox/art/spells2x/fx.json").read_bytes())
+    actors.append(("greybox/art/spells2x", spell_effects, 1))
     for base, moves, scale in actors:
         actor = {}
         for move in sorted(moves):
