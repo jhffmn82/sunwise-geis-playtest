@@ -234,19 +234,60 @@ def entry(index, assets, hearth_packs=None, roads=None, shaders=None):
     ]
 
 
+def swan_test_page(html, alternate):
+    driver = (HERE / "swan_test.gd").read_text(encoding="utf8")
+    args = ["--", "--floor", "spring_walk", "--room", "6", "--alt", str(alternate)]
+    setup = """
+    const first = !sessionStorage.getItem("swan-test-started");
+    if(first){
+      sessionStorage.setItem("swan-test-started","1");
+      const root="/campaign/greybox/";
+      campaignFS.writeFile(root+"swan_test.gd",__DRIVER__);
+      const path=root+"scripts/main.gd", original=campaignFS.readFile(path,{encoding:"utf8"});
+      const marker='JavaScriptBridge.get_interface("window").campaignRoadReady(level_name)';
+      const patched=original.replace("opts = _parse_args()",__START__).replace(marker,__FIGHT__);
+      const bytes=new TextEncoder().encode(patched), node=campaignFS.lookupPath(path).node;
+      node.usedBytes=bytes.length;
+      node.stream_ops={...node.stream_ops,read(stream,dest,start,count,pos){
+        const n=Math.max(0,Math.min(count,bytes.length-pos));
+        dest.set(bytes.subarray(pos,pos+n),start);return n;
+      }};
+    }
+    await engine.start({args:first?__ARGS__:[]});
+    """
+    marker = 'JavaScriptBridge.get_interface("window").campaignRoadReady(level_name)'
+    start = 'opts = _parse_args()\n\tpreload("res://swan_test.gd").start_campaign()\n\topening_started = true'
+    fight = (
+        marker
+        + '\n\tif level_name == "elite_spring":\n\t\tpreload("res://swan_test.gd").fight.call_deferred(self)'
+    )
+    for token, value in [
+        ("__DRIVER__", driver),
+        ("__START__", start),
+        ("__FIGHT__", fight),
+        ("__ARGS__", args),
+    ]:
+        setup = setup.replace(token, json.dumps(value))
+    return html.replace("await engine.start({args:[]});", setup)
+
+
 @contextlib.contextmanager
-def serve(room=None):
+def serve(room=None, swan_alt=None):
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(SITE), **kwargs)
 
         def do_GET(self):
-            if room and self.path == "/":
+            if (room or swan_alt) and self.path == "/":
                 text = (SITE / "index.html").read_text(encoding="utf8")
                 args = json.dumps(["--", "--level", room])
-                data = text.replace(
-                    "engine.start({args:[]})", "engine.start({args:" + args + "})"
-                ).encode()
+                data = (
+                    swan_test_page(text, swan_alt).encode()
+                    if swan_alt
+                    else text.replace(
+                        "engine.start({args:[]})", "engine.start({args:" + args + "})"
+                    ).encode()
+                )
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
@@ -301,8 +342,11 @@ def run(local):
     roads["common"] = sorted(
         set.intersection(*(set(group) for group in roads.values()))
     )
+    entry(index, "packs/", hearth_packs, roads, shaders)
+    for alternate, destination in enumerate(("spring_04", "b1_ledges"), 1):
+        with serve(swan_alt=alternate) as url:
+            verify(url, index, swan_destination=destination)
     if local:
-        entry(index, "packs/", hearth_packs, roads, shaders)
         print("Local campaign verified.")
         return
     upload_assets(packs)
@@ -331,6 +375,9 @@ def run(local):
             "web_image.gd",
             "web_poses.gd",
             "poses.py",
+            "swan_sheets.py",
+            "swan_test.gd",
+            "web_swans.gd",
             "capture_shaders.js",
             "shell.html",
             "README.md",

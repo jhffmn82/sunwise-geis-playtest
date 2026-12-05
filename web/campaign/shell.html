@@ -1,10 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunwise Geis</title><style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none} html.loading-scene canvas{visibility:hidden}
-</style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none} #retry{position:fixed;bottom:1%;font:inherit;cursor:pointer} html.loading-scene canvas{visibility:hidden}
+</style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div><button id="retry" type="button" hidden>Reload from checkpoint</button>
 <script src="__ENGINE_JS__"></script><script>
 const build=__BUILD__;
 const statusBox=document.getElementById("status");
+const retryButton=document.getElementById("retry");
+retryButton.onclick=()=>location.reload();
+let retryTimer;
+window.beginCampaignTransition=()=>{
+  clearTimeout(retryTimer);
+  retryButton.hidden=true;
+  document.documentElement.classList.add("loading-scene");
+  statusBox.textContent="Loading the next room…";
+  retryTimer=setTimeout(()=>{retryButton.hidden=false;},30000);
+};
 const cache=new Map(), downloading=new Map(), groups=new Map();
 let manifest, usedBytes=0, activeGroup="boot";
 const hearthReads=new Set();
@@ -231,7 +241,9 @@ function sceneDrawn(group) {
   const token=generation;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(token!==generation)return;
+    clearTimeout(retryTimer);retryButton.hidden=true;
     document.documentElement.classList.remove("loading-scene");statusBox.textContent="";
+    document.getElementById("canvas").focus({preventScroll:true});
     document.documentElement.dataset.scene=group+"-ready";
     releaseShaders(group);
     ahead.clear();aheadBytes=0;
@@ -244,6 +256,7 @@ window.campaignHearthReady=()=>{
   sceneDrawn("hearth");
 };
 window.prepareCampaign=function(group, activeBearer){
+  if(group!=="storybook")window.beginCampaignTransition();
   bearer=activeBearer||"autumn";
   if(group!=="storybook")warmShaders(group);
   generation++;activeGroup=group;
@@ -259,7 +272,20 @@ window.prepareCampaign=function(group, activeBearer){
     window.campaignLoadOK=true;
   }).catch(fail).finally(()=>window.campaignLoading=false);
 };
-function fail(error){console.error(error);statusBox.textContent=String(error.message||error)}
+function fail(error){
+  clearTimeout(retryTimer);
+  console.error(error);
+  statusBox.textContent=String(error.message||error);
+  retryButton.hidden=false;
+}
+document.getElementById("canvas").addEventListener("webglcontextlost",()=>{
+  fail(new Error("The browser lost the game graphics. Reload to continue."));
+});
+window.addEventListener("error",event=>{
+  if(/unreachable|out of memory|memory access out of bounds|aborted|game art unavailable/i.test(event.message)){
+    fail(new Error("The browser could not finish loading the game. Reload to continue."));
+  }
+});
 let storyPlayer=null;
 window.playCampaignStory=()=>{
   const video=document.createElement("video");

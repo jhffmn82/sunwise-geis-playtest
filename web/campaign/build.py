@@ -16,6 +16,7 @@ from pathlib import Path
 
 from PIL import Image
 from poses import bake
+from swan_sheets import bake_swans
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -134,7 +135,7 @@ def compact(obj):
 
 
 def script_adapter(name, data):
-    text = data.decode("utf-8-sig")
+    text = data.decode("utf-8-sig").replace("\r\n", "\n")
     if name.endswith(".gd"):
         text = text.replace(
             "Image.load_from_file(", 'preload("res://scripts/web_image.gd").read('
@@ -160,6 +161,14 @@ def script_adapter(name, data):
         change(
             "\tlevel = Level.new()",
             '\tif not await preload("res://scripts/web_loading.gd").prepare(self, level_name):\n\t\treturn\n\tlevel = Level.new()',
+        )
+        change(
+            "\n\t\t_guard_read_task = -1\n\n\nfunc _warm_tutorial_guards",
+            "\n\t\t_guard_read_task = -1\n\tPaintedEnemy.cache.clear()\n\n\nfunc _warm_tutorial_guards",
+        )
+        change(
+            "floor_i = maxi(i, 0)\n\tCampaignSave.checkpoint(true)",
+            'floor_i = maxi(i, 0)\n\tCampaignSave.checkpoint(true)\n\tJavaScriptBridge.get_interface("window").beginCampaignTransition()',
         )
         # Warm guard textures before the tutorial's first visible frame on the single-threaded browser.
         change("_warm_tutorial_guards.call_deferred()", "_warm_web_guards()")
@@ -235,6 +244,21 @@ func _warm_web_guards() -> void:
 		if atlas != null:
 			_tex[id] = atlas
 			return atlas""",
+        )
+    elif name == "greybox/scripts/b1_swans.gd":
+        start = text.index("func _start_reader() -> void:")
+        end = text.index("func _exit_tree()", start)
+        text = text[:start] + "func _start_reader() -> void:\n\tpass\n\n\n" + text[end:]
+        start = text.index("static func _frame(fn: String) -> Dictionary:")
+        end = text.index("func _fn(", start)
+        text = (
+            text[:start]
+            + 'static func _frame(fn: String) -> Dictionary:\n\treturn preload("res://scripts/web_swans.gd").frame(fn)\n\n\n'
+            + text[end:]
+        )
+        change(
+            "func _exit_tree() -> void:",
+            'func _exit_tree() -> void:\n\tpair.erase(self)\n\tif pair.is_empty():\n\t\tpreload("res://scripts/web_swans.gd").clear()',
         )
     elif name == "greybox/scripts/b1_bear.gd":
         change("_thread = Thread.new()\n\t\t_thread.start(_read_all)", "pass")
@@ -448,8 +472,14 @@ def room_dependencies(files):
     locomotion = defaultdict(set)
     common = set()
     rival_packs = set()
+    swan_packs = set()
     for name, (pack, *_) in files.items():
         parts = name.split("/")
+        if (
+            name.startswith("greybox/art/swan-sheets/")
+            or name == "enemies/briar_swans/set/moves.json"
+        ):
+            swan_packs.add(pack)
         if name.startswith("greybox/art/rival/web-atlases/"):
             rival_packs.add(pack)
         if name.startswith("enemies/") and len(parts) > 3:
@@ -485,6 +515,8 @@ def room_dependencies(files):
             )
         )
         packs = set(common)
+        if tokens & {"swan_ledge", "swan_water"}:
+            packs.update(swan_packs)
         if "C" in source:
             packs.update(rival_packs)
         for kind in tokens & folders.keys():
@@ -651,11 +683,13 @@ def build():
             (PACKS / replacement).write_bytes(trimmed)
         for name, offset, length in members:
             manifest[name] = (replacement, offsets[offset], length, manifest[name][3])
-    poses = bake(ROOT, CACHE, PACKS, dict(names), manifest)
+    sources = dict(names)
+    poses = bake(ROOT, CACHE, PACKS, sources, manifest)
+    swans = bake_swans(ROOT, CACHE, PACKS, sources, manifest)
     # Small web-only files are installed by the loader directly.
     bootstrap = {
         ("greybox/scripts/" + n): (HERE / n).read_text(encoding="utf8")
-        for n in ("web_image.gd", "web_loading.gd", "web_poses.gd")
+        for n in ("web_image.gd", "web_loading.gd", "web_poses.gd", "web_swans.gd")
     }
     bootstrap["greybox/.godot/global_script_class_cache.cfg"] = "list=[]\n"
     sizes = {}
@@ -665,6 +699,7 @@ def build():
                 source.seek(16)
                 sizes[name] = struct.unpack(">II", source.read(8))
     bootstrap["greybox/web_room_sizes.json"] = compact(sizes).decode()
+    bootstrap["greybox/web_swans.json"] = compact(swans).decode()
     bootstrap["greybox/web_poses.json"] = compact(poses).decode()
     deps, walk = room_dependencies(manifest)
     doc = {

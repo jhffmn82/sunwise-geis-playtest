@@ -1,6 +1,8 @@
 """Exercise the public boot flow in a fresh, isolated Chrome profile via DevTools."""
 
 import asyncio
+import base64
+import io
 import json
 import os
 import shutil
@@ -10,9 +12,10 @@ import time
 from pathlib import Path
 
 import aiohttp
+from PIL import Image, ImageStat
 
 
-async def check(url, index, profile, room, capture_shaders):
+async def check(url, index, profile, room, capture_shaders, swan_destination):
     chrome = (
         os.environ.get("CHROME")
         or shutil.which("chrome")
@@ -28,7 +31,9 @@ async def check(url, index, profile, room, capture_shaders):
             f"--user-data-dir={profile}",
             "--no-first-run",
             "--no-default-browser-check",
-            "--use-angle=d3d11" if capture_shaders else "--use-angle=swiftshader",
+            "--use-angle=d3d11"
+            if capture_shaders or swan_destination
+            else "--use-angle=swiftshader",
             "--enable-unsafe-swiftshader",
             "--autoplay-policy=no-user-gesture-required",
             "--window-size=1280,800",
@@ -142,6 +147,46 @@ async def check(url, index, profile, room, capture_shaders):
                         "Page.addScriptToEvaluateOnNewDocument", {"source": script}
                     )
                 await call("Page.navigate", {"url": url})
+                if swan_destination:
+                    await scene("elite_spring-ready")
+                    for visit in ("exit", "resume"):
+                        if visit == "resume":
+                            await call("Page.reload", {"ignoreCache": False})
+                            await scene("title")
+                            await key("Enter", 13)
+                        await scene(swan_destination + "-ready")
+                        shot = await call("Page.captureScreenshot", {"format": "png"})
+                        with Image.open(
+                            io.BytesIO(base64.b64decode(shot["data"]))
+                        ) as image:
+                            w, h = image.size
+                            center = image.crop(
+                                (w // 4, h // 4, 3 * w // 4, 3 * h // 4)
+                            ).convert("RGB")
+                            if max(ImageStat.Stat(center).stddev) < 8:
+                                raise RuntimeError(
+                                    "Swan gate produced a blank room on " + visit
+                                )
+                        wallet = await evaluate(
+                            "Object.entries(JSON.parse(localStorage.getItem('sunwise-geis.campaign.profile.v1'))).find(([k])=>k.endsWith('/campaign.cfg'))?.[1]"
+                        )
+                        if (
+                            not wallet
+                            or "cinders=15" not in wallet.splitlines()
+                            or "floor_i=6" not in wallet.splitlines()
+                        ):
+                            raise RuntimeError(
+                                "Swan reward or destination checkpoint missing on "
+                                + visit
+                            )
+                    if failures:
+                        raise RuntimeError(failures[0])
+                    print(
+                        "Chrome crossed the Swan Mere gate and resumed "
+                        + swan_destination,
+                        flush=True,
+                    )
+                    return
                 if room:
                     await scene(room + "-ready")
                     for code in (39, 37):
@@ -239,8 +284,10 @@ async def check(url, index, profile, room, capture_shaders):
             await proc.wait()
 
 
-def verify(url, index, room=None, capture_shaders=False):
+def verify(url, index, room=None, capture_shaders=False, swan_destination=None):
     with tempfile.TemporaryDirectory(
         prefix="sunwise-campaign-smoke-", ignore_cleanup_errors=True
     ) as folder:
-        return asyncio.run(check(url, index, Path(folder), room, capture_shaders))
+        return asyncio.run(
+            check(url, index, Path(folder), room, capture_shaders, swan_destination)
+        )
