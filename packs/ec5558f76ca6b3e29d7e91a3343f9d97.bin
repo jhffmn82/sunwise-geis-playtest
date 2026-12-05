@@ -1,0 +1,4543 @@
+{
+ "level": "winter_border",
+ "size": [
+  3720,
+  1080
+ ],
+ "layers": {
+  "far": {
+   "size": [
+    1783,
+    1680
+   ],
+   "covered": 0.36
+  },
+  "mid_a": {
+   "size": [
+    1783,
+    1080
+   ],
+   "covered": 0.42
+  },
+  "mid_b": {
+   "size": [
+    1783,
+    1080
+   ],
+   "covered": 0.24
+  },
+  "fore": [
+   {
+    "file": "fore_2.png",
+    "soft": "fore_2_soft.png",
+    "y": 676,
+    "size": [
+     484,
+     428
+    ],
+    "anchor": "bottom",
+    "area": 95428,
+    "rigid": false
+   },
+   {
+    "file": "fore_3.png",
+    "soft": "fore_3_soft.png",
+    "y": 683,
+    "size": [
+     453,
+     421
+    ],
+    "anchor": "bottom",
+    "area": 79074,
+    "rigid": false
+   },
+   {
+    "file": "fore_4.png",
+    "soft": "fore_4_soft.png",
+    "y": 708,
+    "size": [
+     515,
+     396
+    ],
+    "anchor": "bottom",
+    "area": 105689,
+    "rigid": false
+   },
+   {
+    "file": "fore_5.png",
+    "soft": "fore_5_soft.png",
+    "y": 714,
+    "size": [
+     599,
+     390
+    ],
+    "anchor": "bottom",
+    "area": 96753,
+    "rigid": false
+   }
+  ],
+  "play": {
+   "file": "play.png",
+   "sway": "play_sway.png",
+   "glow": "",
+   "size": [
+    3720,
+    1080
+   ],
+   "pieces": [
+    {
+     "file": "play_p0_0.png",
+     "pos": [
+      0,
+      0
+     ],
+     "size": [
+      3720,
+      1080
+     ],
+     "rect": [
+      0,
+      0,
+      3720,
+      1080
+     ],
+     "sway": "play_p0_0_sway.png"
+    }
+   ]
+  },
+  "back": {
+   "file": "back.png",
+   "size": [
+    3720,
+    1080
+   ],
+   "pieces": []
+  }
+ },
+ "matte_off": 0,
+ "lying": [],
+ "updrafts": [],
+ "tiles": [
+  {
+   "name": "play_0",
+   "tag": "0",
+   "c0": 0,
+   "r0": 0,
+   "half_clear": 0.0029
+  },
+  {
+   "name": "play_1",
+   "tag": "1",
+   "c0": 30,
+   "r0": 0,
+   "half_clear": 0.0027
+  }
+ ],
+ "walls": [
+  {
+   "x": 120,
+   "y": [
+    0,
+    840
+   ],
+   "open": 1,
+   "offset": -1.0,
+   "ragged": 1.0,
+   "shaft": false
+  },
+  {
+   "x": 2400,
+   "y": [
+    0,
+    660
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 2.0,
+   "shaft": false
+  },
+  {
+   "x": 2640,
+   "y": [
+    660,
+    840
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 1.0,
+   "shaft": false
+  }
+ ],
+ "walls_off": 0,
+ "lips": [
+  {
+   "x": 840,
+   "y": 720,
+   "open": -1,
+   "kind": "solid",
+   "wide": 1080,
+   "reach": 1.0
+  },
+  {
+   "x": 1920,
+   "y": 720,
+   "open": 1,
+   "kind": "solid",
+   "wide": 1080,
+   "reach": 0.0
+  },
+  {
+   "x": 480,
+   "y": 780,
+   "open": -1,
+   "kind": "solid",
+   "wide": 360,
+   "reach": 1.0
+  },
+  {
+   "x": 2220,
+   "y": 780,
+   "open": 1,
+   "kind": "solid",
+   "wide": 300,
+   "reach": 0.0
+  }
+ ],
+ "lips_off": 0,
+ "low_walls": [
+  {
+   "x": 480,
+   "y": [
+    780,
+    840
+   ],
+   "open": -1
+  },
+  {
+   "x": 840,
+   "y": [
+    720,
+    780
+   ],
+   "open": -1
+  },
+  {
+   "x": 1920,
+   "y": [
+    720,
+    780
+   ],
+   "open": 1
+  },
+  {
+   "x": 2220,
+   "y": [
+    780,
+    840
+   ],
+   "open": 1
+  }
+ ],
+ "slopes": [],
+ "slopes_off": 0,
+ "brambles": [],
+ "thorns": [],
+ "water": [],
+ "props": [
+  {
+   "name": "gate_42_11",
+   "file": "prop_gate_42_11.png",
+   "pos": [
+    2436,
+    570
+   ],
+   "size": [
+    228,
+    284
+   ],
+   "cells": [
+    41,
+    10,
+    44,
+    14
+   ],
+   "kind": "gate",
+   "up": 0
+  }
+ ],
+ "plants": [],
+ "grass": {
+  "flowers": {
+   "file": "grass_flowers.png",
+   "size": [
+    2170,
+    304
+   ]
+  },
+  "blades": {
+   "file": "grass_blades.png",
+   "size": [
+    2170,
+    176
+   ]
+  },
+  "low": {
+   "file": "grass_low.png",
+   "size": [
+    2170,
+    85
+   ]
+  },
+  "big": [
+   {
+    "file": "grass_big_0.png",
+    "size": [
+     2172,
+     349
+    ]
+   },
+   {
+    "file": "grass_big_1.png",
+    "size": [
+     2172,
+     294
+    ]
+   }
+  ]
+ },
+ "grass_off": 0,
+ "surfaces": [
+  {
+   "kind": "solid",
+   "x": [
+    840,
+    1920
+   ],
+   "y": 720,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": -3.0,
+   "offset_to": -2.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    480,
+    840
+   ],
+   "y": 780,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    1920,
+    2220
+   ],
+   "y": 780,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    120,
+    480
+   ],
+   "y": 840,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    2220,
+    2640
+   ],
+   "y": 840,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  }
+ ],
+ "biome": "winter",
+ "look": {
+  "sky_tint": [
+   1,
+   1,
+   1
+  ],
+  "far_tint": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "far_scale": 1.16,
+  "far_y": -90,
+  "mid_tint": [
+   1,
+   1,
+   1
+  ],
+  "mid_scale": 1.3,
+  "mid_y": -10,
+  "sky_v": 0.02,
+  "far_v": 0.06,
+  "mid_v": 0.18,
+  "back_tint": [
+   1,
+   1,
+   1
+  ],
+  "play_tint": [
+   1,
+   1,
+   1
+  ],
+  "thorns_tint": [
+   1,
+   1,
+   1
+  ],
+  "props_tint": [
+   1,
+   1,
+   1
+  ],
+  "brambles_tint": [
+   1,
+   1,
+   1
+  ],
+  "plants_back_tint": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "plants_front_tint": [
+   0.84,
+   0.88,
+   0.86
+  ],
+  "plants_back_tall": [
+   56,
+   112
+  ],
+  "plants_front_tall": [
+   20,
+   36
+  ],
+  "plants_back_gap": [
+   120,
+   340
+  ],
+  "plants_front_gap": [
+   420,
+   900
+  ],
+  "glow": 0,
+  "wet": 0,
+  "vignette": 0.18,
+  "vignette_cast": [
+   1,
+   1,
+   1
+  ],
+  "shadow": [
+   0.1,
+   0.1,
+   0.36,
+   0.42
+  ],
+  "dust": [
+   0.94,
+   0.96,
+   1.0,
+   0.36
+  ],
+  "plant_motes": [
+   0.92,
+   0.96,
+   1.0,
+   0.35
+  ],
+  "rustle": [
+   0.96,
+   0.98,
+   1.0,
+   0.95
+  ],
+  "dash_ghost": [
+   1.0,
+   0.62,
+   0.3,
+   0.45
+  ],
+  "grass": {
+   "on": 1,
+   "back_tall": 50,
+   "flower_tall": 72,
+   "front_tall": 22,
+   "ledge_scale": 0.8,
+   "sink": 7,
+   "inset": 6,
+   "patch_len": [
+    220,
+    520
+   ],
+   "patch_gap": [
+    240,
+    620
+   ],
+   "amplitude": 5,
+   "speed": 1.3,
+   "push": 1.4,
+   "wave": 300,
+   "blade_levels": [
+    0.62,
+    1.3
+   ],
+   "flower_levels": [
+    0.65,
+    1.2
+   ],
+   "front_levels": [
+    0.55,
+    1.15
+   ],
+   "big_tall": 130,
+   "big_levels": [
+    0.8,
+    1.12
+   ],
+   "big_len": [
+    200,
+    440
+   ],
+   "big_gap": [
+    300,
+    700
+   ],
+   "big_inset": 110,
+   "big_tint": [
+    1,
+    1,
+    1
+   ],
+   "back_tint": [
+    1,
+    1,
+    1
+   ],
+   "flower_tint": [
+    1,
+    1,
+    1
+   ],
+   "front_tint": [
+    1,
+    1,
+    1
+   ],
+   "petal_amount": 130,
+   "petal_size": [
+    0.6,
+    1.15
+   ],
+   "petal_a": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "petal_b": [
+    0.84,
+    0.9,
+    1.0
+   ]
+  },
+  "motes_far": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    120,
+    760
+   ],
+   "size": [
+    4,
+    9
+   ],
+   "color": [
+    0.75,
+    0.95,
+    1.0
+   ],
+   "bright": 1.2
+  },
+  "motes_mid": {
+   "kind": "leaf",
+   "count": 16,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    5
+   ],
+   "color": [
+    0.92,
+    0.94,
+    1.0,
+    0.8
+   ],
+   "bright": 1.8
+  },
+  "motes_play": {
+   "kind": "leaf",
+   "count": 14,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "bright": 1.0
+  },
+  "motes_play_b": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    260,
+    840
+   ],
+   "size": [
+    11,
+    20
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.62
+   ],
+   "bright": 2.0
+  },
+  "motes_near": {
+   "kind": "leaf",
+   "count": 10,
+   "y": [
+    -40,
+    1120
+   ],
+   "size": [
+    6,
+    10
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.92
+   ],
+   "bright": 1.0
+  },
+  "mist_far": {
+   "strength": 0,
+   "tint": [
+    0.86,
+    0.86,
+    1.0
+   ],
+   "top": 0.35,
+   "full": 0.8,
+   "billow": 700
+  },
+  "mist_mid": {
+   "strength": 0,
+   "tint": [
+    0.88,
+    0.88,
+    1.0
+   ],
+   "top": 0.4,
+   "full": 0.9,
+   "billow": 520
+  },
+  "mist_low": {
+   "strength": 0,
+   "tint": [
+    0.45,
+    0.62,
+    0.95
+   ],
+   "top": 0.78,
+   "full": 0.95,
+   "billow": 380
+  },
+  "fog_far": {
+   "strength": 0,
+   "tint": [
+    0.7,
+    0.68,
+    0.96
+   ],
+   "top": 0.3,
+   "full": 0.85,
+   "bank": 900,
+   "drift": 0.02
+  },
+  "fog_mid": {
+   "strength": 0,
+   "tint": [
+    0.72,
+    0.7,
+    0.96
+   ],
+   "top": 0.25,
+   "full": 0.9,
+   "bank": 700,
+   "drift": 0.03
+  },
+  "fog_low": {
+   "strength": 0,
+   "tint": [
+    0.3,
+    0.4,
+    0.6
+   ],
+   "top": 0.62,
+   "full": 0.96,
+   "bank": 420,
+   "drift": 0.07
+  },
+  "shafts": {
+   "strength": 0.0,
+   "tint": [
+    0.8,
+    1.0,
+    0.9
+   ],
+   "source": [
+    0.5,
+    -0.7
+   ],
+   "lean": 0.0
+  },
+  "fore_near": {
+   "scale": 1.0,
+   "tint": [
+    0.88,
+    0.9,
+    0.88
+   ],
+   "gap": [
+    500,
+    1100
+   ],
+   "low": 110,
+   "high": 380
+  },
+  "fore_nearest": {
+   "scale": 1.75,
+   "tint": [
+    0.8,
+    0.84,
+    0.8
+   ],
+   "gap": [
+    1200,
+    2400
+   ],
+   "low": 120,
+   "high": 480
+  },
+  "env": {
+   "glow": false,
+   "glow_intensity": 0.55,
+   "glow_strength": 1.05,
+   "glow_bloom": 0.04,
+   "glow_threshold": 0.82,
+   "contrast": 1.04,
+   "saturation": 1.06
+  },
+  "mid_flip": false
+ },
+ "actors": [],
+ "run_speed": 600.0,
+ "run": null,
+ "surfaces_off": 0,
+ "peak_memory_gb": 1.08,
+ "fill_rock": false
+}{
+ "level": "winter_market",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "far": {
+   "size": [
+    1783,
+    1680
+   ],
+   "covered": 0.36
+  },
+  "mid_a": {
+   "size": [
+    1920,
+    1080
+   ],
+   "covered": 0.42
+  },
+  "mid_b": {
+   "size": [
+    1920,
+    1080
+   ],
+   "covered": 0.24
+  },
+  "fore": [
+   {
+    "file": "fore_2.png",
+    "soft": "fore_2_soft.png",
+    "y": 676,
+    "size": [
+     484,
+     428
+    ],
+    "anchor": "bottom",
+    "area": 95428,
+    "rigid": false
+   },
+   {
+    "file": "fore_3.png",
+    "soft": "fore_3_soft.png",
+    "y": 683,
+    "size": [
+     453,
+     421
+    ],
+    "anchor": "bottom",
+    "area": 79074,
+    "rigid": false
+   },
+   {
+    "file": "fore_4.png",
+    "soft": "fore_4_soft.png",
+    "y": 708,
+    "size": [
+     515,
+     396
+    ],
+    "anchor": "bottom",
+    "area": 105689,
+    "rigid": false
+   },
+   {
+    "file": "fore_5.png",
+    "soft": "fore_5_soft.png",
+    "y": 714,
+    "size": [
+     599,
+     390
+    ],
+    "anchor": "bottom",
+    "area": 96753,
+    "rigid": false
+   }
+  ],
+  "play": {
+   "file": "play.png",
+   "sway": "play_sway.png",
+   "glow": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "pieces": [
+    {
+     "file": "play_p0_0.png",
+     "pos": [
+      0,
+      0
+     ],
+     "size": [
+      1920,
+      1080
+     ],
+     "rect": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "sway": "play_p0_0_sway.png"
+    }
+   ]
+  },
+  "back": {
+   "file": "back.png",
+   "size": [
+    1920,
+    1080
+   ],
+   "pieces": []
+  }
+ },
+ "matte_off": 0,
+ "lying": [],
+ "updrafts": [],
+ "tiles": [
+  {
+   "name": "play_0",
+   "tag": "0",
+   "c0": 0,
+   "r0": 0,
+   "half_clear": 0.0048
+  }
+ ],
+ "walls": [
+  {
+   "x": 120,
+   "y": [
+    0,
+    900
+   ],
+   "open": 1,
+   "offset": -1.0,
+   "ragged": 2.0,
+   "shaft": false
+  },
+  {
+   "x": 1560,
+   "y": [
+    0,
+    720
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 2.0,
+   "shaft": false
+  },
+  {
+   "x": 1800,
+   "y": [
+    720,
+    900
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 1.7,
+   "shaft": false
+  }
+ ],
+ "walls_off": 0,
+ "lips": [
+  {
+   "x": 540,
+   "y": 840,
+   "open": -1,
+   "kind": "solid",
+   "wide": 960,
+   "reach": 0.5
+  },
+  {
+   "x": 1500,
+   "y": 840,
+   "open": 1,
+   "kind": "solid",
+   "wide": 960,
+   "reach": -0.5
+  }
+ ],
+ "lips_off": 0,
+ "low_walls": [
+  {
+   "x": 540,
+   "y": [
+    840,
+    900
+   ],
+   "open": -1
+  },
+  {
+   "x": 1500,
+   "y": [
+    840,
+    900
+   ],
+   "open": 1
+  }
+ ],
+ "slopes": [],
+ "slopes_off": 0,
+ "brambles": [],
+ "thorns": [],
+ "water": [],
+ "props": [
+  {
+   "name": "gate_28_12",
+   "file": "prop_gate_28_12.png",
+   "pos": [
+    1596,
+    630
+   ],
+   "size": [
+    228,
+    284
+   ],
+   "cells": [
+    27,
+    11,
+    30,
+    15
+   ],
+   "kind": "gate",
+   "up": 0
+  }
+ ],
+ "plants": [],
+ "grass": {
+  "flowers": {
+   "file": "grass_flowers.png",
+   "size": [
+    2170,
+    304
+   ]
+  },
+  "blades": {
+   "file": "grass_blades.png",
+   "size": [
+    2170,
+    176
+   ]
+  },
+  "low": {
+   "file": "grass_low.png",
+   "size": [
+    2170,
+    85
+   ]
+  },
+  "big": [
+   {
+    "file": "grass_big_0.png",
+    "size": [
+     2172,
+     349
+    ]
+   },
+   {
+    "file": "grass_big_1.png",
+    "size": [
+     2172,
+     294
+    ]
+   }
+  ]
+ },
+ "grass_off": 0,
+ "surfaces": [
+  {
+   "kind": "solid",
+   "x": [
+    540,
+    1500
+   ],
+   "y": 840,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": -2.5,
+   "offset_to": -2.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    120,
+    540
+   ],
+   "y": 900,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    1500,
+    1800
+   ],
+   "y": 900,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  }
+ ],
+ "biome": "winter",
+ "look": {
+  "sky_tint": [
+   1,
+   1,
+   1
+  ],
+  "far_tint": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "far_scale": 1.16,
+  "far_y": -90,
+  "mid_tint": [
+   1,
+   1,
+   1
+  ],
+  "mid_scale": 1.3,
+  "mid_y": -230,
+  "sky_v": 0.02,
+  "far_v": 0.06,
+  "mid_v": 0.18,
+  "back_tint": [
+   1,
+   1,
+   1
+  ],
+  "play_tint": [
+   1,
+   1,
+   1
+  ],
+  "thorns_tint": [
+   1,
+   1,
+   1
+  ],
+  "props_tint": [
+   1,
+   1,
+   1
+  ],
+  "brambles_tint": [
+   1,
+   1,
+   1
+  ],
+  "plants_back_tint": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "plants_front_tint": [
+   0.84,
+   0.88,
+   0.86
+  ],
+  "plants_back_tall": [
+   56,
+   112
+  ],
+  "plants_front_tall": [
+   20,
+   36
+  ],
+  "plants_back_gap": [
+   120,
+   340
+  ],
+  "plants_front_gap": [
+   420,
+   900
+  ],
+  "glow": 0,
+  "wet": 0,
+  "vignette": 0.18,
+  "vignette_cast": [
+   1,
+   1,
+   1
+  ],
+  "shadow": [
+   0.1,
+   0.1,
+   0.36,
+   0.42
+  ],
+  "dust": [
+   0.94,
+   0.96,
+   1.0,
+   0.36
+  ],
+  "plant_motes": [
+   0.92,
+   0.96,
+   1.0,
+   0.35
+  ],
+  "rustle": [
+   0.96,
+   0.98,
+   1.0,
+   0.95
+  ],
+  "dash_ghost": [
+   1.0,
+   0.62,
+   0.3,
+   0.45
+  ],
+  "grass": {
+   "on": 1,
+   "back_tall": 50,
+   "flower_tall": 72,
+   "front_tall": 22,
+   "ledge_scale": 0.8,
+   "sink": 7,
+   "inset": 6,
+   "patch_len": [
+    220,
+    520
+   ],
+   "patch_gap": [
+    240,
+    620
+   ],
+   "amplitude": 5,
+   "speed": 1.3,
+   "push": 1.4,
+   "wave": 300,
+   "blade_levels": [
+    0.62,
+    1.3
+   ],
+   "flower_levels": [
+    0.65,
+    1.2
+   ],
+   "front_levels": [
+    0.55,
+    1.15
+   ],
+   "big_tall": 130,
+   "big_levels": [
+    0.8,
+    1.12
+   ],
+   "big_len": [
+    200,
+    440
+   ],
+   "big_gap": [
+    300,
+    700
+   ],
+   "big_inset": 110,
+   "big_tint": [
+    1,
+    1,
+    1
+   ],
+   "back_tint": [
+    1,
+    1,
+    1
+   ],
+   "flower_tint": [
+    1,
+    1,
+    1
+   ],
+   "front_tint": [
+    1,
+    1,
+    1
+   ],
+   "petal_amount": 130,
+   "petal_size": [
+    0.6,
+    1.15
+   ],
+   "petal_a": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "petal_b": [
+    0.84,
+    0.9,
+    1.0
+   ]
+  },
+  "motes_far": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    120,
+    760
+   ],
+   "size": [
+    4,
+    9
+   ],
+   "color": [
+    0.75,
+    0.95,
+    1.0
+   ],
+   "bright": 1.2
+  },
+  "motes_mid": {
+   "kind": "leaf",
+   "count": 16,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    5
+   ],
+   "color": [
+    0.92,
+    0.94,
+    1.0,
+    0.8
+   ],
+   "bright": 1.8
+  },
+  "motes_play": {
+   "kind": "leaf",
+   "count": 14,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "bright": 1.0
+  },
+  "motes_play_b": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    260,
+    840
+   ],
+   "size": [
+    11,
+    20
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.62
+   ],
+   "bright": 2.0
+  },
+  "motes_near": {
+   "kind": "leaf",
+   "count": 10,
+   "y": [
+    -40,
+    1120
+   ],
+   "size": [
+    6,
+    10
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.92
+   ],
+   "bright": 1.0
+  },
+  "mist_far": {
+   "strength": 0,
+   "tint": [
+    0.86,
+    0.86,
+    1.0
+   ],
+   "top": 0.35,
+   "full": 0.8,
+   "billow": 700
+  },
+  "mist_mid": {
+   "strength": 0,
+   "tint": [
+    0.88,
+    0.88,
+    1.0
+   ],
+   "top": 0.4,
+   "full": 0.9,
+   "billow": 520
+  },
+  "mist_low": {
+   "strength": 0,
+   "tint": [
+    0.45,
+    0.62,
+    0.95
+   ],
+   "top": 0.78,
+   "full": 0.95,
+   "billow": 380
+  },
+  "fog_far": {
+   "strength": 0,
+   "tint": [
+    0.7,
+    0.68,
+    0.96
+   ],
+   "top": 0.3,
+   "full": 0.85,
+   "bank": 900,
+   "drift": 0.02
+  },
+  "fog_mid": {
+   "strength": 0,
+   "tint": [
+    0.72,
+    0.7,
+    0.96
+   ],
+   "top": 0.25,
+   "full": 0.9,
+   "bank": 700,
+   "drift": 0.03
+  },
+  "fog_low": {
+   "strength": 0,
+   "tint": [
+    0.3,
+    0.4,
+    0.6
+   ],
+   "top": 0.62,
+   "full": 0.96,
+   "bank": 420,
+   "drift": 0.07
+  },
+  "shafts": {
+   "strength": 0.0,
+   "tint": [
+    0.8,
+    1.0,
+    0.9
+   ],
+   "source": [
+    0.5,
+    -0.7
+   ],
+   "lean": 0.0
+  },
+  "fore_near": {
+   "scale": 1.0,
+   "tint": [
+    0.88,
+    0.9,
+    0.88
+   ],
+   "gap": [
+    500,
+    1100
+   ],
+   "low": 110,
+   "high": 380
+  },
+  "fore_nearest": {
+   "scale": 1.75,
+   "tint": [
+    0.8,
+    0.84,
+    0.8
+   ],
+   "gap": [
+    1200,
+    2400
+   ],
+   "low": 120,
+   "high": 480
+  },
+  "env": {
+   "glow": false,
+   "glow_intensity": 0.55,
+   "glow_strength": 1.05,
+   "glow_bloom": 0.04,
+   "glow_threshold": 0.82,
+   "contrast": 1.04,
+   "saturation": 1.06
+  },
+  "mid_flip": false
+ },
+ "actors": [],
+ "run_speed": 600.0,
+ "run": null,
+ "surfaces_off": 0,
+ "peak_memory_gb": 0.97,
+ "fill_rock": false
+}{
+ "level": "winter_purse",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "far": {
+   "size": [
+    1783,
+    1680
+   ],
+   "covered": 0.36
+  },
+  "mid_a": {
+   "size": [
+    1920,
+    1080
+   ],
+   "covered": 0.42
+  },
+  "mid_b": {
+   "size": [
+    1920,
+    1080
+   ],
+   "covered": 0.24
+  },
+  "fore": [
+   {
+    "file": "fore_2.png",
+    "soft": "fore_2_soft.png",
+    "y": 676,
+    "size": [
+     484,
+     428
+    ],
+    "anchor": "bottom",
+    "area": 95428,
+    "rigid": false
+   },
+   {
+    "file": "fore_3.png",
+    "soft": "fore_3_soft.png",
+    "y": 683,
+    "size": [
+     453,
+     421
+    ],
+    "anchor": "bottom",
+    "area": 79074,
+    "rigid": false
+   },
+   {
+    "file": "fore_4.png",
+    "soft": "fore_4_soft.png",
+    "y": 708,
+    "size": [
+     515,
+     396
+    ],
+    "anchor": "bottom",
+    "area": 105689,
+    "rigid": false
+   },
+   {
+    "file": "fore_5.png",
+    "soft": "fore_5_soft.png",
+    "y": 714,
+    "size": [
+     599,
+     390
+    ],
+    "anchor": "bottom",
+    "area": 96753,
+    "rigid": false
+   }
+  ],
+  "play": {
+   "file": "play.png",
+   "sway": "play_sway.png",
+   "glow": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "pieces": [
+    {
+     "file": "play_p0_0.png",
+     "pos": [
+      0,
+      0
+     ],
+     "size": [
+      1920,
+      1080
+     ],
+     "rect": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "sway": "play_p0_0_sway.png"
+    }
+   ]
+  },
+  "back": {
+   "file": "back.png",
+   "size": [
+    1920,
+    1080
+   ],
+   "pieces": []
+  }
+ },
+ "matte_off": 0,
+ "lying": [],
+ "updrafts": [],
+ "tiles": [
+  {
+   "name": "play_0",
+   "tag": "0",
+   "c0": 0,
+   "r0": 0,
+   "half_clear": 0.0043
+  }
+ ],
+ "walls": [
+  {
+   "x": 120,
+   "y": [
+    0,
+    900
+   ],
+   "open": 1,
+   "offset": -1.0,
+   "ragged": 1.7,
+   "shaft": false
+  },
+  {
+   "x": 1560,
+   "y": [
+    0,
+    720
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 2.0,
+   "shaft": false
+  },
+  {
+   "x": 1800,
+   "y": [
+    720,
+    900
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 1.0,
+   "shaft": false
+  }
+ ],
+ "walls_off": 0,
+ "lips": [
+  {
+   "x": 780,
+   "y": 780,
+   "open": -1,
+   "kind": "solid",
+   "wide": 420,
+   "reach": 1.0
+  },
+  {
+   "x": 1200,
+   "y": 780,
+   "open": 1,
+   "kind": "solid",
+   "wide": 420,
+   "reach": 0.0
+  },
+  {
+   "x": 540,
+   "y": 840,
+   "open": -1,
+   "kind": "solid",
+   "wide": 240,
+   "reach": 1.0
+  },
+  {
+   "x": 1440,
+   "y": 840,
+   "open": 1,
+   "kind": "solid",
+   "wide": 240,
+   "reach": 0.0
+  }
+ ],
+ "lips_off": 0,
+ "low_walls": [
+  {
+   "x": 540,
+   "y": [
+    840,
+    900
+   ],
+   "open": -1
+  },
+  {
+   "x": 780,
+   "y": [
+    780,
+    840
+   ],
+   "open": -1
+  },
+  {
+   "x": 1200,
+   "y": [
+    780,
+    840
+   ],
+   "open": 1
+  },
+  {
+   "x": 1440,
+   "y": [
+    840,
+    900
+   ],
+   "open": 1
+  }
+ ],
+ "slopes": [],
+ "slopes_off": 0,
+ "brambles": [],
+ "thorns": [],
+ "water": [],
+ "props": [
+  {
+   "name": "gate_28_12",
+   "file": "prop_gate_28_12.png",
+   "pos": [
+    1596,
+    630
+   ],
+   "size": [
+    228,
+    284
+   ],
+   "cells": [
+    27,
+    11,
+    30,
+    15
+   ],
+   "kind": "gate",
+   "up": 0
+  }
+ ],
+ "plants": [],
+ "grass": {
+  "flowers": {
+   "file": "grass_flowers.png",
+   "size": [
+    2170,
+    304
+   ]
+  },
+  "blades": {
+   "file": "grass_blades.png",
+   "size": [
+    2170,
+    176
+   ]
+  },
+  "low": {
+   "file": "grass_low.png",
+   "size": [
+    2170,
+    85
+   ]
+  },
+  "big": [
+   {
+    "file": "grass_big_0.png",
+    "size": [
+     2172,
+     349
+    ]
+   },
+   {
+    "file": "grass_big_1.png",
+    "size": [
+     2172,
+     294
+    ]
+   }
+  ]
+ },
+ "grass_off": 0,
+ "surfaces": [
+  {
+   "kind": "solid",
+   "x": [
+    780,
+    1200
+   ],
+   "y": 780,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": -3.0,
+   "offset_to": -3.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    540,
+    780
+   ],
+   "y": 840,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    1200,
+    1440
+   ],
+   "y": 840,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    120,
+    540
+   ],
+   "y": 900,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    1440,
+    1800
+   ],
+   "y": 900,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": 0.0,
+   "offset_to": 0.0
+  }
+ ],
+ "biome": "winter",
+ "look": {
+  "sky_tint": [
+   1,
+   1,
+   1
+  ],
+  "far_tint": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "far_scale": 1.16,
+  "far_y": -90,
+  "mid_tint": [
+   1,
+   1,
+   1
+  ],
+  "mid_scale": 1.3,
+  "mid_y": -350,
+  "sky_v": 0.02,
+  "far_v": 0.06,
+  "mid_v": 0.18,
+  "back_tint": [
+   1,
+   1,
+   1
+  ],
+  "play_tint": [
+   1,
+   1,
+   1
+  ],
+  "thorns_tint": [
+   1,
+   1,
+   1
+  ],
+  "props_tint": [
+   1,
+   1,
+   1
+  ],
+  "brambles_tint": [
+   1,
+   1,
+   1
+  ],
+  "plants_back_tint": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "plants_front_tint": [
+   0.84,
+   0.88,
+   0.86
+  ],
+  "plants_back_tall": [
+   56,
+   112
+  ],
+  "plants_front_tall": [
+   20,
+   36
+  ],
+  "plants_back_gap": [
+   120,
+   340
+  ],
+  "plants_front_gap": [
+   420,
+   900
+  ],
+  "glow": 0,
+  "wet": 0,
+  "vignette": 0.18,
+  "vignette_cast": [
+   1,
+   1,
+   1
+  ],
+  "shadow": [
+   0.1,
+   0.1,
+   0.36,
+   0.42
+  ],
+  "dust": [
+   0.94,
+   0.96,
+   1.0,
+   0.36
+  ],
+  "plant_motes": [
+   0.92,
+   0.96,
+   1.0,
+   0.35
+  ],
+  "rustle": [
+   0.96,
+   0.98,
+   1.0,
+   0.95
+  ],
+  "dash_ghost": [
+   1.0,
+   0.62,
+   0.3,
+   0.45
+  ],
+  "grass": {
+   "on": 1,
+   "back_tall": 50,
+   "flower_tall": 72,
+   "front_tall": 22,
+   "ledge_scale": 0.8,
+   "sink": 7,
+   "inset": 6,
+   "patch_len": [
+    220,
+    520
+   ],
+   "patch_gap": [
+    240,
+    620
+   ],
+   "amplitude": 5,
+   "speed": 1.3,
+   "push": 1.4,
+   "wave": 300,
+   "blade_levels": [
+    0.62,
+    1.3
+   ],
+   "flower_levels": [
+    0.65,
+    1.2
+   ],
+   "front_levels": [
+    0.55,
+    1.15
+   ],
+   "big_tall": 130,
+   "big_levels": [
+    0.8,
+    1.12
+   ],
+   "big_len": [
+    200,
+    440
+   ],
+   "big_gap": [
+    300,
+    700
+   ],
+   "big_inset": 110,
+   "big_tint": [
+    1,
+    1,
+    1
+   ],
+   "back_tint": [
+    1,
+    1,
+    1
+   ],
+   "flower_tint": [
+    1,
+    1,
+    1
+   ],
+   "front_tint": [
+    1,
+    1,
+    1
+   ],
+   "petal_amount": 130,
+   "petal_size": [
+    0.6,
+    1.15
+   ],
+   "petal_a": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "petal_b": [
+    0.84,
+    0.9,
+    1.0
+   ]
+  },
+  "motes_far": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    120,
+    760
+   ],
+   "size": [
+    4,
+    9
+   ],
+   "color": [
+    0.75,
+    0.95,
+    1.0
+   ],
+   "bright": 1.2
+  },
+  "motes_mid": {
+   "kind": "leaf",
+   "count": 16,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    5
+   ],
+   "color": [
+    0.92,
+    0.94,
+    1.0,
+    0.8
+   ],
+   "bright": 1.8
+  },
+  "motes_play": {
+   "kind": "leaf",
+   "count": 14,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "bright": 1.0
+  },
+  "motes_play_b": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    260,
+    840
+   ],
+   "size": [
+    11,
+    20
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.62
+   ],
+   "bright": 2.0
+  },
+  "motes_near": {
+   "kind": "leaf",
+   "count": 10,
+   "y": [
+    -40,
+    1120
+   ],
+   "size": [
+    6,
+    10
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.92
+   ],
+   "bright": 1.0
+  },
+  "mist_far": {
+   "strength": 0,
+   "tint": [
+    0.86,
+    0.86,
+    1.0
+   ],
+   "top": 0.35,
+   "full": 0.8,
+   "billow": 700
+  },
+  "mist_mid": {
+   "strength": 0,
+   "tint": [
+    0.88,
+    0.88,
+    1.0
+   ],
+   "top": 0.4,
+   "full": 0.9,
+   "billow": 520
+  },
+  "mist_low": {
+   "strength": 0,
+   "tint": [
+    0.45,
+    0.62,
+    0.95
+   ],
+   "top": 0.78,
+   "full": 0.95,
+   "billow": 380
+  },
+  "fog_far": {
+   "strength": 0,
+   "tint": [
+    0.7,
+    0.68,
+    0.96
+   ],
+   "top": 0.3,
+   "full": 0.85,
+   "bank": 900,
+   "drift": 0.02
+  },
+  "fog_mid": {
+   "strength": 0,
+   "tint": [
+    0.72,
+    0.7,
+    0.96
+   ],
+   "top": 0.25,
+   "full": 0.9,
+   "bank": 700,
+   "drift": 0.03
+  },
+  "fog_low": {
+   "strength": 0,
+   "tint": [
+    0.3,
+    0.4,
+    0.6
+   ],
+   "top": 0.62,
+   "full": 0.96,
+   "bank": 420,
+   "drift": 0.07
+  },
+  "shafts": {
+   "strength": 0.0,
+   "tint": [
+    0.8,
+    1.0,
+    0.9
+   ],
+   "source": [
+    0.5,
+    -0.7
+   ],
+   "lean": 0.0
+  },
+  "fore_near": {
+   "scale": 1.0,
+   "tint": [
+    0.88,
+    0.9,
+    0.88
+   ],
+   "gap": [
+    500,
+    1100
+   ],
+   "low": 110,
+   "high": 380
+  },
+  "fore_nearest": {
+   "scale": 1.75,
+   "tint": [
+    0.8,
+    0.84,
+    0.8
+   ],
+   "gap": [
+    1200,
+    2400
+   ],
+   "low": 120,
+   "high": 480
+  },
+  "env": {
+   "glow": false,
+   "glow_intensity": 0.55,
+   "glow_strength": 1.05,
+   "glow_bloom": 0.04,
+   "glow_threshold": 0.82,
+   "contrast": 1.04,
+   "saturation": 1.06
+  },
+  "mid_flip": false
+ },
+ "actors": [],
+ "run_speed": 600.0,
+ "run": null,
+ "surfaces_off": 0,
+ "peak_memory_gb": 0.98,
+ "fill_rock": false
+}{
+ "level": "winter_spring",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "far": {
+   "size": [
+    1783,
+    1680
+   ],
+   "covered": 0.36
+  },
+  "mid_a": {
+   "size": [
+    1920,
+    1080
+   ],
+   "covered": 0.42
+  },
+  "mid_b": {
+   "size": [
+    1920,
+    1080
+   ],
+   "covered": 0.24
+  },
+  "fore": [
+   {
+    "file": "fore_2.png",
+    "soft": "fore_2_soft.png",
+    "y": 676,
+    "size": [
+     484,
+     428
+    ],
+    "anchor": "bottom",
+    "area": 95428,
+    "rigid": false
+   },
+   {
+    "file": "fore_3.png",
+    "soft": "fore_3_soft.png",
+    "y": 683,
+    "size": [
+     453,
+     421
+    ],
+    "anchor": "bottom",
+    "area": 79074,
+    "rigid": false
+   },
+   {
+    "file": "fore_4.png",
+    "soft": "fore_4_soft.png",
+    "y": 708,
+    "size": [
+     515,
+     396
+    ],
+    "anchor": "bottom",
+    "area": 105689,
+    "rigid": false
+   },
+   {
+    "file": "fore_5.png",
+    "soft": "fore_5_soft.png",
+    "y": 714,
+    "size": [
+     599,
+     390
+    ],
+    "anchor": "bottom",
+    "area": 96753,
+    "rigid": false
+   }
+  ],
+  "play": {
+   "file": "play.png",
+   "sway": "play_sway.png",
+   "glow": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "pieces": [
+    {
+     "file": "play_p0_0.png",
+     "pos": [
+      0,
+      0
+     ],
+     "size": [
+      1920,
+      1080
+     ],
+     "rect": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "sway": "play_p0_0_sway.png"
+    }
+   ]
+  },
+  "back": {
+   "file": "back.png",
+   "size": [
+    1920,
+    1080
+   ],
+   "pieces": []
+  }
+ },
+ "matte_off": 0,
+ "lying": [],
+ "updrafts": [],
+ "tiles": [
+  {
+   "name": "play_0",
+   "tag": "0",
+   "c0": 0,
+   "r0": 0,
+   "half_clear": 0.005
+  }
+ ],
+ "walls": [
+  {
+   "x": 120,
+   "y": [
+    0,
+    900
+   ],
+   "open": 1,
+   "offset": -1.0,
+   "ragged": 1.0,
+   "shaft": false
+  },
+  {
+   "x": 1560,
+   "y": [
+    0,
+    720
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 2.0,
+   "shaft": false
+  },
+  {
+   "x": 1800,
+   "y": [
+    720,
+    900
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 1.0,
+   "shaft": false
+  }
+ ],
+ "walls_off": 0,
+ "lips": [
+  {
+   "x": 600,
+   "y": 900,
+   "open": 1,
+   "kind": "solid",
+   "wide": 480,
+   "reach": 4.5
+  },
+  {
+   "x": 1380,
+   "y": 900,
+   "open": -1,
+   "kind": "solid",
+   "wide": 420,
+   "reach": 4.5
+  }
+ ],
+ "lips_off": 0,
+ "low_walls": [
+  {
+   "x": 600,
+   "y": [
+    900,
+    960
+   ],
+   "open": 1
+  },
+  {
+   "x": 1380,
+   "y": [
+    900,
+    960
+   ],
+   "open": -1
+  }
+ ],
+ "slopes": [],
+ "slopes_off": 0,
+ "brambles": [],
+ "thorns": [],
+ "water": [
+  {
+   "file": "winter_pool_water.png",
+   "pos": [
+    720,
+    898
+   ],
+   "size": [
+    540,
+    123
+   ],
+   "top": 10,
+   "bank": 0
+  }
+ ],
+ "props": [
+  {
+   "name": "gate_28_12",
+   "file": "prop_gate_28_12.png",
+   "pos": [
+    1596,
+    630
+   ],
+   "size": [
+    228,
+    284
+   ],
+   "cells": [
+    27,
+    11,
+    30,
+    15
+   ],
+   "kind": "gate",
+   "up": 0
+  }
+ ],
+ "plants": [],
+ "grass": {
+  "flowers": {
+   "file": "grass_flowers.png",
+   "size": [
+    2170,
+    304
+   ]
+  },
+  "blades": {
+   "file": "grass_blades.png",
+   "size": [
+    2170,
+    176
+   ]
+  },
+  "low": {
+   "file": "grass_low.png",
+   "size": [
+    2170,
+    85
+   ]
+  },
+  "big": [
+   {
+    "file": "grass_big_0.png",
+    "size": [
+     2172,
+     349
+    ]
+   },
+   {
+    "file": "grass_big_1.png",
+    "size": [
+     2172,
+     294
+    ]
+   }
+  ]
+ },
+ "grass_off": 0,
+ "surfaces": [
+  {
+   "kind": "solid",
+   "x": [
+    120,
+    600
+   ],
+   "y": 900,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": -2.0,
+   "offset_to": -2.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    1380,
+    1800
+   ],
+   "y": 900,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": -2.0,
+   "offset_to": -2.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    600,
+    1380
+   ],
+   "y": 960,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": -2.2,
+   "offset_to": 0.0
+  }
+ ],
+ "biome": "winter",
+ "look": {
+  "sky_tint": [
+   1,
+   1,
+   1
+  ],
+  "far_tint": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "far_scale": 1.16,
+  "far_y": -90,
+  "mid_tint": [
+   1,
+   1,
+   1
+  ],
+  "mid_scale": 1.3,
+  "mid_y": -10,
+  "sky_v": 0.02,
+  "far_v": 0.06,
+  "mid_v": 0.18,
+  "back_tint": [
+   1,
+   1,
+   1
+  ],
+  "play_tint": [
+   1,
+   1,
+   1
+  ],
+  "thorns_tint": [
+   1,
+   1,
+   1
+  ],
+  "props_tint": [
+   1,
+   1,
+   1
+  ],
+  "brambles_tint": [
+   1,
+   1,
+   1
+  ],
+  "plants_back_tint": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "plants_front_tint": [
+   0.84,
+   0.88,
+   0.86
+  ],
+  "plants_back_tall": [
+   56,
+   112
+  ],
+  "plants_front_tall": [
+   20,
+   36
+  ],
+  "plants_back_gap": [
+   120,
+   340
+  ],
+  "plants_front_gap": [
+   420,
+   900
+  ],
+  "glow": 0,
+  "wet": 0,
+  "vignette": 0.18,
+  "vignette_cast": [
+   1,
+   1,
+   1
+  ],
+  "shadow": [
+   0.1,
+   0.1,
+   0.36,
+   0.42
+  ],
+  "dust": [
+   0.94,
+   0.96,
+   1.0,
+   0.36
+  ],
+  "plant_motes": [
+   0.92,
+   0.96,
+   1.0,
+   0.35
+  ],
+  "rustle": [
+   0.96,
+   0.98,
+   1.0,
+   0.95
+  ],
+  "dash_ghost": [
+   1.0,
+   0.62,
+   0.3,
+   0.45
+  ],
+  "grass": {
+   "on": 1,
+   "back_tall": 50,
+   "flower_tall": 72,
+   "front_tall": 22,
+   "ledge_scale": 0.8,
+   "sink": 7,
+   "inset": 6,
+   "patch_len": [
+    220,
+    520
+   ],
+   "patch_gap": [
+    240,
+    620
+   ],
+   "amplitude": 5,
+   "speed": 1.3,
+   "push": 1.4,
+   "wave": 300,
+   "blade_levels": [
+    0.62,
+    1.3
+   ],
+   "flower_levels": [
+    0.65,
+    1.2
+   ],
+   "front_levels": [
+    0.55,
+    1.15
+   ],
+   "big_tall": 130,
+   "big_levels": [
+    0.8,
+    1.12
+   ],
+   "big_len": [
+    200,
+    440
+   ],
+   "big_gap": [
+    300,
+    700
+   ],
+   "big_inset": 110,
+   "big_tint": [
+    1,
+    1,
+    1
+   ],
+   "back_tint": [
+    1,
+    1,
+    1
+   ],
+   "flower_tint": [
+    1,
+    1,
+    1
+   ],
+   "front_tint": [
+    1,
+    1,
+    1
+   ],
+   "petal_amount": 130,
+   "petal_size": [
+    0.6,
+    1.15
+   ],
+   "petal_a": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "petal_b": [
+    0.84,
+    0.9,
+    1.0
+   ]
+  },
+  "motes_far": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    120,
+    760
+   ],
+   "size": [
+    4,
+    9
+   ],
+   "color": [
+    0.75,
+    0.95,
+    1.0
+   ],
+   "bright": 1.2
+  },
+  "motes_mid": {
+   "kind": "leaf",
+   "count": 16,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    5
+   ],
+   "color": [
+    0.92,
+    0.94,
+    1.0,
+    0.8
+   ],
+   "bright": 1.8
+  },
+  "motes_play": {
+   "kind": "leaf",
+   "count": 14,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "bright": 1.0
+  },
+  "motes_play_b": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    260,
+    840
+   ],
+   "size": [
+    11,
+    20
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.62
+   ],
+   "bright": 2.0
+  },
+  "motes_near": {
+   "kind": "leaf",
+   "count": 10,
+   "y": [
+    -40,
+    1120
+   ],
+   "size": [
+    6,
+    10
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.92
+   ],
+   "bright": 1.0
+  },
+  "mist_far": {
+   "strength": 0,
+   "tint": [
+    0.86,
+    0.86,
+    1.0
+   ],
+   "top": 0.35,
+   "full": 0.8,
+   "billow": 700
+  },
+  "mist_mid": {
+   "strength": 0,
+   "tint": [
+    0.88,
+    0.88,
+    1.0
+   ],
+   "top": 0.4,
+   "full": 0.9,
+   "billow": 520
+  },
+  "mist_low": {
+   "strength": 0,
+   "tint": [
+    0.45,
+    0.62,
+    0.95
+   ],
+   "top": 0.78,
+   "full": 0.95,
+   "billow": 380
+  },
+  "fog_far": {
+   "strength": 0,
+   "tint": [
+    0.7,
+    0.68,
+    0.96
+   ],
+   "top": 0.3,
+   "full": 0.85,
+   "bank": 900,
+   "drift": 0.02
+  },
+  "fog_mid": {
+   "strength": 0,
+   "tint": [
+    0.72,
+    0.7,
+    0.96
+   ],
+   "top": 0.25,
+   "full": 0.9,
+   "bank": 700,
+   "drift": 0.03
+  },
+  "fog_low": {
+   "strength": 0,
+   "tint": [
+    0.3,
+    0.4,
+    0.6
+   ],
+   "top": 0.62,
+   "full": 0.96,
+   "bank": 420,
+   "drift": 0.07
+  },
+  "shafts": {
+   "strength": 0.0,
+   "tint": [
+    0.8,
+    1.0,
+    0.9
+   ],
+   "source": [
+    0.5,
+    -0.7
+   ],
+   "lean": 0.0
+  },
+  "fore_near": {
+   "scale": 1.0,
+   "tint": [
+    0.88,
+    0.9,
+    0.88
+   ],
+   "gap": [
+    500,
+    1100
+   ],
+   "low": 110,
+   "high": 380
+  },
+  "fore_nearest": {
+   "scale": 1.75,
+   "tint": [
+    0.8,
+    0.84,
+    0.8
+   ],
+   "gap": [
+    1200,
+    2400
+   ],
+   "low": 120,
+   "high": 480
+  },
+  "env": {
+   "glow": false,
+   "glow_intensity": 0.55,
+   "glow_strength": 1.05,
+   "glow_bloom": 0.04,
+   "glow_threshold": 0.82,
+   "contrast": 1.04,
+   "saturation": 1.06
+  },
+  "mid_flip": false
+ },
+ "actors": [],
+ "run_speed": 600.0,
+ "run": null,
+ "surfaces_off": 0,
+ "peak_memory_gb": 0.98,
+ "fill_rock": false
+}RIFF21  WEBPVP8X
+       z  ALPH7  _Ç m#Ir–?ìÿ@D¤„L!I’“ È4È_y!…ÙÖíMl;µmÛ¶mÛ¶­ ncÛùâÏö—|¶±şEİ¾xw¦3ıg HRœ…aÕ$;ñÖÀ­m[µRÍ~ô ÖØ!¦ Z rkÀåµ[®³‹ëïáQDÿÕ¸mãŒÉ5×Ÿ0é¸ã;n2                                                                 €Ë®ë:                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 €®>‰”O`ØíÿT2®:=qá¡vdÂÂÿ=ÂîMTäõ*Æ% ,ªµ›yY¢qqOŸİ™`°¤¿d€®M$ Š)à÷–™ŠÁ“/'
+›ˆ9Â+O$,;³†ƒÓÈOÃ<"#ëÒ„vJŒËf&¬üÏv`f˜Gy
+–!YÓM`³†òÜÅ'%pº_…9y]·¿Wı*5½»Ã6şnå«åô‘œ À¸”òÈœĞéÒÜ©SB>ÛPS—}ê±ŞÊú|İç!kí°/–LíXèƒ6mÊœğÿ´¦ÎÜÊ1é‹·å‚ÌÑ¡›=úVøëé!ó½"Ï¸ş¾P­í™÷7|¢±Ü?ô›W–OÉìzjkæYoİñ¯l•lõ	Óïë0œí%PëÑ'…\¶şòÿò›Ë/?ûµP‹Ç–ıÇŸıúgÓ­,é†ÿşËsn8ãíŠ‡VFÄÇ¿óÊW—†P6ë¶HùşÊÛú~:.d²Š»:#(†_îºÿéP‰ß°0ùìıkC#ûáşÜÒ½×ÛÇ‡ÃUÑC‘ÍÊ‡öcĞÇŠÍØˆ¦?zù+ÃC«bFDGõá÷¼Ğ?´±ög>ş7"úƒö™GíÊXÇóoFEt/?ÿğSCBkzé­¨‰ğµ—îx|B¨b»^ı<ª¢|ïÕ‹=$4±´7æF]¤_¿±ïÃç„"¶ô­Ü¨Œvö[5ŞzØ7ïFoÄ[ßıõşûÆ‡OùïGwØµïpÖ½g‡¶ì£å1 öï?Úy÷İƒB‡§å“Ob… éŸ|rÍg…
+¶üócŠ
+S>/¾ı¶I!ÁSöÕ—±GŠœ/¿:â–C ›öÍ¥Ç‚o¾»ùæó½gñ”)±L”Î)SRn¼á„€îÙ8}Zì“fç´éÕ7\wdàölÿnúß(My¦×víµGÇaOo}şğCl•)ã‡®¾ê”@ìYûóO.VÌ,şÓÏ¹W^~IÀõÌ™ñK¿¯ğËŒ—_zé¸€šV1kÖŒG¹˜¶bš1kÖ>—\rBğ\Í™“'Ü0gNîE]8.8>wş¼yñEÇªyóæï~Áç@Ï¢…‹ã’œ[.\tŞyçàÒÖ/Y¼8¾í&/^’|ö9gÀÒ’–/]ÕmZ¶tyÚYgœyj€J[³båò?ª“–¯\±îôÓO;udàÉ[»fõªUñXîîU«V¯™|Ê)'XÒRÖ­][×uO]»v]ÁI'xÂä€‘·tã†õëƒÁh\¿~ÃÆ^Çü±ãÁ_(ßœ””Ô0ZhIRRÒæÇsÌÑ{Æqí·nÙ²¹-°ŒìE›·lÙÚxÔQGqd¿8+xÇöÛ¶mB+ÅêmÛ¶íØ¾ßá‡~ØÁqQæô”äääœHÚcŠ¿*999%ëĞC9äàƒûÇ)eÛÓÓÓÒRSƒÛætWjjZZzúîtàìOæ3Y™™ÅñÀ37##33k×ûï·ÿ~ûîÛ+†ë×“››““…ÀyU¢-+;';'7wï}öÙ{ï½÷Ú#¶Îíòóóóòò Aô-yyyùùù%{î¹ç{ì¾ûîãbÙâââ¢¢ÂÂB @Ô=..oõ×í6yòäI“&Mœ8.VÔÄ;ËÊÊJKKK  ˆi•ó§zg””–––••íÜY=aü„ñãÆ7vì˜1Q{UUeeEeyEù®ò]  Iµ3À-§v•ï*¯(¯¬¨¬¬ª3zôèQ£F9bÄˆÃ‡´ã…†úººººÚÚšššêêê*   ª‚F[R]]]SSS[û[å©oh6tØĞ!C‡<xğ A8`@ÿşıû÷ë×·oß>}úôîİ»W¯^¿-bzzº»»»ºº:;;;:ÚÛÛÛÛÚZÛZZ[Zš›››››    ÿyàÓ¢†Æ†Æ¦Æ¦ß*VKKkK[k[Ûo®££³³³«««»»»§'h­         „Ì† VP8 Ô"  Ğ0 *{ >].“G#¢¡¡!”éÀp‰cX]Şİ¯İXô`â¿å¿jı?)şùŠ¬Ş7Œÿèï&‹™}„Q( z	Å_Ù;Nÿ`îşÍêı—òŸØû7ñ_âÿÜÿ-ÿ¦î yvôù›ĞçÑ‡ì?ôÿÆù‘ü«úßûóŸ¹ß ÿWÿyş3ü×qİÑ¶±)ú³7~½u"kûú"¿‡î›ëq¨ °¥Ÿ÷®´~:ü/ÿşyûN1.#7e‡÷æyö{‰7IğvÅôvUÑÀø‚¼€#Q-j—<IHQ<S?ÿ³ŞO^!1È*ßHkîÊğÃĞWò¼Ä¬æ=J/w©cU9õïÒd‚°ÆƒwÛIÜíœ³æöT»È!z[˜ûŒ¨*òœY¬÷ å¿´êü!ï}UÄ=7WZBceÀgCQËÿàŠ .~GäÄ(5ùy:Šöf¥‰Ã—+ÈóŞ^¦—ğö$«mÆòP¨,»"ÈµÿŠùÿèi»üŠ¢”Î8  şğØM·KF2?LÀH©ôşÎêæOñŸù‰÷}Pr+ÿ(A»l}-~~êÈŒøøsùïi{O‰ûZôıÃ8¾üáŸªª·ît^NXÏà=iu×*éhÊNªõ<ı·{)\Áıæ,]"ÕÌ *Q´Kœ6#©÷<†¥¦¿Î è‹ünŸ¥®b·ê¤jİVİdMä½µ{Ú®O^ÕIzO™egüã7lWäËaêO)91aˆÊ¢ıäpóŸ¼ø¨N òAÜZzØ_v`Áë-¾Íä4,û]-ÆîÓû)¡í¿&’sP³WÍ  ¼¶ãåeÎ“÷iéé…W3/÷kÁ<R;ew^?öäŸÑí&„É´¸ŸĞ´en¦
+½¶HåÀ^2úÂìŠ…AT¦c)šBß¨QÚŒS§ÛòiÌ,¤wÃÖJ½v'¨Ü¶ÀªÁ‚<¼E¿âábS­#Ú×w=c8âi
+9*AzãƒŞŠf·qA“œÌ‰	}fiÜù ½Ä{­DÃÁÓËn%W…±@o501QiV_îòŠÖá?pMµ¾ÀkûG2¡6¬ø£Gb[Nè¶Øêï§óš6ø:Óşl>1J†\S²éÀ§—/ÎsüÆõ3	±qûQ„w:¯8|ü²(–g{·£ÌÒpé™…¸^¿YG)sD7Br}1œkß	µŸ”8îux}¤Lİ›È2?èç«Úû p‘=—Z$+E&ÚÆ¢¾§ò®ü’î»A²Ë•åÆÑH‡D»%8ã½=×h¯¹Kb÷gÍº
+¶’D=g}qm	&F]„…¢fi›)[~y{r^˜…œeò¸İùæV7%,I2X§;)ˆü9óo«Më¤ná¸.¯\JêŞSwó‹¿„§é¹¯£¢è‡NÙ@¹J€ \`Ìë0„Šİ§gé3”PVø”.™*:¤_^K"Ñd}6•V‰Ä'8k¥¿‘ÉıÆ‚ÎGz´Y2I×Í±ûãjO…ÉŞX¾×È¦oÀ–Æ!á·}ªgâÈ<(×±ÄÀú÷Ø£‡Epéˆ£U–b‰­az¨lêÖ˜$í¢¶I‹ßìŞcïË­t¿­ù¦
+n‹µ'•ŸğoP]a¾+E›»:^`õáhUßÿ-ˆÖ~ö‡	"½h«Jğ¯¿}>]4Î8ï9ü÷/ù®œ¬Ê9¢ÇPVUİ…à±£b×jèpØûÔ7®’¸q3æÃ°Åö©Üï5iôí¶}wßFŞ‰ÿaíŞğıŠ ·+h8o¸¼í£jÓÉPöß:öbªÛWõî$­Ê³
+ŸÔ4¦<öÿzMëh‡ÃXmÍï*ø	­ë Mtk,PÃ÷Â?Wæ’
+‘ææÆLCNUOkM‹Ñ:âËÿ>ä)¾qÍ2yIõò$©‡Ûî2¤R8D…¤ÏŸÑûbâŠÏy€Y-RôßÌ³×ßå ]ŞS}V—uÜFôFs1ŒşdàZöû®ñ_t ¸ú¢NM@Tw#qk‰xÏ¢¿úµ)unğUNôö·-ÉmIa§JÎÑæÅÊ…¡d¸ÿûÁÔ `é‰ù¨hG•rAña ¢Y’ù;„æ5Ç6ğµ„oŸ¥Uƒ¥v=Œ_ÂÏâx6A5ëµĞ|W<f9¸vOb¦°Ğ&©l¼êİm-S¿1ó—añà'\UÇ›ğKà©õ0Kchëeµt¼^­Ño|×ïÖéc,L—=p\DÖ“~ôÄÀñm¼a™KêEXKŞAÜ|v‘ˆ³~Şáxã8³q9É½ºàR¤RÛz%«r*XÜ¦/Íöó¤d§¨T£
+ÏÉŸˆ·±“ªQ\âúû§şùisşHİŞò¤ojÍ¢ ëT_ÁqÍÜƒ@±mçÜİ2\­µ¿ºyşA]tŞ›mgÛoè¡ó!0m¼jS‰œzCEWK½Q’qe7ŸÊğı oÆWsÔUxıñ»©¢\é%«|>1?øÙùwî¤p¨0ğ`Ëç[.:&Qø½Ï­;î¿VM„GiA©›4@\OkĞ¢dºØ‡ÂøC}íîü¢½¥ŸéP@Æ¸É½,ÛûD*¯ïåéÍÿ?ázkŸ;şi¡>7l8_È¥8˜¼/FµûİjÿTÛùäQxà2FæÍİRB$wå) ¶¿Kıİ~Á&Jîv¢hxÅ÷ôVRíñ™yÊ:|šÈL{vGÇG>ß¦Ì]e©;P¡n“?FOR<0Z1iš¹95¢òı§™Œu¸”ä¸sÿCò:G9’ü½¹X‘¦Š…ñ˜¸÷h¢g! RÛtÚg†ºtù[Ê±E4&Üxì¹æÑ·ÔtW2íyT›Û§ÚR5æl]Ş
+‡–ô€´&Â”TQáñÇjhš²8´¾n»ò_¹‚Úäj$*Ç0",Ên³G¹½à*£çº.ì	—“ï¿?»+.Š.A×ôƒàÛÉ	‡˜@ú…ÜrV@ éÉ°•ÏpÊ¶å–&ôälŸŸ˜¥ş»G£/õI©m[Š…¬À’,œ{‰K8ıNÏô¾”a“¢Ø¶€@‚‰ğ±k‡··÷²}#ùÆ;B’éø¿nåÖ–ŸE½j#Ã®~¤Fı56ß¿ª¨‹ñAŒ&´åËÔÛ¯ ş×â†ÄwB»±OƒëjËsÄËo†IÑ¹á­  ŒNJô_òbMY€~k{p Ş?œ åcÿTaÏV5uºÉüÁò“8ëfB®	O¢–%kùn–’wVìIu‰m16×Ço²ïm5ûù­jT»«Wjğ¼šo%>K;ÿÁèÖMÕQNöÚÿ‚l€<´Oşš·hÙ"<·.ãa¬yã]*¶Šx‘‡!V™ÆÊÙYğ¹¯ø‹‹V àçšÅ2³µi3€Æo “¢§ª‚ç ¬»X.Xâ{NøTùË|Â[Å}÷ä|Ğ'ó„Ïú]ŞC˜JÃga‚}bÖùÔY–ÃG›{²ïıï=ÕŸª—j¤œs–gœ»:ÿmvI¹¥y?‹?Õ›hA
+dšuØö_8¸æ·iïÖ2k×† _.µvĞ\¢6ÑL×ĞÈîÂÊ5ò@\ßD?óut-
+`šì%º ‡[8NE•b­¿¹À¯ùğD U+i0}¸§bç®.v=øå8­ª°Ï×ğ‚u¤ö}?¨–ã7’¸‡wô _¯~µíY%V.(:Á~`37¡o÷¡Q…“Q-w(£‚¹v5CÍñæ3Øá¹Ö`³yào©¬ôŞ¿¿ïÑ"`;‚ŒËâßiQş"#8†Ku`ô£"ÄPõYJÊ—QŒ-?)-yHæ¯9~ÜíéÇÛÿ–pkLí¹±²¬bEA'ùÌ^ü[h·ÄßèÛµuY¾H»* 6â …ˆÏ„bõc6¢4^\æ˜m*ª£€ÙÅ-²â·ñ§JÔëá:í~ƒ½µÈİïÙ¡Ô¿éÜÿ¦Á€œmù/×<MóÔğÆ¦V;NÊ?ôTìx­GİCåkÃÓX˜¼2cfóêSÃHÉ×ˆ~Ôÿı,¯ş;OéüçÕïˆSŞêqòı:E¡}m$ uÊ;6?ûÜµÒ0+Y:óO2²YÛL´8/ÃV’ÜØ“õÆ,µ	È©ƒ;0§‰¹Icó(şZJM58Våî»­úë1ûÎg-øX|ŸŠ±Ê®´ê^E]”X;U¬ofsÿ§)»ˆ
+İ˜\Ğô‰BU{Ñ¾Ş‚J%ÓÙ·šÃHüzï>ÿÿ÷0…s˜Òa¤ªcŠ¾ü‡»$÷‡< ã|ş}°Ä4Kª5r’6ƒLuõ°[nIJÈ¬qîÅóÕåKÁ–d‡¶ ?|4®ó[Î†¬hU$i"_¯u³(}Ö÷’çüKgmàUËÏœª¼é6µÜÑÍì(÷í€#oØşeÅº_‘'s+F°†r†¸-©…Û	¤´¹$à‡&u šnÀ;_æêN2Z|pŸ-QM¬6¬¶Dm¸ÓßHÅúJå
+9ï<PòäªR·aÁ"k•/#2_Ï«±v £2a½Ğ8U%§ö†¼†–Ö_–€h‡|ç0LˆKÂ~ze¼LG<n^WÖãm~În.cÃ´'jua‘$ĞÎ0èmŞİé· Š•¯7¦t!’Ã*³ò)§ü­v,
+Àñ¤L¦Zm{ŒÙjüS3› éÇğ¬¥Æü‰*¢óÎ`îÛNá6m8Ë¸‹@f˜ÓÛÖ3&Ëı-¬P9¹îùZ+Áèx¥¾Ü9£Ê†\ÈAµuT-?£Æ7¡#MKÎshßè÷_o>ï×l?·*¼9&h'ÿt"¾#;	 ıè‡1¤çÄµP‘ƒ-ĞÑ¶N|›mëxa;@Ä².&ÃñwXQÖš¼¿Ñœ%‚ËšÀnläšOÕîÒìÜ½Aùˆ ãLÀMµg~ô†½ÎFÙ»'ıúÊßí–E^“ö†ˆ6—»üÜbŸø5ò¾ÿ
+üÿ}!¨¿Âà½êj™wà¨Oåï'·yùÆ²½F*]Â~ßó8úÄp¬ ş «;Æß:&øùRC¾ï“q$äç_Ş­üî¾:óØôÚÃ&¿µıñï]‹™¨¾nb-Æ¦*Òfr}l
+ïcªŸ©|ÎB¶x	lXVù]'è4›ŞÔ¦!_'š-Âã¸uAœ;¦'–ÒR)q#ÌâÓfj$`ª®7Z$G‡Õ(9$ùú†ï‡µ’ùyD›GÒÆìârMJ¡ÿiI™·ûs"03M5u|`âÂh!²*BÁÇ"¹S£™íä˜‡Wu<°¨¯ÛnS	lUäVÛDr*vİä7¤´dTÜwêáR ôèjÆ Ã+owµ¢õÙª>íSå
+ö@i*GmF?½b€<LŞ_ã#‡Şj­ï‚f²ûRĞê²fvgC³4°ı__5¥r!Œy‡Hœ¯ &Z´R–úøºsòuåp Šé§€"?.ƒŠv“ŸßF4ÌÉ¼n»Âç!ŸäWĞY9Âáô‚®&ShÖ$zTèì´7ÿîúÀ¢×“Jè]»“åÒÃƒ¨ÿ Ú-é8Ã8¼…2ºcOêÍO2@™ı2òöãÿZ] ïœÅ'å´ø¯î¿›1QAn#î!Œ?ëÌ‹ú8²šG]§ìzã"ÚC¡£Ø†³,IŠä/@’Ú÷ºˆÁFvÔ:¦]?‘ôêğs|ÙAhÓ¶¾‰C!LÑ›/<?æ‘–ÖòËÁ¤³$`tÜe•F‡®G^½¶òØ
+2Ûê¢¡âyäUµ/‘nJ—Bk™ëwÂFŠåxù™×’¤»°ô İkp4\Û/èóâÆ JNoîûQyÈ‘s›QVí|¼5£Nu‹Ö
+ZY Ö
+~øü£…É•?©¤7À'¢ğ{)aAx6Çà}b{LÊZÖÂkí%µâd"Õ3—Â‘3à ³ÌÓ”Ü§£õ£úSÆø3ÈL$P62µrk·-~uŸ}ñÛˆÿŸÊC?–àhnÀğ/µJKOyÊßÜ:F»Š£›êèFrÂ^^úsº+îV­-ÍìzßFjœx‡XXîôP‡¯|ˆ¨=áÂãïv˜jêÔ ;o0¡ğ'²Ãê¥àm¸pû†áÓ®0¼¶fÀoİ ¾Ûˆ ³ô\€nA›Ìâ¨Œ¸;iœR”)$”­!9QÈ,Î‰ˆÍ5°!Ë½éêÙ‡ÊGç²—[½FxÈ}õ>wäï·¹ ênÿ*­Í<ªhú¨.àÒrsŸ­Ø_EzÎ	â™<N˜Ş<f‚É‰I.mAÈg GŠ^ŠAÿÑŞzßâJyçô“Æ“v—m±&HyåÙ%94ßÇèŸ¼(.Ëã†¾ƒŸ—Œx¸¬sşäÖÕ¿gõ¥ÂÂÅjl/6S¶¿Œ16O8_dÀåŠh0¦ÛÖøá§­%wŸc¦²y†µwÉ£Î%Nÿù¸à5|äãò¯DçÊ¿9Õ~uê¿GÔŸú°Ÿ
+M+mdbºŠşcTde.)ÚJøïÿ?Ä¤³şÚµ¥Ü÷‡g³›áúyy¶wâª©‹Á-¿óqÿ	}ÓÿOôÑè}œ?î Ùê¡uöç7ıŸÀy…Q©ˆùÂ£ëW¢š‰wœ—oC<ËÀ·AfÖÀÆsÚuÅ>Ó–ËâVêxçtı­:ğs¨oÁ©…ŠÇÈ&ü 7ÏuÔÏºû$¼ƒ½0 e ŞúxÆHãçŒY>Ëç‚Ø1¬Yƒ6 Ê›û…×%ÿ¦— Éñ6Îë{ä(okŸØ¹|Ñca5İ”‘êzãR—š•¿ñÏ°»6:»yËRÙ+5Æ:go$’1©…§D¹¸H®evî°Àª×y]”è
+w×qñ{Ó°âúÊ†`b3w{@²]béw‡dI›JPÁf=ÛM·×Û‹O¾”ĞÃ3J´A;àu+–¸2Ö2ƒ]¼¦ê€¿w
+3¼œÀ¡WÆaøPüØÅ—÷%³(5€ÃT?÷bÆë„3Ç=1½)V:ŸÓŒ¬«»±ù¾ aØp¾¿ÿº?;X!şx—$÷¢}¬{wı±
+ìyğX¶à «oauıuYu_gy#J`DÖrxU»“ëU•5ü©Ïtş¼¿®^ÎÈO›ïàú™¹¥ëKŸ¢:A?Â]C.réßÛô²cSÜC¬õêI³¶	µéı×±	ô|¼·Uäj¸I¶QW}äÁ2i»a%şÛ	ÉH—–ÿºtŠŸß<?şÄ¦)6¡˜ğk×Ûí	,!*Ö`:fíï0H÷°-Z8Z zs­ÈuT¦ĞÉ;DXİÜ%ïæùİñ&Ã&ØØ£”Ašå„v!€.éu“ØnãhÏN³+ †€`4»ŞAuªõÁ¼Ó;ü˜C¶S 7Tdççq€Õw2/ì~àƒJ.5Ì=ìpÿıƒYÏ“ ™’ïßyŒÀö}°ú8§”18x-óËuô¡”"c}Œ[¯ÕU£’AÁã ÙµB›UĞ‚öCíÏá¯Hğe³şñŒ¹yÎX}%½Vw-¹Rc4†@ÿÕ6ÿ“d—.|-O•ßlŸì¥‰·yÀ‹,òŸŠØº™şçÁÃ'	’&Ö·×¿‚h÷í®ÿ¶û_½Qÿußj@Ã>ê.1ˆûäußB/¦æ´Y+iP%}şb¨ş¥:A¿ «h$>h¤h¾²Ôéâ“0kn»,åjY¬ ~ä½627´’t\S–×--ç&_FëêúÓÖ8­úvÔwµ# »è ów¶åŸİ„nry‚n?˜:¤˜w·œ*êRÌ¥à±û÷SN¥Ñ ‚°Ò7]ÔJ!ò•W%ä× 9 u8>ªz¦Éj¬l“=ªéÂ*ùğö*¨‹€Rñ°%§	‘‰ÚÁ
+ÓcR~,qõ€¿À¯ş‡Çß2ºŞÃ¸”’vãôº Í@:*‚4\Å[q•#®z[©-‡î¦|ºnL—Ê­sW3ÕºÑ†„]€À8î –NXó´wºèër–øEüÔ)kÉëåóˆFşİ²F¯|L8¡!º}Ú5Kªs=€KÆìİq,–>¡–\%÷¢Ü‰xÑ@õfä}ìo—†P0çÓsW`5_ì¦Y@Óİ‡û•·‡‡StÍøì^aÒÃ8 Ïy­mrğŒj
+Õ§ì·ˆĞ®ù?ÙUà	 … zvŞ' Õ¾œˆÜ¬§öyXG£ERõIòí~§xÃËìÆÔcİ¹–Ä½}†
+œjãıØ˜Å©6j®÷—y|i¤‹,“ÕB/®èÀ$.UÚu7ƒŒv4‡‹UTs9üéËJQùiX_I.ĞƒèõÅD‡`2ï¯WeÏ™ŒÌ=®»éhÖKñêãÎ§ÕwVìµÀ²¼fXy`OvxÈ‹®wJ¤od¡¨VJ”[KyÑ¸?ÄAHTËå:-Ì¤¢¤»÷q$ `¿¨bÕ $¾Æ¥9Û9õ}-hÍFÏäEŒå9óÕ¨E*¢ü+“à 8‹È)q‰ÓÙ¹ó—×H*…‡(­&øù¤ºÛ¦ƒ¬Í[^¦@k7.wv?Já¦Ù2Õùó# 1[vÉÑ×=˜<FW6¯ğÅîu/°‰Ehós©hÅ1\YWÃS®ì%Õ‘a4ĞSÎ’³îì®f`ÀR  ğ70ZwÃ’Ùüÿ‹íÁ>"ó¤ï<»ğÒUÕ¯ùËu%ÙŸ‘d&ïû®/«jŒóÒ}üV&†§¯…ã¡Œ¨]¢K˜3râ›£ ±&»5+ëÙ¡;9¸ÍÑİ`v’,^3~f°hŒ»’ƒM‡v¢¹YHH®m­szøşËß4í<¸ÍE6Š‹oM¸<Şò½Kv%3A4>9Õà„Åw‹÷~?Çæïú;ªiñæÙ/8LnwÙ×ì¤­6ŸÎô¾ê¼?jî´ˆ´ªWY0@G¥+ó{¥¢Añ?^Yyë}UYÇ¼Ë/,NCà„ƒİä‚Ìb®˜(¤Œ’`©ú= ÛùÑLê_K“†âÌ}íxÎK«Y2qLD†€¿åI•ä´
+°ïzşcÉWå{®§é¡Øm	7´Ç$×ÒTàƒgİŒˆŠ§ÿ×œƒñr¾ôìÓm	«¢Ù|¼Ø–p[’@<#É6lëÉOt†İ$ÂÓú—å]n¬®Å„	ûÏ¿èè¡FÈŠZïâóˆ!2¢àÚä£Ë3% â‹Øöw¾àv&õ„À)5¿§<¯ù*¼ÎÌ³ûì›¤Š"ë[˜è6¿ğtqjdûbl’ÆÅ^¹¹=ª>­	7©ŞO¦c)#i¬™V½ÍĞÍ¹i€.Ò¼	îÿgì	2Ì~>¼ç3â ½©c„İh_şWiTj_QaI"…Ff°vL°‘r?ª_ök‰ÌqµQ —£)Äš+mDª±G)&œ½ƒ}økš+>ÍucŞ¬ö¥-Dî•$¿§¹lûÿ¤	ÿŒ&Xn¤å7¬I"@Ï
+hâ¿åààşû’ŒÑøõ-1œëÒ´›ªìÓò;ôé2S«˜2@Ğ+Ïk -Õ*5D?O8OØl»Çô‚ëIğ-mÅ¨¦&~]p‰Mu¹”ŞGDd:éPÃ—W‡2µş
+ İ'Ì/™àØ·S³Æè†9SdI{&.¦ }.Ãã³ºÆmY|‰FÖNpK)•ßü'İC
+_«1íaõM.xôyCUPÜ}gÊ0[#ö¡ÆõÚiñšÊßù»@¼ÿç†¢F^„²Âñ¢“	?àwÏrŞœ£µ
+ãá7;Ê†(º%‹öË/çèyyÀZú{‘Û¿ÏÇLúDl`‚á/M 7<_ŸaÇFN]#ÉÛj¤äûÖo–ê¹Ù’p$¥Û«ºôâ\rïkÕûYRÑÕıë8êÆÃç“ ½¼¡Ìàİu½G%jšg=¬aƒÏÿøÀ]|]5öímîö›Ä>Ëyhïk2û“P¢¬×	2È$³»ZkÔ]Ë÷I.ı@#DÃ'
+ø0lˆÉ‚½õÂ€  (®-4› M÷ŠüŠîãV¸åUFF|š>@Îß•	ªèò0&ÿ¶L	Íû­? ‡•4ä²’jãhÕjzB’¡Z³½;…Î¿  L^wÿ¤ËğÊ?ÃVÛ3¶~iq/´ô¯¹ÁjqÆ“Hï)"ü¬²Ú§D3#ö¼5šüğaè?à}h©½|œU|]z…Yc§ú<ğ^ôkxĞñ·nP:´_û®üÏímÛãîò¥tõ÷9m¢~xïÄÇúK”I¬Â¶èuité)ˆòRr<ï³PYà­%éìˆmjäSîï’Ûèşö×·®Ñ¿ñ²ôş<êVÏ©“°ÎtÕIxsò5½ş×Fõ=#çø m8l_/'øJÛSö*¿ÔÍŞùbÿÔÍÿ5W„óc/à½Åº²‹fÂim“+Õü¶³ç&ÈÆ
+J]‡FjÕîõ7jx¸´¥Y}À•	v·œŞ°ßmóûÒ;®KÉ!"˜mªŸräjš÷ÀÌnºuĞÍş½P=`À‘^Ä4/€|sövr~¿İx~TÚ p\w©jÔ˜73Ô/pÛÖe`ÔÚ?§İÑ¦+=¯•pÁæ_æÒÊpíŒ´rd˜anÄî¾Äl¢&ÚÎøn×é”H0x™…®)”ú{|¬Œ¯F¬‚X†ÙËc2 "õ9´ÅjJ3aUåë²O/ƒñ ªâªãgwß’›}³ñë²^Œ{4ğa©ÌÕ¦ÀùDÄQõ¯şêá²†Àå‡=a`KšˆçüÙı‘ŸD{!Gyìs /’YğìçÜ¨Z:D7%b½›¯ä{Hj»›£Ä&Ï¯Ú>äA=ÖT³oZ“È5§Ò2E[¥ñv[©_ø5ş\œª®F7d[N~fIùÇXıú¦~O¿<ÚèÈıq~wÿsë¸ÒÏÓDèøŸ*Ë¶¬z/¿úE™]ì´;ÕueÍ/?äj£4É`]ÀŒUm}»'­‚Ô}KÎŒ„Z¿éC™ ß."ñâI1’§¸Ä,ã×œ8s.ÀĞ[j}™}í|íCm³D:²™àoTızu,¡ı•dibùÿwgäï†¿wñ‹ğ@^g‰ûåçÜÜá x5“ƒä†‘‘HºvËÿío*v nˆ¸ÿİ–J(‰p±çLÆ|Gg"¤ï¨ÿöø·TÄÒOıó^ô÷àP ¥„mÉïKûQÅı˜aÿ¢Âœ;Ê³×GlÇîàc˜ö
+…Åš_ÔÊ1Oä®\;ùƒx3øÎ÷?ß“şUÿğWo îoëÃóÆBôãæ¬‡Ë‚~óÖCƒÜÄĞ%ö‡‚ô±[!¸ã¸Â@ë4yÿ2a©ls“•¬ïF¹jñÊ8L+şk%Zÿj›G×Xç¦]º{`¡—»ï„1cu`zİÛL¥•éâüAÿÿöt÷üş•Âs-…iS'¥hƒş†É7¯$mzOî>á}Á^ŸCvz2¹åôÍñaı,¯ÕÜ!zıúP  {
+ "level": "winter_wave_01",
+ "size": [
+  3720,
+  1080
+ ],
+ "layers": {
+  "far": {
+   "size": [
+    1783,
+    1680
+   ],
+   "covered": 0.36
+  },
+  "mid_a": {
+   "size": [
+    1783,
+    1080
+   ],
+   "covered": 0.42
+  },
+  "mid_b": {
+   "size": [
+    1783,
+    1080
+   ],
+   "covered": 0.24
+  },
+  "fore": [
+   {
+    "file": "fore_2.png",
+    "soft": "fore_2_soft.png",
+    "y": 676,
+    "size": [
+     484,
+     428
+    ],
+    "anchor": "bottom",
+    "area": 95428,
+    "rigid": false
+   },
+   {
+    "file": "fore_3.png",
+    "soft": "fore_3_soft.png",
+    "y": 683,
+    "size": [
+     453,
+     421
+    ],
+    "anchor": "bottom",
+    "area": 79074,
+    "rigid": false
+   },
+   {
+    "file": "fore_4.png",
+    "soft": "fore_4_soft.png",
+    "y": 708,
+    "size": [
+     515,
+     396
+    ],
+    "anchor": "bottom",
+    "area": 105689,
+    "rigid": false
+   },
+   {
+    "file": "fore_5.png",
+    "soft": "fore_5_soft.png",
+    "y": 714,
+    "size": [
+     599,
+     390
+    ],
+    "anchor": "bottom",
+    "area": 96753,
+    "rigid": false
+   }
+  ],
+  "play": {
+   "file": "play.png",
+   "sway": "play_sway.png",
+   "glow": "",
+   "size": [
+    3720,
+    1080
+   ],
+   "pieces": [
+    {
+     "file": "play_p0_0.png",
+     "pos": [
+      0,
+      0
+     ],
+     "size": [
+      3720,
+      1080
+     ],
+     "rect": [
+      0,
+      0,
+      3720,
+      1080
+     ],
+     "sway": "play_p0_0_sway.png"
+    }
+   ]
+  },
+  "back": {
+   "file": "back.png",
+   "size": [
+    3720,
+    1080
+   ],
+   "pieces": []
+  }
+ },
+ "matte_off": 0,
+ "lying": [],
+ "updrafts": [],
+ "tiles": [
+  {
+   "name": "play_0",
+   "tag": "0",
+   "c0": 0,
+   "r0": 0,
+   "half_clear": 0.0065
+  },
+  {
+   "name": "play_1",
+   "tag": "1",
+   "c0": 30,
+   "r0": 0,
+   "half_clear": 0.0012
+  }
+ ],
+ "walls": [
+  {
+   "x": 120,
+   "y": [
+    0,
+    900
+   ],
+   "open": 1,
+   "offset": -1.0,
+   "ragged": 2.0,
+   "shaft": false
+  },
+  {
+   "x": 1800,
+   "y": [
+    0,
+    720
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 2.0,
+   "shaft": false
+  },
+  {
+   "x": 2040,
+   "y": [
+    720,
+    900
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 5.7,
+   "shaft": false
+  }
+ ],
+ "walls_off": 0,
+ "lips": [
+  {
+   "x": 360,
+   "y": 720,
+   "open": -1,
+   "kind": "ledge",
+   "wide": 420,
+   "reach": 8.0
+  },
+  {
+   "x": 780,
+   "y": 720,
+   "open": 1,
+   "kind": "ledge",
+   "wide": 420,
+   "reach": -2.0
+  },
+  {
+   "x": 1200,
+   "y": 720,
+   "open": -1,
+   "kind": "ledge",
+   "wide": 420,
+   "reach": 1.0
+  },
+  {
+   "x": 1620,
+   "y": 720,
+   "open": 1,
+   "kind": "ledge",
+   "wide": 420,
+   "reach": 7.0
+  }
+ ],
+ "lips_off": 0,
+ "low_walls": [],
+ "slopes": [],
+ "slopes_off": 0,
+ "brambles": [],
+ "thorns": [],
+ "water": [],
+ "props": [
+  {
+   "name": "gate_32_12",
+   "file": "prop_gate_32_12.png",
+   "pos": [
+    1836,
+    630
+   ],
+   "size": [
+    228,
+    284
+   ],
+   "cells": [
+    31,
+    11,
+    34,
+    15
+   ],
+   "kind": "gate",
+   "up": 0
+  }
+ ],
+ "plants": [],
+ "grass": {
+  "flowers": {
+   "file": "grass_flowers.png",
+   "size": [
+    2170,
+    304
+   ]
+  },
+  "blades": {
+   "file": "grass_blades.png",
+   "size": [
+    2170,
+    176
+   ]
+  },
+  "low": {
+   "file": "grass_low.png",
+   "size": [
+    2170,
+    85
+   ]
+  },
+  "big": [
+   {
+    "file": "grass_big_0.png",
+    "size": [
+     2172,
+     349
+    ]
+   },
+   {
+    "file": "grass_big_1.png",
+    "size": [
+     2172,
+     294
+    ]
+   }
+  ]
+ },
+ "grass_off": 0,
+ "surfaces": [
+  {
+   "kind": "ledge",
+   "x": [
+    360,
+    780
+   ],
+   "y": 720,
+   "offset": -2.0,
+   "missing": 0.0
+  },
+  {
+   "kind": "ledge",
+   "x": [
+    1200,
+    1620
+   ],
+   "y": 720,
+   "offset": -2.0,
+   "missing": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    120,
+    2040
+   ],
+   "y": 900,
+   "offset": -2.0,
+   "missing": 0.0,
+   "offset_from": -2.0,
+   "offset_to": -2.0
+  }
+ ],
+ "biome": "winter",
+ "look": {
+  "sky_tint": [
+   1,
+   1,
+   1
+  ],
+  "far_tint": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "far_scale": 1.16,
+  "far_y": -90,
+  "mid_tint": [
+   0.94,
+   0.93,
+   1.0,
+   0.88
+  ],
+  "mid_scale": 1.18,
+  "mid_y": 88,
+  "sky_v": 0.02,
+  "far_v": 0.06,
+  "mid_v": 0.18,
+  "back_tint": [
+   1,
+   1,
+   1
+  ],
+  "play_tint": [
+   1,
+   1,
+   1
+  ],
+  "thorns_tint": [
+   1,
+   1,
+   1
+  ],
+  "props_tint": [
+   1,
+   1,
+   1
+  ],
+  "brambles_tint": [
+   1,
+   1,
+   1
+  ],
+  "plants_back_tint": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "plants_front_tint": [
+   0.84,
+   0.88,
+   0.86
+  ],
+  "plants_back_tall": [
+   56,
+   112
+  ],
+  "plants_front_tall": [
+   20,
+   36
+  ],
+  "plants_back_gap": [
+   120,
+   340
+  ],
+  "plants_front_gap": [
+   420,
+   900
+  ],
+  "glow": 0,
+  "wet": 0,
+  "vignette": 0.18,
+  "vignette_cast": [
+   1,
+   1,
+   1
+  ],
+  "shadow": [
+   0.1,
+   0.1,
+   0.36,
+   0.42
+  ],
+  "dust": [
+   0.94,
+   0.96,
+   1.0,
+   0.36
+  ],
+  "plant_motes": [
+   0.92,
+   0.96,
+   1.0,
+   0.35
+  ],
+  "rustle": [
+   0.96,
+   0.98,
+   1.0,
+   0.95
+  ],
+  "dash_ghost": [
+   1.0,
+   0.62,
+   0.3,
+   0.45
+  ],
+  "grass": {
+   "on": 1,
+   "back_tall": 50,
+   "flower_tall": 72,
+   "front_tall": 22,
+   "ledge_scale": 0.8,
+   "sink": 7,
+   "inset": 6,
+   "patch_len": [
+    220,
+    520
+   ],
+   "patch_gap": [
+    240,
+    620
+   ],
+   "amplitude": 5,
+   "speed": 1.3,
+   "push": 1.4,
+   "wave": 300,
+   "blade_levels": [
+    0.62,
+    1.3
+   ],
+   "flower_levels": [
+    0.65,
+    1.2
+   ],
+   "front_levels": [
+    0.55,
+    1.15
+   ],
+   "big_tall": 130,
+   "big_levels": [
+    0.8,
+    1.12
+   ],
+   "big_len": [
+    200,
+    440
+   ],
+   "big_gap": [
+    300,
+    700
+   ],
+   "big_inset": 110,
+   "big_tint": [
+    1,
+    1,
+    1
+   ],
+   "back_tint": [
+    1,
+    1,
+    1
+   ],
+   "flower_tint": [
+    1,
+    1,
+    1
+   ],
+   "front_tint": [
+    1,
+    1,
+    1
+   ],
+   "petal_amount": 130,
+   "petal_size": [
+    0.6,
+    1.15
+   ],
+   "petal_a": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "petal_b": [
+    0.84,
+    0.9,
+    1.0
+   ]
+  },
+  "motes_far": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    120,
+    760
+   ],
+   "size": [
+    4,
+    9
+   ],
+   "color": [
+    0.75,
+    0.95,
+    1.0
+   ],
+   "bright": 1.2
+  },
+  "motes_mid": {
+   "kind": "leaf",
+   "count": 16,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    5
+   ],
+   "color": [
+    0.92,
+    0.94,
+    1.0,
+    0.8
+   ],
+   "bright": 1.8
+  },
+  "motes_play": {
+   "kind": "leaf",
+   "count": 14,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "bright": 1.0
+  },
+  "motes_play_b": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    260,
+    840
+   ],
+   "size": [
+    11,
+    20
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.62
+   ],
+   "bright": 2.0
+  },
+  "motes_near": {
+   "kind": "leaf",
+   "count": 10,
+   "y": [
+    -40,
+    1120
+   ],
+   "size": [
+    6,
+    10
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.92
+   ],
+   "bright": 1.0
+  },
+  "mist_far": {
+   "strength": 0,
+   "tint": [
+    0.86,
+    0.86,
+    1.0
+   ],
+   "top": 0.35,
+   "full": 0.8,
+   "billow": 700
+  },
+  "mist_mid": {
+   "strength": 0,
+   "tint": [
+    0.88,
+    0.88,
+    1.0
+   ],
+   "top": 0.4,
+   "full": 0.9,
+   "billow": 520
+  },
+  "mist_low": {
+   "strength": 0,
+   "tint": [
+    0.45,
+    0.62,
+    0.95
+   ],
+   "top": 0.78,
+   "full": 0.95,
+   "billow": 380
+  },
+  "fog_far": {
+   "strength": 0,
+   "tint": [
+    0.7,
+    0.68,
+    0.96
+   ],
+   "top": 0.3,
+   "full": 0.85,
+   "bank": 900,
+   "drift": 0.02
+  },
+  "fog_mid": {
+   "strength": 0,
+   "tint": [
+    0.72,
+    0.7,
+    0.96
+   ],
+   "top": 0.25,
+   "full": 0.9,
+   "bank": 700,
+   "drift": 0.03
+  },
+  "fog_low": {
+   "strength": 0,
+   "tint": [
+    0.3,
+    0.4,
+    0.6
+   ],
+   "top": 0.62,
+   "full": 0.96,
+   "bank": 420,
+   "drift": 0.07
+  },
+  "shafts": {
+   "strength": 0.0,
+   "tint": [
+    0.8,
+    1.0,
+    0.9
+   ],
+   "source": [
+    0.5,
+    -0.7
+   ],
+   "lean": 0.0
+  },
+  "fore_near": {
+   "scale": 1.0,
+   "tint": [
+    0.88,
+    0.9,
+    0.88
+   ],
+   "gap": [
+    500,
+    1100
+   ],
+   "low": 110,
+   "high": 380
+  },
+  "fore_nearest": {
+   "scale": 1.75,
+   "tint": [
+    0.8,
+    0.84,
+    0.8
+   ],
+   "gap": [
+    1200,
+    2400
+   ],
+   "low": 120,
+   "high": 480
+  },
+  "env": {
+   "glow": false,
+   "glow_intensity": 0.55,
+   "glow_strength": 1.05,
+   "glow_bloom": 0.04,
+   "glow_threshold": 0.82,
+   "contrast": 1.04,
+   "saturation": 1.06
+  },
+  "mid_flip": false
+ },
+ "actors": [],
+ "run_speed": 600.0,
+ "run": null,
+ "surfaces_off": 0,
+ "peak_memory_gb": 1.08,
+ "fill_rock": false
+}{
+ "level": "winter_wave_02",
+ "size": [
+  3720,
+  1080
+ ],
+ "layers": {
+  "far": {
+   "size": [
+    1783,
+    1680
+   ],
+   "covered": 0.36
+  },
+  "mid_a": {
+   "size": [
+    1783,
+    1080
+   ],
+   "covered": 0.42
+  },
+  "mid_b": {
+   "size": [
+    1783,
+    1080
+   ],
+   "covered": 0.24
+  },
+  "fore": [
+   {
+    "file": "fore_2.png",
+    "soft": "fore_2_soft.png",
+    "y": 676,
+    "size": [
+     484,
+     428
+    ],
+    "anchor": "bottom",
+    "area": 95428,
+    "rigid": false
+   },
+   {
+    "file": "fore_3.png",
+    "soft": "fore_3_soft.png",
+    "y": 683,
+    "size": [
+     453,
+     421
+    ],
+    "anchor": "bottom",
+    "area": 79074,
+    "rigid": false
+   },
+   {
+    "file": "fore_4.png",
+    "soft": "fore_4_soft.png",
+    "y": 708,
+    "size": [
+     515,
+     396
+    ],
+    "anchor": "bottom",
+    "area": 105689,
+    "rigid": false
+   },
+   {
+    "file": "fore_5.png",
+    "soft": "fore_5_soft.png",
+    "y": 714,
+    "size": [
+     599,
+     390
+    ],
+    "anchor": "bottom",
+    "area": 96753,
+    "rigid": false
+   }
+  ],
+  "play": {
+   "file": "play.png",
+   "sway": "play_sway.png",
+   "glow": "",
+   "size": [
+    3720,
+    1080
+   ],
+   "pieces": [
+    {
+     "file": "play_p0_0.png",
+     "pos": [
+      0,
+      0
+     ],
+     "size": [
+      3720,
+      1080
+     ],
+     "rect": [
+      0,
+      0,
+      3720,
+      1080
+     ],
+     "sway": "play_p0_0_sway.png"
+    }
+   ]
+  },
+  "back": {
+   "file": "back.png",
+   "size": [
+    3720,
+    1080
+   ],
+   "pieces": []
+  }
+ },
+ "matte_off": 0,
+ "lying": [],
+ "updrafts": [],
+ "tiles": [
+  {
+   "name": "play_0",
+   "tag": "0",
+   "c0": 0,
+   "r0": 0,
+   "half_clear": 0.0066
+  },
+  {
+   "name": "play_1",
+   "tag": "1",
+   "c0": 30,
+   "r0": 0,
+   "half_clear": 0.0012
+  }
+ ],
+ "walls": [
+  {
+   "x": 120,
+   "y": [
+    0,
+    900
+   ],
+   "open": 1,
+   "offset": -1.0,
+   "ragged": 0.0,
+   "shaft": false
+  },
+  {
+   "x": 1800,
+   "y": [
+    0,
+    720
+   ],
+   "open": -1,
+   "offset": 0.0,
+   "ragged": 0.0,
+   "shaft": false
+  },
+  {
+   "x": 2040,
+   "y": [
+    720,
+    900
+   ],
+   "open": -1,
+   "offset": 2.0,
+   "ragged": 95.3,
+   "shaft": false
+  }
+ ],
+ "walls_off": 0,
+ "lips": [
+  {
+   "x": 1080,
+   "y": 360,
+   "open": -1,
+   "kind": "ledge",
+   "wide": 360,
+   "reach": 0.0
+  },
+  {
+   "x": 1440,
+   "y": 360,
+   "open": 1,
+   "kind": "ledge",
+   "wide": 360,
+   "reach": 1.0
+  },
+  {
+   "x": 720,
+   "y": 540,
+   "open": -1,
+   "kind": "ledge",
+   "wide": 360,
+   "reach": 5.0
+  },
+  {
+   "x": 1080,
+   "y": 540,
+   "open": 1,
+   "kind": "ledge",
+   "wide": 360,
+   "reach": 1.0
+  },
+  {
+   "x": 360,
+   "y": 720,
+   "open": -1,
+   "kind": "ledge",
+   "wide": 360,
+   "reach": 8.0
+  },
+  {
+   "x": 720,
+   "y": 720,
+   "open": 1,
+   "kind": "ledge",
+   "wide": 360,
+   "reach": -3.0
+  }
+ ],
+ "lips_off": 0,
+ "low_walls": [],
+ "slopes": [],
+ "slopes_off": 0,
+ "brambles": [],
+ "thorns": [],
+ "water": [],
+ "props": [
+  {
+   "name": "gate_32_12",
+   "file": "prop_gate_32_12.png",
+   "pos": [
+    1836,
+    630
+   ],
+   "size": [
+    228,
+    284
+   ],
+   "cells": [
+    31,
+    11,
+    34,
+    15
+   ],
+   "kind": "gate",
+   "up": 0
+  }
+ ],
+ "plants": [],
+ "grass": {
+  "flowers": {
+   "file": "grass_flowers.png",
+   "size": [
+    2170,
+    304
+   ]
+  },
+  "blades": {
+   "file": "grass_blades.png",
+   "size": [
+    2170,
+    176
+   ]
+  },
+  "low": {
+   "file": "grass_low.png",
+   "size": [
+    2170,
+    85
+   ]
+  },
+  "big": [
+   {
+    "file": "grass_big_0.png",
+    "size": [
+     2172,
+     349
+    ]
+   },
+   {
+    "file": "grass_big_1.png",
+    "size": [
+     2172,
+     294
+    ]
+   }
+  ]
+ },
+ "grass_off": 0,
+ "surfaces": [
+  {
+   "kind": "ledge",
+   "x": [
+    1080,
+    1440
+   ],
+   "y": 360,
+   "offset": -3.0,
+   "missing": 0.0
+  },
+  {
+   "kind": "ledge",
+   "x": [
+    720,
+    1080
+   ],
+   "y": 540,
+   "offset": -3.0,
+   "missing": 0.0
+  },
+  {
+   "kind": "ledge",
+   "x": [
+    360,
+    720
+   ],
+   "y": 720,
+   "offset": -3.0,
+   "missing": 0.0
+  },
+  {
+   "kind": "solid",
+   "x": [
+    120,
+    2040
+   ],
+   "y": 900,
+   "offset": -3.0,
+   "missing": 0.0,
+   "offset_from": -3.0,
+   "offset_to": -2.0
+  }
+ ],
+ "biome": "winter",
+ "look": {
+  "sky_tint": [
+   1,
+   1,
+   1
+  ],
+  "far_tint": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "far_scale": 0.94,
+  "far_y": -170,
+  "mid_tint": [
+   0.91,
+   0.95,
+   1.0,
+   0.6
+  ],
+  "mid_scale": 0.78,
+  "mid_y": 440,
+  "sky_v": 0.02,
+  "far_v": 0.06,
+  "mid_v": 0.18,
+  "back_tint": [
+   1,
+   1,
+   1
+  ],
+  "play_tint": [
+   1,
+   1,
+   1
+  ],
+  "thorns_tint": [
+   1,
+   1,
+   1
+  ],
+  "props_tint": [
+   1,
+   1,
+   1
+  ],
+  "brambles_tint": [
+   1,
+   1,
+   1
+  ],
+  "plants_back_tint": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "plants_front_tint": [
+   0.84,
+   0.88,
+   0.86
+  ],
+  "plants_back_tall": [
+   56,
+   112
+  ],
+  "plants_front_tall": [
+   20,
+   36
+  ],
+  "plants_back_gap": [
+   120,
+   340
+  ],
+  "plants_front_gap": [
+   420,
+   900
+  ],
+  "glow": 0,
+  "wet": 0,
+  "vignette": 0.18,
+  "vignette_cast": [
+   1,
+   1,
+   1
+  ],
+  "shadow": [
+   0.1,
+   0.1,
+   0.36,
+   0.42
+  ],
+  "dust": [
+   0.94,
+   0.96,
+   1.0,
+   0.36
+  ],
+  "plant_motes": [
+   0.92,
+   0.96,
+   1.0,
+   0.35
+  ],
+  "rustle": [
+   0.96,
+   0.98,
+   1.0,
+   0.95
+  ],
+  "dash_ghost": [
+   1.0,
+   0.62,
+   0.3,
+   0.45
+  ],
+  "grass": {
+   "on": 1,
+   "back_tall": 50,
+   "flower_tall": 72,
+   "front_tall": 22,
+   "ledge_scale": 0.8,
+   "sink": 7,
+   "inset": 6,
+   "patch_len": [
+    220,
+    520
+   ],
+   "patch_gap": [
+    240,
+    620
+   ],
+   "amplitude": 5,
+   "speed": 1.3,
+   "push": 1.4,
+   "wave": 300,
+   "blade_levels": [
+    0.62,
+    1.3
+   ],
+   "flower_levels": [
+    0.65,
+    1.2
+   ],
+   "front_levels": [
+    0.55,
+    1.15
+   ],
+   "big_tall": 130,
+   "big_levels": [
+    0.8,
+    1.12
+   ],
+   "big_len": [
+    200,
+    440
+   ],
+   "big_gap": [
+    300,
+    700
+   ],
+   "big_inset": 110,
+   "big_tint": [
+    1,
+    1,
+    1
+   ],
+   "back_tint": [
+    1,
+    1,
+    1
+   ],
+   "flower_tint": [
+    1,
+    1,
+    1
+   ],
+   "front_tint": [
+    1,
+    1,
+    1
+   ],
+   "petal_amount": 130,
+   "petal_size": [
+    0.6,
+    1.15
+   ],
+   "petal_a": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "petal_b": [
+    0.84,
+    0.9,
+    1.0
+   ]
+  },
+  "motes_far": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    120,
+    760
+   ],
+   "size": [
+    4,
+    9
+   ],
+   "color": [
+    0.75,
+    0.95,
+    1.0
+   ],
+   "bright": 1.2
+  },
+  "motes_mid": {
+   "kind": "leaf",
+   "count": 16,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    5
+   ],
+   "color": [
+    0.92,
+    0.94,
+    1.0,
+    0.8
+   ],
+   "bright": 1.8
+  },
+  "motes_play": {
+   "kind": "leaf",
+   "count": 14,
+   "y": [
+    -40,
+    1000
+   ],
+   "size": [
+    3,
+    6
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.9
+   ],
+   "bright": 1.0
+  },
+  "motes_play_b": {
+   "kind": "wisp",
+   "count": 0,
+   "y": [
+    260,
+    840
+   ],
+   "size": [
+    11,
+    20
+   ],
+   "color": [
+    1.0,
+    0.9,
+    0.62
+   ],
+   "bright": 2.0
+  },
+  "motes_near": {
+   "kind": "leaf",
+   "count": 10,
+   "y": [
+    -40,
+    1120
+   ],
+   "size": [
+    6,
+    10
+   ],
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.92
+   ],
+   "bright": 1.0
+  },
+  "mist_far": {
+   "strength": 0,
+   "tint": [
+    0.86,
+    0.86,
+    1.0
+   ],
+   "top": 0.35,
+   "full": 0.8,
+   "billow": 700
+  },
+  "mist_mid": {
+   "strength": 0,
+   "tint": [
+    0.88,
+    0.88,
+    1.0
+   ],
+   "top": 0.4,
+   "full": 0.9,
+   "billow": 520
+  },
+  "mist_low": {
+   "strength": 0,
+   "tint": [
+    0.45,
+    0.62,
+    0.95
+   ],
+   "top": 0.78,
+   "full": 0.95,
+   "billow": 380
+  },
+  "fog_far": {
+   "strength": 0,
+   "tint": [
+    0.7,
+    0.68,
+    0.96
+   ],
+   "top": 0.3,
+   "full": 0.85,
+   "bank": 900,
+   "drift": 0.02
+  },
+  "fog_mid": {
+   "strength": 0,
+   "tint": [
+    0.72,
+    0.7,
+    0.96
+   ],
+   "top": 0.25,
+   "full": 0.9,
+   "bank": 700,
+   "drift": 0.03
+  },
+  "fog_low": {
+   "strength": 0,
+   "tint": [
+    0.3,
+    0.4,
+    0.6
+   ],
+   "top": 0.62,
+   "full": 0.96,
+   "bank": 420,
+   "drift": 0.07
+  },
+  "shafts": {
+   "strength": 0.0,
+   "tint": [
+    0.8,
+    1.0,
+    0.9
+   ],
+   "source": [
+    0.5,
+    -0.7
+   ],
+   "lean": 0.0
+  },
+  "fore_near": {
+   "scale": 1.0,
+   "tint": [
+    0.88,
+    0.9,
+    0.88
+   ],
+   "gap": [
+    500,
+    1100
+   ],
+   "low": 110,
+   "high": 380
+  },
+  "fore_nearest": {
+   "scale": 1.75,
+   "tint": [
+    0.8,
+    0.84,
+    0.8
+   ],
+   "gap": [
+    1200,
+    2400
+   ],
+   "low": 120,
+   "high": 480
+  },
+  "env": {
+   "glow": false,
+   "glow_intensity": 0.55,
+   "glow_strength": 1.05,
+   "glow_bloom": 0.04,
+   "glow_threshold": 0.82,
+   "contrast": 1.04,
+   "saturation": 1.06
+  },
+  "mid_flip": false
+ },
+ "actors": [],
+ "run_speed": 600.0,
+ "run": null,
+ "surfaces_off": 0,
+ "peak_memory_gb": 1.08,
+ "fill_rock": false
+}
