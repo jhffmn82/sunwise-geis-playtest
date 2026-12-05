@@ -210,7 +210,7 @@ window.installCampaignFiles=function(fs){
 function packList(group) {
   if (group==="hearth" && build.hearth?.length) return [...new Set([...build.hearth,...(groups.get("bearer-sheets")||[]),...(learned.hearth||[])])];
   if (group==="boot" || group==="storybook" || group==="hearth") return [...(groups.get(group)||[])];
-  return [...new Set([...(groups.get(group)||[]), ...(manifest.dependencies?.[group]||[]), ...(manifest.locomotion?.[bearer]||[]),
+  return [...new Set([...(groups.get(group)||[]), ...(manifest.dependencies?.[group]||[]), ...(manifest.locomotion?.[bearer]||manifest.locomotion?.autumn||[]),
     ...(build.road?.common||[]), ...(build.road?.[group]||[]), ...(learned[group]||[])])];
 }
 async function loadGroup(group, keepCurrent=false) {

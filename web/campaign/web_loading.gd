@@ -1,10 +1,16 @@
 extends RefCounted
 
+static func bearer(node: Node, group: String) -> String:
+	if group != "hearth" and node.has_method("road_character"):
+		var character := str(node.call("road_character"))
+		return character if not character.is_empty() else "autumn"
+	return str(load("res://scripts/season_visit.gd").chosen_bearer())
+
 static func wait_for_exit(node: Node, group: String) -> bool:
 	var tree := node.get_tree()
 	preload("res://scripts/web_rooms.gd").install(tree)
 	var page := JavaScriptBridge.get_interface("window")
-	var ticket := int(page.selectCampaignExit(group, str(load("res://scripts/season_visit.gd").chosen_bearer())))
+	var ticket := int(page.selectCampaignExit(group, bearer(node, group)))
 	while node.is_inside_tree():
 		var state := int(page.campaignExitState(ticket))
 		if state != 0:
@@ -21,7 +27,7 @@ static func prepare(node: Node, group: String) -> bool:
 	node.process_mode = Node.PROCESS_MODE_DISABLED
 	if group != "storybook" and not await wait_for_exit(node, group):
 		return false
-	page.prepareCampaign(group, str(load("res://scripts/season_visit.gd").chosen_bearer()))
+	page.prepareCampaign(group, bearer(node, group))
 	while page.campaignLoading:
 		await node.get_tree().process_frame
 	preload("res://scripts/web_enemy_art.gd").trim()

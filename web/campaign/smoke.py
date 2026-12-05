@@ -266,6 +266,21 @@ async def check(url, index, profile, room, capture_shaders, swan_destination):
                 await scene("title")
                 if await evaluate("build.index") != index:
                     raise RuntimeError("Browser loaded a different revision.")
+                missing = await evaluate("""(() => {
+                  const missing = [];
+                  for (const [room, kind] of [["boss_summer","straw_knight"],["boss_autumn","crow"]])
+                    if (!manifest.casts[room].includes("enemies/"+kind+"/set")) missing.push(room+"/"+kind);
+                  const poses=JSON.parse(manifest.bootstrap["greybox/web_poses.json"]);
+                  for (const [bearer,base,id] of [["autumn","art/her","fire1/000"],
+                      ["spring","art/characters/spring","run_cut/009"]]) {
+                    const sheet=poses[base]?.[id]?.[0];
+                    const path=sheet ? sheet.replace("res://","greybox/") : "greybox/"+base+"/"+id+".png";
+                    if (!manifest.locomotion[bearer]?.includes(manifest.files[path]?.[0])) missing.push(path);
+                  }
+                  return missing;
+                })()""")
+                if missing:
+                    raise RuntimeError("Combat art missing from room preloading: " + ", ".join(missing))
                 await key("Enter", 13)
                 await scene("storybook")
                 if not await evaluate("routePlans.has('tutorial')"):

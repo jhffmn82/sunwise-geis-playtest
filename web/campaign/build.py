@@ -619,13 +619,15 @@ def extra_cast():
     }
 
 
-def room_dependencies(files, folders, enemies):
+def room_dependencies(files, folders, enemies, poses):
     locomotion = defaultdict(set)
+    by_directory = defaultdict(set)
     common = set()
     rival_packs = set()
     swan_packs = set()
     for name, (pack, *_) in files.items():
         parts = name.split("/")
+        by_directory[name.rpartition("/")[0]].add(pack)
         if (
             name.startswith("greybox/art/swan-sheets/")
             or name == "enemies/briar_swans/set/moves.json"
@@ -633,16 +635,14 @@ def room_dependencies(files, folders, enemies):
             swan_packs.add(pack)
         if name.startswith("greybox/art/rival/web-atlases/"):
             rival_packs.add(pack)
-        if name.startswith("greybox/art/her/") and (
-            parts[3] == "web-atlases" or name.endswith(".json")
-        ):
-            locomotion["autumn"].add(pack)
-        if (
-            name.startswith("greybox/art/characters/")
-            and len(parts) > 4
-            and (parts[4] == "web-atlases" or name.endswith(".json"))
-        ):
-            locomotion[parts[3]].add(pack)
+        if name.startswith(("greybox/art/her/", "greybox/art/characters/")):
+            offset = 4 if parts[2] == "characters" else 3
+            actor = "/".join(parts[1:offset])
+            pose = "/".join(parts[offset:]).removesuffix(".png")
+            # The player uses individual frames for actions without a baked sheet.
+            if actor in poses and (parts[offset] == "web-atlases" or name.endswith(".json")
+                    or (name.endswith(".png") and pose not in poses[actor])):
+                locomotion[parts[3] if offset == 4 else "autumn"].add(pack)
         if name.startswith(("audio/sfx/", "greybox/art/fx2x/web-atlases/", "greybox/art/spells2x/web-atlases/")):
             common.add(pack)
     extras = extra_cast()
@@ -660,7 +660,21 @@ def room_dependencies(files, folders, enemies):
                 r"\w+", "\n".join(line.split(";")[0] for line in source.splitlines())
             )
         )
-        packs = set(common)
+        boss_script = ROOT / "greybox/scripts/bosses" / (room.name + ".gd")
+        if boss_script.is_file():
+            tokens.update(re.findall(r'_spawn_kind\("([\w]+)"', boss_script.read_text(encoding="utf8")))
+        season = next((s for s in ("summer", "autumn", "winter", "night") if s in room.name.split("_")), "spring")
+        packs = common | by_directory.get("greybox/art/anim/" + room.name, set())
+        if "Y" in grid:
+            pyre = "pyre" if season == "spring" else "pyre_" + season
+            packs.update(by_directory.get("greybox/ui/art/" + pyre, ()))
+        friend = re.search(r"^friend ([^|\r\n]+)\|", source, re.M)
+        if friend:
+            name = friend[1].lower()
+            packs.update(by_directory.get("greybox/ui/art/friends/" + name, ()))
+            portrait = files.get("greybox/ui/art/portraits/" + name + ".png")
+            if portrait:
+                packs.add(portrait[0])
         if tokens & {"swan_ledge", "swan_water"}:
             packs.update(swan_packs)
         if "C" in grid:
@@ -668,7 +682,6 @@ def room_dependencies(files, folders, enemies):
         if "s" in grid or ("C" not in grid and any(marker in grid for marker in "abcd")):
             tokens.add("shade")
         if room.name != "tutorial" and "H" in grid:
-            season = next((s for s in ("summer","autumn","winter","night") if s in room.name.split("_")), "spring")
             gates = (ROOT/"greybox/scripts/main.gd").read_text(encoding="utf8").split("const GATE_SHADES := {",1)[1].split("}",1)[0]
             tokens.update(re.findall(r'"(\w+)"', re.search(r"\b"+season+r"\s*=\s*\[([^\]]+)\]",gates)[1]))
             if season in ("summer","autumn"):tokens.add("brute")
@@ -901,7 +914,7 @@ def build():
             bundle_sheets(sorted({row[0].replace("res://", "greybox/", 1) for row in enemies[base].values()}), PACKS, manifest)
     bootstrap["greybox/web_enemies.json"] = compact(enemies).decode()
     bootstrap["greybox/web_enemy_pages.json"] = compact(enemy_pages).decode()
-    deps, walk, casts = room_dependencies(manifest, folders, enemies)
+    deps, walk, casts = room_dependencies(manifest, folders, enemies, poses)
     doc = {
         "files": manifest,
         "bootstrap": bootstrap,

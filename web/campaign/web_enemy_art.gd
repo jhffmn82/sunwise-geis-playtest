@@ -47,6 +47,7 @@ static func texture(path: String) -> Texture2D:
 				return frame(row)
 			break
 		base = base.get_base_dir()
+	JavaScriptBridge.get_interface("window").enemyPageMiss(path)
 	return ImageTexture.create_from_image(preload("res://scripts/web_image.gd").read(path))
 
 static func frame(row: Array) -> AtlasTexture:

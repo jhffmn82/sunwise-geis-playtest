@@ -4,7 +4,10 @@ const routePlans=new Map(), routeFiles=new Map(), decodeQueue=[];
 let preparing=false, roomSizes=null, paintSizes=null, enemyLayout=null;
 const commonRoadArt=new Set();
 const enemyOwners=new Map();
-window.enemyPageMiss=path=>{window.enemyPageMisses=(window.enemyPageMisses||0)+1;};
+window.enemyPageMiss=path=>{
+  window.enemyPageMisses=(window.enemyPageMisses||0)+1;
+  window.lastEnemyPageMiss=path;
+};
 window.keepEnemyPage=path=>enemyOwners.has(path);
 function keepEnemyRooms(rooms){
   for(const [path,owners] of enemyOwners){
