@@ -1,0 +1,20 @@
+; Danu's tutorial narration: column, voice file, words | controls
+0 tutorial/01.mp3 Up you get, little one. The fire's in you now, so let's see you carry it. Off you go. | A D / stick
+20 tutorial/02.mp3 There's a rise ahead. Jump it. Hold the jump longer and you'll go higher. | Space / (A)
+37 tutorial/03.mp3 Too tall for one leap? Jump again while you're in the air. | Space / (A), again in the air
+56 tutorial/04.mp3 Thorns below. Keep that second jump held, and you'll drift across like a seed on the wind. | hold Space / (A) after the double jump
+98 tutorial/05.mp3 Shadow bars the way. Dash, and go straight through it. | Shift / (B) (RT)
+108 tutorial/06.mp3 A low gap. Run at it, then drop, and slide under. | S / down, at a run
+119 tutorial/07.mp3 Push into a wall and you'll cling to it. Jump from wall to wall to climb. | push into the wall, then Space / (A)
+140 tutorial/08.mp3 No glide will carry you over that. Catch the vine, and jump to let go. | Space / (A) to let go
+214 tutorial/09.mp3 The water won't harm you. Swim on to the far bank. | A D / stick
+238 tutorial/10.mp3 Briar won't move for asking. Cut it, and keep cutting. Each stroke follows the last. | J / (X), again for the backhand and the spin
+257 tutorial/11.mp3 Shades. Strike while you run, and you'll cut clean through them. | J / (X) at a run
+293 tutorial/12.mp3 Can't reach the ledge? Leap over those, hold down and strike as you fall. They'll throw you high, and give you back your second jump. | S / down + J / (X) in the air
+332 tutorial/13.mp3 That one wears armour. Your quick cuts will only ring off it. Hold your strike till it flares, then let it go. A charged blow breaks any armour. | hold J / (X), let go when it flares
+363 tutorial/14.mp3 Now, the fire itself. Throw your flame at what your blade can't reach. Every two cuts that land give you a flame back, so strike the post if you're running low. | L / (Y)
+390 tutorial/15.mp3 Some hide above you. Hold up as you throw. | W / up + L / (Y)
+413 tutorial/16.mp3 And some below. Hop up, hold down, and throw. | S / down + L / (Y), in the air
+441 tutorial/17.mp3 Last, the great flame. Hold your throw till it flares, then let it fly. It burns all that stands near where it lands. | hold L / (Y), let go when it flares
+462..471 tutorial/parry.mp3 Let it spit. Face the seed and swing just before it reaches you. Send it back to open the gate. | J / (X) to parry
+471 tutorial/18.mp3 Well done, little one. You're ready. Go on, now, and bear the light.

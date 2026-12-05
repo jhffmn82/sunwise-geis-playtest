@@ -1,0 +1,45 @@
+{
+  "_what": "The tutorial (greybox/tools/room_tutorial.py, notes/tutorial.md): 482 by 38 blocks, every control in order. Painted in the trials' look (biomes/trial.json).",
+  "biome": "trial",
+  "map": "greybox/levels/tutorial.txt",
+  "recording": {
+    "file": "greybox/out/tutorial.json"
+  },
+  "tuning": "greybox/tuning.cfg",
+  "features": {
+    "14,33": "Opening steps. The low first step is a shelf of wet slate wedged between the roots of an ancient alder. Show the slate bedding obliquely below the standing line. A few cool fern tips welcome the runner without disguising the step.",
+    "130,24": "The wall-jump shaft. These facing walls are the broken halves of a great rock split by a root. Dark fractured facets on one bank, knotted bark on the other. Keep the air channel completely clear and both catchable lips easy to pick out.",
+    "227,20": "The swimming hollow. Show water-worn scallops, submerged stones and pearly flecks in the enclosing rock; keep the two banks sharply readable. The water and its moving glints are another layer. Leave the pool and the air below its roof transparent.",
+    "316,11": "Down-strike shelf. A layered slab of blue shale held in an old root fork, with a pale wet upper lip. Use diagonal stone fractures that lead the eye up from the bouncing lane. Preserve the open spaces beneath the slab. Dummies are separate.",
+    "457,28": "The last casting court. A wind-thrown alder has caught and bound the cage stones in thick ribbonlike roots. Paint that wood against the slate, with splintered ends catching a little silver at the roof. Keep the firing window and the parry lane clean. Enemies and the exit are separate."
+  },
+  "trim_lips": true,
+  "compact_textures": true,
+  "fit_undersides": true,
+  "fit_ceiling_tiles": ["play_4_0", "play_7_1", "play_8_1", "play_10_1", "play_12_1", "play_13_1", "play_15_0"],
+  "no_hollows": true,
+  "look": {
+    "fireflies": [
+      [690, 1850], [1690, 1640], [3210, 1330], [4690, 1570], [5800, 1430],
+      [7470, 1370], [8800, 980], [10700, 1180], [12580, 995], [13840, 1125],
+      [15690, 960], [17670, 965], [19470, 260], [21100, 970], [23100, 930],
+      [25080, 1020], [26730, 1540], [28290, 1580]
+    ],
+    "far_tint": [0.62, 0.72, 0.95, 0.28],
+    "sky_tint": [0.79, 0.83, 0.95]
+  },
+  "layers": {
+    "sky": "Paint the deepest, opaque plane of the tutorial's wet alder wood. Make the full 16:9 image a dusk painting in its own right. Broken scumbles of lilac, ultramarine, smoky teal and cool silver cross one another in deep receding banks of mist. Dark Prussian violet at top and base. A narrow serpentine clearing around mid-height carries the moonlight in varied silvery strokes, as if it traveled through three successive stands of distant trees. The quiet light stays wide enough to show the runner against it. Use irregular patches of visible gouache and dry brush across the light, avoiding a broad smooth cyan stripe. Distant thin silhouettes dissolve into the air. Keep them faint and narrow. The far and middle groves are separate paintings. Edge to edge, no foreground trees, sharply drawn branches, ground, full moon, outlined figures or isolated bright spots.",
+    "mid_a": "Paint the middle distance of the tutorial's alder grove on genuine transparency, wide 16:9. A tall split alder grows from below the left quarter. Its two trunks lean out then rejoin overhead, framing an asymmetric high window onto the farther mist. A much slimmer coppiced trunk at the right bends away. Roots and trunks leave the bottom edge. Keep most of the middle and lower middle open for a fast runner. Heavy wet bark in muted indigo and dusty blue-violet, with broad confident gouache strokes and only a few cool broken rims. A single drooping spray of alder cones high among the branches. The trees are quieter, paler and softer than the collision terrain. Keep at least half the image clear, including the outer four percent of either side; no painted mist, sky, ground, ledges, horizon, dangling thorn barriers or bright flowers.",
+    "mid_b": "Paint the tutorial's second middle-distance grove on genuine transparency, wide 16:9. One old lightning-split silver beech on the right third, the broken crown pointing diagonally upward; two narrow leaning saplings on the left, one carrying a small high web of rain beads. The broken limbs should let a broad wedge of the distant sky show in the middle and over the play line. Tall trees enter from the bottom edge. Cool muted blue-violet plane shapes, a few long silver-lilac strokes on the peeling bark, softened behind the foreground. A quiet, wet dusk wood with a different silhouette from an arching alder. No painted sky, mist, ground, horizontal bough at foot height, glowing portal or dense curtains of vine. Leave well over half the canvas and the outer four percent at either side transparent."
+  },
+  "paint_patches": {
+    "play": [
+      {"file": "glide_landing.png", "pos": [5360, 1500]},
+      {"file": "vine_landing.png", "pos": [12260, 1090]},
+      {"file": "slide_roots.png", "pos": [6780, 900]}
+    ],
+    "back_far": [{"file": "vine_tree.png", "pos": [10227, 0]}]
+  },
+  "thorn_paint": {"423,21": {"file": "well_roots.png", "offset": [-12, -90]}}
+}

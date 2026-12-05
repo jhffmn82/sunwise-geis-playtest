@@ -1,0 +1,22 @@
+{
+ "_what": "Spring 01, the climb: the long room the greybox chat laid out from concept/level-spring.png. 422 by 64 blocks: 13 screens wide, 3.6 tall. A step, a gap with a vine, two stairs, a wall with a shelf, the first top with a pack of shades, three boughs, a bank, a second vine, a long high top, a glide down to a low top, a wall with a shelf, a second top with a wall she slides under, a long slide down, a bough or two, a third vine, a top, and the fork: the high road over two boughs to the upper gate, or straight on under it to the lower one. Its map and its recorded run are read where the greybox chat keeps them and never written.",
+ "_reuse": "Its first 116 columns are the short room's (spring_01_v1), block for block, 25 rows lower. The four pictures whose blocks are the same in both rooms were copied from rooms/spring_01_v1/raw, not painted again: play_0_0, play_1_0, play_1_1, play_2_1.",
+ "biome": "spring",
+ "paint_patches": {"play": [{"file": "climb_cliff_face.png", "pos": [17985, 832]}]},
+ "map": "greybox/levels/spring_01.txt",
+ "recording": {
+  "file": "greybox/out/spring_01.json"
+ },
+ "tuning": "greybox/tuning.cfg",
+ "features": {
+  "38,49": "- The small GREY block that juts out to the left from the tall grey wall, part of the way up it, is a little shelf of rock: a flat moss-capped top at the LAYOUT's height, sheer on its end, with open air (TRANSPARENT) beneath it.",
+  "214,34": "- The small GREY block, two blocks wide, that stands on the low ground at the foot of the tall grey wall and against its face is a step of the same rock: a flat moss-capped top at exactly the LAYOUT's height and exactly its width, sheer on its left side, and SOLID ROCK from its top down to the ground it stands on. There is no gap, hollow or open air under it: it is a block, not a shelf.",
+  "221,26": "- The small GREY block that juts out to the left from the tall grey wall, part of the way up it, is a little shelf of rock: a flat moss-capped top at the LAYOUT's height, sheer on its end, with open air (TRANSPARENT) beneath it.",
+  "250,13": "- The narrow GREY block that rises from the bottom edge of the picture, standing alone in the open air, is the top of a great standing stone of the same rock, hung thick with moss: sheer on both sides, with a flat moss-capped top at the LAYOUT's height. It runs out of the bottom edge of the picture.",
+  "250,20": "- The tall narrow GREY block that hangs down from the top edge of the picture and stops one block short of the ground, standing apart from everything else, is a great standing stone of the same rock, hung thick with moss: sheer on both sides, with a flat, rough underside. It runs out of the top edge of the picture (no moss cap there). The low gap between its underside and the ground beneath is OPEN AIR, the full width of the stone: TRANSPARENT, nothing in it, nothing hanging into it. She slides through that gap.",
+  "404,18": "- The long thin GREY strip high on the right, one block thick, is a long flat shelf of rock that runs out of the right edge of the picture: a flat moss-capped top along its whole length, a rough underside, and open air (TRANSPARENT) beneath it down to the ground below.",
+  "421,6": "- The narrow GREY strip that runs up the right edge of the picture is the wall the room ends at: a sheer face of rock from the ground at its foot to its top, running out of the right edge of the picture.",
+  "421,20": "- The narrow GREY strip that runs up the right edge of the picture is the wall the room ends at: a sheer face of rock from the ground at its foot to its top, running out of the right edge of the picture."
+ },
+ "_repainted": "play_7_1 and play_13_2 were painted twice (the first tries are in raw/try1): the first 7_1 painted the two-block step at the wall's foot as a shelf with air under it, 35 px low and 45 px to one side; the first 13_2 had a white haze round its boughs and along its ground, and a level band of grass and ferns inside the rock that read as a second floor."
+}

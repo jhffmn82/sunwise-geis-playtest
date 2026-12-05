@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunwise Geis</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #100e16; color: #ffedce; font: 15px Georgia, serif;
+    min-height: 100dvh; display: grid; align-content: center; justify-items: center }
+  main { width: min(100vw, calc(100dvh * 16 / 9)); position: relative; aspect-ratio: 16/9;
+    background: #191324 url(/title.png) center/cover }
+  canvas { width: 100%; height: 100%; display: block; outline: none; touch-action: none }
+  #connection-status { position: absolute; inset: 0; display: grid; place-items: center;
+    margin: 0; padding: 1em; background: #100e16; text-align: center }
+  [hidden] { display: none !important }
+</style>
+<main>
+  <canvas width="960" height="540" tabindex="0" aria-label="Sunwise Geis game"></canvas>
+  <p id="connection-status" role="status" hidden>Preview closed or in use in another tab. Reload to try again.</p>
+</main>
+<script>
+const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
+const socket = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/play");
+socket.binaryType = "arraybuffer";
+let audio, sampleRate, nextSound = 0;
+const soundLead = .12;
+let inputReady = false, openingPress = null, openingRelease = null;
+function updateViewport() {
+  if (sampleRate) send({type:"viewport", width:Math.round(canvas.clientWidth * devicePixelRatio)});
+}
+new ResizeObserver(updateViewport).observe(canvas);
+function send(event) {
+  if (!inputReady && ["key", "click", "button"].includes(event.type)) {
+    if (!openingPress && event.down) openingPress = event;
+    else if (!event.down && openingPress?.type === event.type &&
+        openingPress.key === event.key && openingPress.button === event.button &&
+        openingPress.index === event.index) openingRelease = event;
+    return;
+  }
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(event));
+}
+function sound(bytes) {
+  if (!audio || audio.state !== "running" || !sampleRate || !bytes.byteLength) return;
+  const now = audio.currentTime;
+  if (nextSound > now + .45) return;
+  const restarting = nextSound < now + .003;
+  if (restarting) nextSound = now + soundLead;
+  const data = new Int16Array(bytes), frames = data.length / 2;
+  const buffer = audio.createBuffer(2, frames, sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const out = buffer.getChannelData(channel);
+    for (let i = 0; i < frames; i++) out[i] = data[i * 2 + channel] / 32768;
+    if (restarting) {
+      const fade = Math.min(frames, Math.ceil(sampleRate * .004));
+      for (let i = 0; i < fade; i++) out[i] *= i / fade;
+    }
+  }
+  const source = audio.createBufferSource();
+  source.buffer = buffer; source.connect(audio.destination);
+  // The host mix clock and the listener's output clock can run at different speeds.
+  const rate = 1 + Math.max(-.012, Math.min(.012, (nextSound - now - soundLead) * .16));
+  source.playbackRate.value = rate;
+  source.start(nextSound); nextSound += buffer.duration / rate;
+}
+function enableSound() {
+  audio ??= new AudioContext();
+  if (audio.state === "suspended") audio.resume();
+}
+window.addEventListener("keydown", enableSound);
+canvas.addEventListener("pointerdown", enableSound);
+canvas.addEventListener("pointerup", enableSound);
+canvas.focus();
+let lastDrawn = 0, received = 0;
+socket.onmessage = async ({data}) => {
+  if (typeof data === "string") {
+    const message = JSON.parse(data);
+    if (message.sampleRate) {
+      sampleRate = message.sampleRate;
+      updateViewport();
+    }
+    if (message.inputReady) {
+      inputReady = true;
+      if (openingPress) send(openingPress);
+      if (openingRelease) send(openingRelease);
+      openingPress = openingRelease = null;
+    }
+    return;
+  }
+  if (new Uint8Array(data)[0] === 1) { sound(data.slice(1)); return; }
+  const number = ++received;
+  try {
+    const frame = await createImageBitmap(new Blob([data.slice(1)], {type:"image/jpeg"}));
+    if (socket.readyState === WebSocket.OPEN && number > lastDrawn) {
+      lastDrawn = number;
+      if (canvas.width !== frame.width || canvas.height !== frame.height) {
+        canvas.width = frame.width;
+        canvas.height = frame.height;
+      }
+      ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+    }
+    frame.close();
+  } finally {
+    send({type:"displayed"});
+  }
+};
+socket.onclose = () => {
+  resetInput();
+  document.querySelector("#connection-status").hidden = false;
+};
+const named = {ArrowLeft:"Left", ArrowRight:"Right", ArrowUp:"Up", ArrowDown:"Down",
+  Escape:"Escape", Space:"Space", Enter:"Enter", ShiftLeft:"Shift", ShiftRight:"Shift",
+  AltLeft:"Alt", AltRight:"Alt", Tab:"Tab", Backspace:"Backspace"};
+const held = new Set(), buttons = new Map(), axes = new Map();
+function key(e, down) {
+  if (e.ctrlKey || e.metaKey) return;
+  const name = named[e.code] || (/^Key[A-Z]$/.test(e.code) ? e.code.slice(3) :
+    /^Digit[0-9]$/.test(e.code) ? e.code.slice(5) : "");
+  if (!name) return;
+  e.preventDefault();
+  if (e.repeat || held.has(name) === down) return;
+  if (down) held.add(name); else held.delete(name);
+  send({type:"key", key:name, down});
+}
+window.addEventListener("keydown", e => key(e, true));
+window.addEventListener("keyup", e => key(e, false));
+function resetInput() {
+  for (const key of held) send({type:"key", key, down:false});
+  for (const [index, pressed] of buttons) if (pressed) send({type:"button",index,down:false});
+  for (const [axis, value] of axes) if (value) send({type:"axis",axis,value:0});
+  held.clear(); buttons.clear(); axes.clear();
+  openingPress = openingRelease = null;
+}
+window.addEventListener("blur", resetInput); canvas.onblur = resetInput;
+canvas.oncontextmenu = e => e.preventDefault();
+function pointer(e, type, down) {
+  const r = canvas.getBoundingClientRect();
+  send({type, down, x:(e.clientX-r.left)/r.width, y:(e.clientY-r.top)/r.height,
+    button:[1,3,2][e.button] || 1});
+}
+canvas.onpointerdown = e => { canvas.focus(); canvas.setPointerCapture(e.pointerId); pointer(e,"click",true); };
+canvas.onpointerup = e => pointer(e,"click",false);
+canvas.onpointermove = e => pointer(e,"motion");
+// Standard browser gamepads use a different order from Godot for the menu buttons and D-pad.
+const mapping = [0,1,2,3,9,10,null,null,4,6,7,8,11,12,13,14,5];
+function pollPad() {
+  const pad = document.hasFocus() &&
+    Array.from(navigator.getGamepads?.() || []).find(p => p && p.mapping === "standard");
+  if (pad) {
+    mapping.forEach((index,i) => {
+      const down = !!pad.buttons[i]?.pressed;
+      if (index !== null && down !== !!buttons.get(index)) {
+        buttons.set(index,down); send({type:"button",index,down});
+      }
+    });
+    [...pad.axes.slice(0,4),pad.buttons[6]?.value || 0,pad.buttons[7]?.value || 0].forEach((v,axis) => {
+      const value = Math.abs(v) < .05 ? 0 : Math.round(v*100)/100;
+      if (value !== (axes.get(axis) || 0)) { axes.set(axis,value); send({type:"axis",axis,value}); }
+    });
+  }
+  requestAnimationFrame(pollPad);
+}
+window.addEventListener("gamepaddisconnected", resetInput);
+pollPad();
+</script>
+</html>

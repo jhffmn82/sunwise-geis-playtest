@@ -1,0 +1,111 @@
+; Tutorial played by script: every control in order (tools/room_tutorial.py, notes/tutorial.md).
+; Record:  python tools/record.py tutorial        Clip:  python tools/clip.py tutorial clips/tutorial-v1.mp4
+
+; ---- move, the vault, jump, double jump, glide
+1.0 right 300
+x23 jump 0.5
+x39 jump 0.7
+on apex jump 0.4
+x62 jump 0.7
+on apex jump 2.5
+
+; ---- dash through the veil, slide under the wall, up the shaft
+x101 dash 0.1
+x111.5 down 0.55
+x132.6 jump 0.5
+on cling -right+jump 0.4
++0 left 0.6
+on cling -left+jump 0.4
++0 right 300
+
+; ---- glide to the vine, let go, double jump and glide on; then the pool
+x153 jump 0.7
+on apex jump 30
+on vine -jump 0.1
++0.5 jump 0.1
+on apex jump 3
+
+; ---- the brambles: slash, backhand, spin
+x243.6 -right 1
++0.5 attack 0.05
+on swing1 attack 0.05
+on swing2 attack 0.05
++1.2 right 300
+
+; ---- the pack, met at a run
+x266 attack 0.05
+on run_spin_end attack 0.05
+on swingend attack 0.05
+on swingend attack 0.05
+on swingend attack 0.05
+on swingend attack 0.05
+
+; ---- the bounce strikes up to the shelf: one running jump, three bounces, the double jump
+x290.5 -right 1
++0.9 right 300
+x296.6 jump 0.7
+on apex down+attack 0.12
+on pogo -right 0.1
+on apex down+attack 0.12
+on pogo right 0.3
+on apex down+attack 0.12
+on pogo right 300
+on apex jump 0.5
+
+; ---- the armoured shade: the heavy cut breaks its plates; two flames and three swings finish it
+x342 -right 1
++0.05 attack 1.15
+on heavy right 0.6 0 0.8
++0.8 left 0.08
++0.25 cast 0.05
++0.5 cast 0.05
++0.6 attack 0.05
+on swing1 attack 0.05
+on swing2 attack 0.05
+on hold_open right 300
+
+; ---- a flame back from the dummy, then the forward flame into the cage
+x364.6 -right 1
++0.4 attack 0.05
+on swing1 attack 0.05
++1.2 right 300
+x371.0 -right 1
++0.4 cast 0.05
++1.0 right 300
++0.0 jump 0.7
+on apex jump 0.4
+
+; ---- the up flame into the pocket
+x399.6 -right 1
++0.5 up+cast 0.1
++1.0 right 300
+
+; ---- the dummy, then the down flame: a hop on the root bridge over the well
+x414.6 -right 1
++0.4 attack 0.05
+on swing1 attack 0.05
++1.2 right 300
+x423.7 -right 1
++0.6 jump 0.3
+on apex down+cast 0.1
++1.0 right 300
+
+; ---- down the drop; the dummy fills her flames; the big flame into the cage; the gate
+x445.5 -right 1
++0.5 attack 0.05
+on swing1 attack 0.05
+on swing2 attack 0.05
++1.6 attack 0.05
++1.2 right 300
+x447.9 -right 1
++0.4 cast 0.05
++0.6 cast 0.8
++1.5 right 300
++0.0 jump 0.7
+on apex jump 0.4
+
+; ---- the seed spitter: stand facing it, cut the seed back, then walk through the released gate
+x462 -right 1
++1.45 attack 0.05
+on hold_open right 4 c462 0.5
+end 160
