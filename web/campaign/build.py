@@ -213,6 +213,29 @@ func _warm_web_guards() -> void:
             ),
             'im = preload("res://scripts/web_image.gd").read("%s2x/%s.png" % [directory, id])',
         )
+    elif name == "greybox/scripts/fx.gd":
+        change("\n\t\t_ahead = WorkerThreadPool.add_task(_read_ahead)", "")
+        change(
+            "if not _ftex.has(id):",
+            """if not _ftex.has(id):
+		const Poses = preload("res://scripts/web_poses.gd")
+		var atlas: Texture2D = Poses.frame("art/fx2x", id, true)
+		if atlas != null:
+			var row: Array = Poses.layout["art/fx2x"][id]
+			_fuse[id] = Rect2(float(row[5])/row[7], float(row[6])/row[8], float(row[3])/row[7], float(row[4])/row[8])
+			_ftex[id] = atlas
+			return atlas""",
+        )
+    elif name == "greybox/scripts/champion.gd":
+        change("\n\t_task = WorkerThreadPool.add_task(_read_ahead)", "")
+        change(
+            "if not _tex.has(id):",
+            """if not _tex.has(id):
+		var atlas := preload("res://scripts/web_poses.gd").frame("art/rival", id)
+		if atlas != null:
+			_tex[id] = atlas
+			return atlas""",
+        )
     elif name == "greybox/scripts/b1_bear.gd":
         change("_thread = Thread.new()\n\t\t_thread.start(_read_all)", "pass")
         change(
@@ -424,8 +447,11 @@ def room_dependencies(files):
     enemy_packs = defaultdict(set)
     locomotion = defaultdict(set)
     common = set()
+    rival_packs = set()
     for name, (pack, *_) in files.items():
         parts = name.split("/")
+        if name.startswith("greybox/art/rival/web-atlases/"):
+            rival_packs.add(pack)
         if name.startswith("enemies/") and len(parts) > 3:
             for depth in range(3, len(parts)):
                 directory = "/".join(parts[:depth])
@@ -442,9 +468,7 @@ def room_dependencies(files):
             and (parts[4] == "web-atlases" or name.endswith(".json"))
         ):
             locomotion[parts[3]].add(pack)
-        if name.startswith(
-            ("audio/sfx/", "greybox/art/fx2x/heel/", "greybox/art/fx2x/step/")
-        ):
+        if name.startswith(("audio/sfx/", "greybox/art/fx2x/web-atlases/")):
             common.add(pack)
     deps = {}
     for room in (ROOT / "levels/rooms").iterdir():
@@ -461,6 +485,8 @@ def room_dependencies(files):
             )
         )
         packs = set(common)
+        if "C" in source:
+            packs.update(rival_packs)
         for kind in tokens & folders.keys():
             packs.update(enemy_packs[folders[kind]])
         deps[room.name] = sorted(packs)

@@ -3,7 +3,7 @@ extends RefCounted
 static var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://web_poses.json"))
 static var sheets := {}
 
-static func frame(directory: String, id: String) -> Texture2D:
+static func frame(directory: String, id: String, cropped := false) -> Texture2D:
 	var actor: Dictionary = layout.get(directory.trim_prefix("/campaign/greybox/").trim_prefix("res://"), {})
 	if not actor.has(id):
 		return null
@@ -22,5 +22,6 @@ static func frame(directory: String, id: String) -> Texture2D:
 	pose.atlas = atlas
 	pose.filter_clip = true
 	pose.region = Rect2(row[1],row[2],row[3],row[4])
-	pose.margin = Rect2(row[5],row[6],row[7]-row[3],row[8]-row[4])
+	if not cropped:
+		pose.margin = Rect2(row[5],row[6],row[7]-row[3],row[8]-row[4])
 	return pose
