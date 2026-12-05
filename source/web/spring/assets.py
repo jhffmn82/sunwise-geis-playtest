@@ -108,8 +108,15 @@ def stage_room_extras(dest, room, scale):
 def stage_hearth(work):
     court = work / "rooms/hearth"
     copy_file(ROOT / "hearth/layout.json", court / "hearth/layout.json")
-    copy_assets(ROOT / "hearth/art", court / "hearth/art", {".json"})
-    copy_assets(ROOT / "hearth/models", work / "rooms/hearth_models/hearth/models", {".glb"})
+    copy_assets(ROOT / "hearth/art", court / "hearth/art", {".json", ".svg"})
+    models = ROOT / "hearth/models"
+    layout = read_json(ROOT / "hearth/layout.json")
+    names = {"wall", "gate2", "pit"}
+    names.update(prop["model"] for prop in layout["props"] if "model" in prop)
+    for name in sorted(names):
+        low = models / (name + "-low.glb")
+        copy_file(low if low.is_file() else models / (name + ".glb"),
+                  work / "rooms/hearth_models/hearth/models" / (name + ".glb"))
     copy_assets(ROOT / "audio/hearth", court / "audio/hearth", {".wav", ".ogg"})
     copy_file(ROOT / "audio/music/hearth.ogg", court / "audio/music/hearth.ogg")
     # Preserve sprite sheet and normal map dimensions. Their pixel pivots position the actors.

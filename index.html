@@ -20,7 +20,10 @@
     canvas,.loading { grid-area:1/1; width:100%; height:100%; min-width:0; min-height:0 }
     canvas { outline:none; touch-action:none } .loading { display:grid; place-content:center; text-align:center; gap:12px; padding:16px; background:linear-gradient(#17161080,#171610e8),url('engine/brook.webp') center/cover }
     [hidden] { display:none } progress { width:min(250px,65vw); margin:auto; accent-color:#d9bf84 } button { justify-self:center; padding:.5em 1em; cursor:pointer }
-    footer { justify-content:center; padding-top:13px; font-size:14px; color:#d6cebd } kbd { font:inherit; font-weight:650; color:#fff4d8 }
+    .stage { position:relative; background:#201425 url('title.webp') center/cover }
+    .loading { background:transparent; pointer-events:none }
+    .loading:not(.error) > * { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%) }
+    .loading.error { background:#211a24; pointer-events:auto }
     @media(max-width:700px){main{padding-inline:10px}}
   </style>
 </head>
@@ -35,13 +38,11 @@
       <canvas id="canvas" width="960" height="540" tabindex="0" aria-label="The Spring Walk game"></canvas>
       <div class="loading"><span role="status">Loading Spring…</span><progress aria-label="Game download progress"></progress><button hidden>Try again</button><noscript>Enable JavaScript to play.</noscript></div>
     </div>
-    <footer><span><kbd>← →</kbd> Move</span><span><kbd>↓</kbd> Slide / crawl</span><span><kbd>Space</kbd> Jump twice, hold to glide</span>
-      <span><kbd>Shift</kbd> Dash</span><span><kbd>J</kbd> Attack</span><span><kbd>L</kbd> Flame</span><span><kbd>R</kbd> Restart room</span></footer>
   </main>
   <script src="engine/brook.js"></script>
   <script>
-    const config = {"executable": "engine/brook", "mainPack": "spring-70c4dad97ff5.pck", "canvasResizePolicy": 0, "fileSizes": {"spring-70c4dad97ff5.pck": 44420624, "engine/brook.wasm": 39514754}};
-    const packs = {"tutorial": "tutorial-91b236d2e4cd.zip", "spring_01": "spring_01-5f7dad35ad83.zip", "spring_02": "spring_02-b599f8db3702.zip", "spring_03": "spring_03-d50f429c547d.zip", "spring_04": "spring_04-0a2cfe232488.zip", "spring_05": "spring_05-4c7c86f42eeb.zip", "spring_wave_01": "spring_wave_01-e8f4d804af45.zip", "b1_roots": "b1_roots-afd26a7d7f1a.zip", "b1_warren": "b1_warren-b30ebdb25fec.zip", "b1_ledges": "b1_ledges-8b6f25a4b9f9.zip", "b1_deep": "b1_deep-eb943d9cc554.zip", "b1_wave_02": "b1_wave_02-3bd58b037973.zip", "b1_wave_03": "b1_wave_03-a42d62342bad.zip", "b1_wave_04": "b1_wave_04-72853647ffbe.zip", "b1_wave_05": "b1_wave_05-bbc2aa85c667.zip", "b1_wave_06": "b1_wave_06-b7b88354fc64.zip", "b1_purse": "b1_purse-6c22d20ac5ae.zip", "b1_spring": "b1_spring-a87dd93c2a5e.zip", "b1_market": "b1_market-356e6409bfa4.zip", "friend_spring_briar_nurse": "friend_spring_briar_nurse-5934f586d317.zip", "friend_spring_budwick": "friend_spring_budwick-cccd644272d2.zip", "friend_spring_petalveil": "friend_spring_petalveil-7666c8343e8c.zip", "friend_spring_rainbell_hopper": "friend_spring_rainbell_hopper-47e510ceb6a2.zip", "elite_spring": "elite_spring-85944b0e2071.zip", "boss_spring": "boss_spring-9c6d82a88a04.zip", "b1_border": "b1_border-9b4e399472f2.zip", "rival": "rival-09c633be53e6.zip"};
+    const config = {"executable": "engine/brook", "mainPack": "spring-44f23a6ff8d3.pck", "canvasResizePolicy": 0, "fileSizes": {"spring-44f23a6ff8d3.pck": 47250128, "engine/brook.wasm": 39514754}};
+    const packs = {"tutorial": "tutorial-963702076760.zip", "spring_01": "spring_01-b81d7502bef3.zip", "spring_02": "spring_02-b599f8db3702.zip", "spring_03": "spring_03-d50f429c547d.zip", "spring_04": "spring_04-0a2cfe232488.zip", "spring_05": "spring_05-4c7c86f42eeb.zip", "spring_wave_01": "spring_wave_01-e8f4d804af45.zip", "b1_roots": "b1_roots-afd26a7d7f1a.zip", "b1_warren": "b1_warren-b30ebdb25fec.zip", "b1_ledges": "b1_ledges-8b6f25a4b9f9.zip", "b1_deep": "b1_deep-eb943d9cc554.zip", "b1_wave_02": "b1_wave_02-3bd58b037973.zip", "b1_wave_03": "b1_wave_03-a42d62342bad.zip", "b1_wave_04": "b1_wave_04-72853647ffbe.zip", "b1_wave_05": "b1_wave_05-bbc2aa85c667.zip", "b1_wave_06": "b1_wave_06-b7b88354fc64.zip", "b1_purse": "b1_purse-6c22d20ac5ae.zip", "b1_spring": "b1_spring-a87dd93c2a5e.zip", "b1_market": "b1_market-356e6409bfa4.zip", "friend_spring_briar_nurse": "friend_spring_briar_nurse-5934f586d317.zip", "friend_spring_budwick": "friend_spring_budwick-cccd644272d2.zip", "friend_spring_petalveil": "friend_spring_petalveil-7666c8343e8c.zip", "friend_spring_rainbell_hopper": "friend_spring_rainbell_hopper-47e510ceb6a2.zip", "elite_spring": "elite_spring-85944b0e2071.zip", "boss_spring": "boss_spring-9c6d82a88a04.zip", "b1_border": "b1_border-9b4e399472f2.zip", "rival": "rival-09c633be53e6.zip", "hearth": "hearth-7a3ff720b948.zip", "hearth_models": "hearth_models-b07149b3f19d.zip"};
     const canvas = document.querySelector("canvas"), loading = document.querySelector(".loading");
     const status = loading.querySelector('[role="status"]'), progress = document.querySelector("progress"), retry = loading.querySelector("button");
     const engine = new Engine(config), copied = new Set();
@@ -165,12 +166,15 @@
       }
     };
     function springError(message, again = () => location.reload()) {
+      loading.classList.add("error");
       loading.hidden = false; progress.hidden = true; status.textContent = message;
       retry.hidden = false; retry.onclick = again;
     }
     async function fetchSpringRoom(name) {
       window.springFiles = null;
-      const files = [["spring_04","b1_ledges"].includes(name) ? packs.rival : null, packs[name]].filter(Boolean);
+      if (canvas.dataset.room === "title") canvas.style.visibility = "hidden";
+      const files = [name === "hearth" ? packs.hearth_models : ["spring_04","b1_ledges"].includes(name) ? packs.rival : null, packs[name]].filter(Boolean);
+      loading.classList.remove("error");
       loading.hidden = false; progress.hidden = false; progress.removeAttribute("value"); retry.hidden = true;
       status.textContent = "Opening the room…";
       try {
@@ -187,12 +191,20 @@
       }
     }
     function springReady(name) {
+      canvas.style.visibility = "visible";
       canvas.dataset.room = name;
       if (!recorder) record.disabled = !canRecord;
       loading.hidden = true;
       canvas.focus();
     }
     async function play() {
+      canvas.style.visibility = "hidden";
+      const fit = () => {
+        const width = Math.max(320, Math.min(1600, Math.round(canvas.clientWidth * devicePixelRatio / 16) * 16));
+        if (canvas.width !== width) { canvas.width = width; canvas.height = width * 9 / 16; }
+      };
+      fit();
+      new ResizeObserver(fit).observe(canvas);
       const missing = Engine.getMissingFeatures({threads:false});
       if (missing.length) throw Error("Your browser needs " + missing.join(", ") + " to play.");
       await engine.startGame({...config, canvas,

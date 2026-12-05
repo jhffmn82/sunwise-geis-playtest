@@ -38,13 +38,18 @@ def stage_code(project):
     code = hearth.read_text(encoding="utf-8").replace('.png"', '.webp"')
     hearth.write_text(code, encoding="utf-8")
     visit = project / "hearth/visit.gd"
-    code = visit.read_text(encoding="utf-8").replace('ProjectSettings.globalize_path("res://").path_join("../fonts/', '"res://fonts/').replace('.otf"))', '.otf")')
+    code = visit.read_text(encoding="utf-8")
+    for font in ("SunwiseHand-Regular.otf", "SunwiseTitle-Regular.otf"):
+        code = code.replace(f'ProjectSettings.globalize_path("res://").path_join("../fonts/{font}")', f'"res://fonts/{font}"')
+    code = code.replace('main.asset("../greybox/ui/', 'main.asset("../ui/')
+    code = code.replace('OS.get_data_dir().path_join("Godot/app_userdata/Little Flame greybox")', '"user://"')
     code = code.replace('ProjectSettings.globalize_path("res://").path_join("../portraits/portraits.gd").simplify_path()', '"res://portraits/portraits.gd"')
     code = code.replace('ProjectSettings.globalize_path("res://").path_join("../notes/lines/%s.txt" % scene)', '"res://ui/lines/%s.txt" % scene')
     visit.write_text(code, encoding="utf-8")
     replace_once(project / "portraits/portraits.gd", 'ProjectSettings.globalize_path(here).path_join("%s.png"', 'here.path_join("%s.webp"')
     season = project / "scripts/season_visit.gd"
     replace_once(season, 'ProjectSettings.globalize_path("res://").path_join("../hearth/hearth.gd").simplify_path()', '"res://hearth/hearth.gd"')
+    replace_once(season, 'ProjectSettings.globalize_path("res://").path_join("../hearth/save/stars.json").simplify_path()', '"user://stars.json"')
     replace_once(season, 'hearth.visit.handoff_requested.connect',
                  'if OS.has_feature("web"):\n\t\tJavaScriptBridge.get_interface("window").springReady("hearth")\n\thearth.visit.handoff_requested.connect')
     for room in ROOMS:
@@ -106,14 +111,14 @@ def versioned(path):
 def archive(source, path):
     with ZipFile(path, "w") as package:
         for file in sorted(source.rglob("*")):
-            if file.is_file() and file.suffix in {".txt", ".json", ".webp", ".png", ".ogg", ".mp3", ".wav", ".glb"}:
+            if file.is_file() and file.suffix in {".txt", ".json", ".webp", ".png", ".ogg", ".mp3", ".wav", ".glb", ".svg"}:
                 info = ZipInfo(file.relative_to(source).as_posix())
                 info.compress_type = ZIP_DEFLATED
                 package.writestr(info, file.read_bytes())
     return versioned(path)
 
 
-def package(work, out=None, height=540):
+def package(work, out=None, height=540, pages=False):
     out = out or work / "export"
     out.mkdir(exist_ok=True)
     project = work / "project"
@@ -129,10 +134,14 @@ def package(work, out=None, height=540):
     for room in (*ROOMS, "rival", "hearth", "hearth_models"):
         path = archive(work / "rooms" / room, out / (room + ".zip"))
         packages[room] = path.name
-    engine = "../spring-brook/brook"
+    engine = "engine/brook" if pages else "../spring-brook/brook"
     config = {"executable": engine, "mainPack": pack.name, "canvasResizePolicy": 0,
               "fileSizes": {pack.name: pack.stat().st_size, engine + ".wasm": (SITE / "spring-brook/brook.wasm").stat().st_size}}
     page = (HERE / "shell.html").read_text(encoding="utf-8")
+    if pages:
+        page = page.replace("../spring-brook/brook", engine)
+        for ext in (".js", ".wasm", ".audio.worklet.js", ".audio.position.worklet.js"):
+            copy_file(SITE / ("spring-brook/brook" + ext), out / (engine + ext))
     copy_file(ROOT / "web/preview/title.webp", out / "title.webp")
     page = page.replace("$SPRING_CONFIG", json.dumps(config)).replace("$ROOM_PACKS", json.dumps(packages))
     width = 2 * round(height * 16 / 9 / 2)
@@ -162,10 +171,16 @@ def publish_entry():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--height", type=int, choices=(540, 1040), default=540)
-    height = parser.parse_args().height
+    parser.add_argument("--pages-out", type=Path, help="build a self-contained GitHub Pages site in this directory")
+    args = parser.parse_args()
+    height = args.height
     with tempfile.TemporaryDirectory(prefix="spring-walk-") as directory:
         work = Path(directory)
         stage_art(work, height / 1080)
+        if args.pages_out:
+            package(work, out=args.pages_out, height=height, pages=True)
+            (args.pages_out / ".nojekyll").touch()
+            return
         publish(package(work, height=height), SITE / ("spring" if height == 540 else f"spring-{height}"))
         if height == 540:
             publish_entry()

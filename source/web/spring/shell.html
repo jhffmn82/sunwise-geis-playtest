@@ -172,6 +172,7 @@
     }
     async function fetchSpringRoom(name) {
       window.springFiles = null;
+      if (canvas.dataset.room === "title") canvas.style.visibility = "hidden";
       const files = [name === "hearth" ? packs.hearth_models : ["spring_04","b1_ledges"].includes(name) ? packs.rival : null, packs[name]].filter(Boolean);
       loading.classList.remove("error");
       loading.hidden = false; progress.hidden = false; progress.removeAttribute("value"); retry.hidden = true;
