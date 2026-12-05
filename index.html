@@ -3,18 +3,240 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none} #retry{position:fixed;bottom:1%;font:inherit;cursor:pointer} html.loading-scene canvas{visibility:hidden}
 </style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div><button id="retry" type="button" hidden>Reload from checkpoint</button>
 <script src="engine/2816917cd73d955663d3/godot.js"></script><script>
-const build={"index":"campaign-115eb4481e59239f39d9.json.gz","assets":"https://raw.githubusercontent.com/jhffmn82/sunwise-geis-playtest/campaign-assets/packs/","engine":"engine/2816917cd73d955663d3/godot","shaders":{"hearth":"shaders-521f7ca3435435cfbe8b.json.gz","road":"shaders-a5179f3e7dca348a7735.json.gz"},"road":{"tutorial":["0873d4e19b630eef455c6c51e3b5fbd2.bin","0b0adba3413e60bfa9f73af90364c05b.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","22d2d0eb202574e394619d106981be06.bin","242aa32e4dc3b57f4068d6807c6efe3c.bin","2b22b6861cfe6ae6f54d70cb8f82ceb6.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","3b18f003fde5afb0fb53d5f58a3949bf.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5ddde935428ec2813bccb03cfc11e889.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","68a3894f647a34acf6eb708fff52ab77.bin","6bacf96d43d0504557ae27ce8ba12695.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","76a1c5b1e2b6a884b480579a345b0960.bin","88fb3913bfffa63886384c78697897f3.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","8fe7e7f6765ccbf6bad688e55897854c.bin","97c420898811eeecafaf25ab1e02b80a.bin","a6cfae0575d9e34de5d26efe4aa8f6b4.bin","b7aa59a6170addeb55b33933e846a57e.bin","bcc08d685f21d9b108730fbfc1674940.bin","c4b569fcd159e649d9207f44bde81d7b.bin","c4f5a40bfde0391a88aa98b9df8fd8b3.bin","c6722871f87c27bd432aa0608d3e1ffd.bin","ccf90d56964efce3f8cd51d26b2f77c4.bin","d67f74119b15711f5ed6701fc2776536.bin","dfffe733ae346bd1b232a131743cc280.bin","e07522f789b30b968008339be125a147.bin","e23415531458e87b4a8c8283e126f3cb.bin","f077f8884327befdeb04bd90df4f93f3.bin","f6725608017adf6333d3d9aeda2904db.bin","f7de4aadd47f038403591635ebaa734c.bin","f9b41321119086f4bae75d6bd94889da.bin","fa33e9a902682cb2739b9afb240f3c7b.bin","ffa5ab5ce20b364e0444d822e0526e9c.bin"],"winter_01":["011832c231eb03c941d0f777118ebe5a.bin","02ca2d60f5475e1dcada2f8fbde2c7c2.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b4b2388154a55e8c7252ff566b0ae05.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","239b8bbeb317eebdcd379ec188c74292.bin","2e1111a8b133a3ff24e3ef71e38525c7.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","3bc16953e3a98e3e035913c429b093ba.bin","3d96ec4243f4f36b494ef48cf5967a6c.bin","50b3e1921e2ae605cb47bc7e5f6fafbb.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","6c61f94a5c17de9bf2a6c4020ec5089e.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","7d169fb323d96a2f9879837a693c01ce.bin","7e389269b1d5771b907f6f2b9ad3455b.bin","82fdb3020bc8732e66946056a70b780f.bin","87af325cd7c6c0784fca8f492dca4f32.bin","887d7e7b9e020a47e3120e29dc19dbfc.bin","88fb3913bfffa63886384c78697897f3.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","8fe7e7f6765ccbf6bad688e55897854c.bin","90d31ba179c60751ae61ee99723d985e.bin","9b8fe1630ac74b52bc61ca6abc32d290.bin","a9033ac71c3e950dd3dd493ccd6eabdb.bin","ad34457a95f601ecc888d6795362f69d.bin","bcc08d685f21d9b108730fbfc1674940.bin","bfc9d2bd357eb5dab31c0e78b45a1e09.bin","c973b98a3aa416befc04e4e2c08aedac.bin","c9a33fd013627386ec40a095491885db.bin","ca44006c9388b5802f466aa9bae22e19.bin","cafb0417a9b5562bb449ac9410f30147.bin","d67f74119b15711f5ed6701fc2776536.bin","d8af5efc855dd3970b6ed70683c9837e.bin","d91c3d468d1c7fe74e592a3f7d0113c7.bin","dfffe733ae346bd1b232a131743cc280.bin","e23415531458e87b4a8c8283e126f3cb.bin","e3f0fd6cc0b75a4cc319df9037f847a0.bin","ef20c155624b456a1e8e061c762af602.bin","f424ff320604c14be12eac1c17705a92.bin","f6725608017adf6333d3d9aeda2904db.bin","f9b41321119086f4bae75d6bd94889da.bin","fa33e9a902682cb2739b9afb240f3c7b.bin","fab2a9b78c028f80193a2c64ce5170ea.bin","fefb94a50747c5963f5153bab886e394.bin"],"common":["0873d4e19b630eef455c6c51e3b5fbd2.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","88fb3913bfffa63886384c78697897f3.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","8fe7e7f6765ccbf6bad688e55897854c.bin","bcc08d685f21d9b108730fbfc1674940.bin","d67f74119b15711f5ed6701fc2776536.bin","dfffe733ae346bd1b232a131743cc280.bin","e23415531458e87b4a8c8283e126f3cb.bin","f6725608017adf6333d3d9aeda2904db.bin","f9b41321119086f4bae75d6bd94889da.bin","fa33e9a902682cb2739b9afb240f3c7b.bin"]},"hearth":["0873d4e19b630eef455c6c51e3b5fbd2.bin","0b487b2557d68e434ad84a328270e0be.bin","10eb3b63b22a0fc28eb8863cdde088b4.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","185bce6aaf46e346ceb77d8b5c433ab5.bin","2116b9044a4ff23df25f499ba8463929.bin","232743497f9084f3269795de76e622a8.bin","23864bdb442309b31c3b4c167950cbf2.bin","2fa629be7264c4cc60bd5ab782f4397a.bin","3b30c3fb7b075eba58ef91c1cfe41a41.bin","524188dd5d3ccab7cf5c847649af45d0.bin","555653b9af2bf16e71179fee290b2df5.bin","56fc69692906e296ba52503da3040380.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","8244d6af3cf624c7f822c6b6b5866a17.bin","8323490d7cdfd35ea4699e2826eec93f.bin","88fb3913bfffa63886384c78697897f3.bin","924a81de64ca03473f8629e1f0f97d85.bin","93b1e7b5b088fb73065a6c5c81194bf0.bin","9c2fc9274590a3be22bac8534df90a1e.bin","a5cbacdc626bd53114c2111e44ee69b2.bin","c6722871f87c27bd432aa0608d3e1ffd.bin","cace6dc4a07baa2e6cb8dcbc48589b59.bin","d212fa98c6faab8c024a372d2ad54473.bin","dfffe733ae346bd1b232a131743cc280.bin","f77e7fb4e97c8786753609033054778a.bin"]};
+const build={"index":"campaign-9f45d0d857644ee4ca68.json.gz","assets":"https://raw.githubusercontent.com/jhffmn82/sunwise-geis-playtest/campaign-assets/packs/","engine":"engine/2816917cd73d955663d3/godot","shaders":{"hearth":"shaders-1009f69c427ab2ac7278.json.gz","road":"shaders-a4f3be1ee6ca4318323a.json.gz"},"road":{"tutorial":["0873d4e19b630eef455c6c51e3b5fbd2.bin","0b0adba3413e60bfa9f73af90364c05b.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","22d2d0eb202574e394619d106981be06.bin","242aa32e4dc3b57f4068d6807c6efe3c.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","3b18f003fde5afb0fb53d5f58a3949bf.bin","3c3978a2faf77be50754563990221517.bin","535d3edd3e53b41358adb5773d8aa7a1.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5ddde935428ec2813bccb03cfc11e889.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5e39e52fbee45562f9e9c421ec4117d5.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","68a3894f647a34acf6eb708fff52ab77.bin","6bacf96d43d0504557ae27ce8ba12695.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","80b08f13e3e8e0b8ba8560e0d7f705e4.bin","88fb3913bfffa63886384c78697897f3.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","9382e1faecf887d001248639bf9e14b0.bin","97c420898811eeecafaf25ab1e02b80a.bin","a6cfae0575d9e34de5d26efe4aa8f6b4.bin","b7aa59a6170addeb55b33933e846a57e.bin","bcc08d685f21d9b108730fbfc1674940.bin","c4b6be73b0748f9075be7e769c0456ac.bin","c4f5a40bfde0391a88aa98b9df8fd8b3.bin","ccf90d56964efce3f8cd51d26b2f77c4.bin","d29c9727fdbb9475b41672d5af43f36e.bin","d67f74119b15711f5ed6701fc2776536.bin","e07522f789b30b968008339be125a147.bin","e0fb13ae7bba154b48b3d0d790cece1d.bin","e23415531458e87b4a8c8283e126f3cb.bin","f077f8884327befdeb04bd90df4f93f3.bin","f6725608017adf6333d3d9aeda2904db.bin","f7de4aadd47f038403591635ebaa734c.bin","f9b41321119086f4bae75d6bd94889da.bin"],"winter_01":["011832c231eb03c941d0f777118ebe5a.bin","02ca2d60f5475e1dcada2f8fbde2c7c2.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b4b2388154a55e8c7252ff566b0ae05.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","239b8bbeb317eebdcd379ec188c74292.bin","2e1111a8b133a3ff24e3ef71e38525c7.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","3bc16953e3a98e3e035913c429b093ba.bin","3c3978a2faf77be50754563990221517.bin","3d96ec4243f4f36b494ef48cf5967a6c.bin","50b3e1921e2ae605cb47bc7e5f6fafbb.bin","535d3edd3e53b41358adb5773d8aa7a1.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","6c61f94a5c17de9bf2a6c4020ec5089e.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","7e389269b1d5771b907f6f2b9ad3455b.bin","82fdb3020bc8732e66946056a70b780f.bin","87af325cd7c6c0784fca8f492dca4f32.bin","887d7e7b9e020a47e3120e29dc19dbfc.bin","88fb3913bfffa63886384c78697897f3.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","90d31ba179c60751ae61ee99723d985e.bin","9382e1faecf887d001248639bf9e14b0.bin","9b8fe1630ac74b52bc61ca6abc32d290.bin","ad34457a95f601ecc888d6795362f69d.bin","b17ee183914c5964a0b87f88c780697b.bin","bcc08d685f21d9b108730fbfc1674940.bin","c2c7797dd2a66e684b695af8a0291d34.bin","c37cb24fd184a5850d07c40d09c19120.bin","c4b6be73b0748f9075be7e769c0456ac.bin","c973b98a3aa416befc04e4e2c08aedac.bin","c9a33fd013627386ec40a095491885db.bin","ca44006c9388b5802f466aa9bae22e19.bin","cafb0417a9b5562bb449ac9410f30147.bin","d29c9727fdbb9475b41672d5af43f36e.bin","d67f74119b15711f5ed6701fc2776536.bin","d8af5efc855dd3970b6ed70683c9837e.bin","d91c3d468d1c7fe74e592a3f7d0113c7.bin","e0fb13ae7bba154b48b3d0d790cece1d.bin","e23415531458e87b4a8c8283e126f3cb.bin","ef20c155624b456a1e8e061c762af602.bin","f424ff320604c14be12eac1c17705a92.bin","f6725608017adf6333d3d9aeda2904db.bin","f9b41321119086f4bae75d6bd94889da.bin","fab2a9b78c028f80193a2c64ce5170ea.bin","fefb94a50747c5963f5153bab886e394.bin"],"common":["0873d4e19b630eef455c6c51e3b5fbd2.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","1b641c85c3c5940d1c9122cf8f61dfa7.bin","30e482cc16e6bf5b971753f57dba0e7b.bin","3c3978a2faf77be50754563990221517.bin","535d3edd3e53b41358adb5773d8aa7a1.bin","5988072b9c3e6adaadfe827b240bc4fa.bin","5df2bffb17ea2c3c21f23ea8c75d6f9a.bin","5efc9999b35c648b8968bfe496046541.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","65bec621ce48060e58c2f814c6f7da9d.bin","71e18c963be49757c2af1941ec29c06d.bin","74644465dc10b812645d1203c069001c.bin","88fb3913bfffa63886384c78697897f3.bin","8dad19480d2155421adae260c02010d4.bin","8e19d3c6761f72afe37a5007e928ee17.bin","9382e1faecf887d001248639bf9e14b0.bin","bcc08d685f21d9b108730fbfc1674940.bin","c4b6be73b0748f9075be7e769c0456ac.bin","d29c9727fdbb9475b41672d5af43f36e.bin","d67f74119b15711f5ed6701fc2776536.bin","e0fb13ae7bba154b48b3d0d790cece1d.bin","e23415531458e87b4a8c8283e126f3cb.bin","f6725608017adf6333d3d9aeda2904db.bin","f9b41321119086f4bae75d6bd94889da.bin"]},"hearth":["0873d4e19b630eef455c6c51e3b5fbd2.bin","0b487b2557d68e434ad84a328270e0be.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","185bce6aaf46e346ceb77d8b5c433ab5.bin","2116b9044a4ff23df25f499ba8463929.bin","232743497f9084f3269795de76e622a8.bin","23864bdb442309b31c3b4c167950cbf2.bin","2fa629be7264c4cc60bd5ab782f4397a.bin","3b30c3fb7b075eba58ef91c1cfe41a41.bin","3c3978a2faf77be50754563990221517.bin","524188dd5d3ccab7cf5c847649af45d0.bin","555653b9af2bf16e71179fee290b2df5.bin","56fc69692906e296ba52503da3040380.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","6a084e9261fcebe7b1f65bbe81a06eba.bin","8244d6af3cf624c7f822c6b6b5866a17.bin","8323490d7cdfd35ea4699e2826eec93f.bin","88fb3913bfffa63886384c78697897f3.bin","924a81de64ca03473f8629e1f0f97d85.bin","93b1e7b5b088fb73065a6c5c81194bf0.bin","9c2fc9274590a3be22bac8534df90a1e.bin","a5cbacdc626bd53114c2111e44ee69b2.bin","cace6dc4a07baa2e6cb8dcbc48589b59.bin","d212fa98c6faab8c024a372d2ad54473.bin","d29c9727fdbb9475b41672d5af43f36e.bin","f77e7fb4e97c8786753609033054778a.bin"]};
 const statusBox=document.getElementById("status");
 const retryButton=document.getElementById("retry");
 retryButton.onclick=()=>location.reload();
-let retryTimer;
+let retryTimer,curtainTimer,transitionStart=null;
 window.beginCampaignTransition=()=>{
+  if(transitionStart!==null)return;
+  transitionStart=performance.now();
   clearTimeout(retryTimer);
   retryButton.hidden=true;
-  document.documentElement.classList.add("loading-scene");
-  statusBox.textContent="Loading the next room…";
+  clearTimeout(curtainTimer);
+  curtainTimer=setTimeout(()=>{document.documentElement.classList.add("loading-scene");statusBox.textContent="Loading the next room…";},180);
   retryTimer=setTimeout(()=>{retryButton.hidden=false;},30000);
 };
+// Prepare only the destinations advertised by the campaign. Godot owns the detached nodes.
+let routeEpoch=0, routeBytes=0, decoder=null, pendingJob=null, finishJob=null;
+const routePlans=new Map(), routeFiles=new Map(), decodeQueue=[];
+let preparing=false, roomSizes=null, paintSizes=null, enemyLayout=null;
+const commonRoadArt=new Set();
+const hearthPictures=new Map();
+window.noteHearthPicture=(path,mipmaps)=>{
+  const file=path.replace(/^\/campaign\//,"");
+  if(manifest.files[file])hearthPictures.set(file,mipmaps);
+};
+let stagingFiles=false;
+const roomTextureLimit=192*1024*1024;
+window.hasRoomJob=false;
+window.takeRoomJob=()=>{
+  stagingFiles=!!pendingJob;
+  return pendingJob;
+};
+window.finishRoomJob=()=>{
+  const done=finishJob;
+  stagingFiles=false;
+  pendingJob=null;finishJob=null;window.hasRoomJob=false;
+  if(done)done();
+};
+function stopRoomJobs(){
+  routeEpoch++;
+  decodeQueue.length=0;
+  routePlans.clear();
+  routeBytes=0;
+  window.finishRoomJob();
+}
+function stageJob(job,token){
+  if(token!==routeEpoch)return Promise.resolve();
+  return new Promise(resolve=>{
+    pendingJob=job;finishJob=resolve;window.hasRoomJob=true;
+  });
+}
+async function fileBytes(path){
+  const entry=manifest.files[path];
+  const data=await fetchPack(entry[0],false);
+  return data.subarray(entry[1],entry[1]+entry[2]);
+}
+async function pinFile(path,token){
+  if(!manifest.files[path])return null;
+  const bytes=await fileBytes(path);
+  if(token===routeEpoch)routeFiles.set(path,bytes.slice());
+  return bytes;
+}
+function textureWorker(){
+  self.onmessage=async({data})=>{
+    let frame,image,bitmap;
+    try {
+      let pixels,width,height;
+      try {if(typeof ImageDecoder!=="undefined" && await ImageDecoder.isTypeSupported(data.type)){
+        image=new ImageDecoder({data:data.bytes,type:data.type,colorSpaceConversion:"none",
+          ...(data.width?{desiredWidth:data.width,desiredHeight:data.height}:{})});
+        frame=(await image.decode()).image;
+        width=frame.codedWidth;height=frame.codedHeight;
+        const options={format:"RGBA"};
+        pixels=new Uint8Array(frame.allocationSize(options));
+        await frame.copyTo(pixels,options);
+      }}catch{pixels=null;}
+      if(!pixels){
+        bitmap=await createImageBitmap(new Blob([data.bytes],{type:data.type}),data.width?
+          {resizeWidth:data.width,resizeHeight:data.height,resizeQuality:"high"}:{});
+        width=bitmap.width;height=bitmap.height;
+        const ctx=new OffscreenCanvas(width,height).getContext("2d",{willReadFrequently:true});
+        ctx.drawImage(bitmap,0,0);
+        pixels=ctx.getImageData(0,0,width,height).data;
+      }
+      if(data.redOnly){
+        const red=new Uint8Array(width*height);
+        for(let i=0;i<red.length;i++)red[i]=pixels[i*4];
+        pixels=red;
+      }
+      self.postMessage({width,height,pixels:pixels.buffer},[pixels.buffer]);
+    }catch(error){self.postMessage({error:String(error)});}
+    finally{frame?.close();image?.close();bitmap?.close();}
+  };
+}
+async function decodeFile({path,width,height,redOnly}){
+  if(!decoder){
+    const url=URL.createObjectURL(new Blob(["("+textureWorker.toString()+")()"],{type:"text/javascript"}));
+    try{decoder=new Worker(url);}finally{URL.revokeObjectURL(url);}
+  }
+  const bytes=(await fileBytes(path)).slice();
+  const webp=bytes[0]===82 && bytes[8]===87;
+  return await new Promise((resolve,reject)=>{
+    decoder.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data);
+    decoder.onerror=event=>{decoder.terminate();decoder=null;reject(Error(event.message));};
+    decoder.postMessage({bytes,type:webp?"image/webp":"image/png",width,height,redOnly},[bytes.buffer]);
+  });
+}
+function roomTextures(map){
+  const layers=map.layers, names=new Set();
+  if(layers.backdrop) names.add("backdrop.png");
+  else{
+    for(const f of ["sky.png","far.png","mid_a.png","mid_b.png"])names.add(f);
+    if(map.look?.hills)names.add("hills.png");
+  }
+  for(const key of ["back_far","back","play"]){
+    const layer=layers[key];
+    if(layer)for(const piece of layer.pieces||[layer]){
+      names.add(piece.file);if(key==="play")names.add(piece.sway);
+    }
+  }
+  for(const key of ["water","thorns","brambles","props"])
+    for(const prop of map[key]||[])names.add(prop.file);
+  return [...names].filter(Boolean);
+}
+async function* planRoom(room,token){
+  if(room==="hearth"){
+    // Only models this build actually read in the hearth smoke run.
+    const traced=new Set(build.hearth||[]);
+    for(const path of Object.keys(manifest.files).filter(p=>p.startsWith("hearth/models/") && p.endsWith(".glb"))){
+      if(!traced.has(manifest.files[path][0]) || manifest.files[path.replace(/\.glb$/,"-low.glb")])continue;
+      await pinFile(path,token);
+      yield {type:"model",room,file:"/campaign/"+path};
+    }
+    let retained=0;
+    paintSizes??=JSON.parse(manifest.bootstrap["greybox/web_paint_sizes.json"]);
+    for(const [path,mipmaps] of hearthPictures){
+      const size=paintSizes[path];
+      if(!size)continue;
+      const bytes=size[0]*size[1]*(mipmaps?16/3:4);
+      if(retained+bytes>128*1024*1024)continue;
+      retained+=bytes;
+      yield {type:"court",room,file:"/campaign/"+path,path,mipmaps};
+    }
+    return;
+  }
+  const dir="levels/rooms/"+room+"/build/", level="greybox/levels/"+room+".txt";
+  if(!manifest.files[level])return false;
+  const [,raw]=await Promise.all([pinFile(level,token),pinFile(dir+"manifest.json",token),pinFile(dir+"map.txt",token)]);
+  const map=raw?JSON.parse(new TextDecoder().decode(raw)):null;
+  const painted=Boolean(map && (manifest.files[dir+"sky.png"] || manifest.files[dir+"backdrop.png"]));
+  yield {type:"geometry",room,painted,labels:!/(^|_)(summer|autumn|winter)(_|$)/.test(room)};
+  const season=room.split("_").find(part=>["spring","summer","autumn","winter","night"].includes(part))||"spring";
+  const track=manifest.files["audio/music/"+season+".ogg"]?season:"spring";
+  const music="audio/music/"+track+".ogg";
+  if(window.preparedTrack!==track && manifest.files[music]){
+    await pinFile(music,token);
+    yield {type:"music",room,track,file:"/campaign/"+music};
+  }
+  const wheel="greybox/art/spells2x/fire-wheel-painted-v2.png";
+  if(!window.roadWheelReady && manifest.files[wheel]){
+    await pinFile(wheel,token);
+    yield {type:"wheel",room};
+  }
+  for(const path of ["ui/art/box.png","ui/art/tab.png","ui/art/ring.png","ui/art/pip-flame.png",
+    ...["chest-1","chest-2","chest-3","cinder","coin","small-heart","oatcake"].map(n=>"art/pickups/"+n+".png")]){
+    if(!commonRoadArt.has(path) && manifest.files["greybox/"+path]){
+      yield {type:"common",room,file:"res://"+path,path:"greybox/"+path};
+      if(token===routeEpoch)commonRoadArt.add(path);
+    }
+  }
+  if(painted){
+    roomSizes??=JSON.parse(manifest.bootstrap["greybox/web_room_sizes.json"]);
+    paintSizes??=JSON.parse(manifest.bootstrap["greybox/web_paint_sizes.json"]);
+    const jobs=[];
+    let bytes=0;
+    for(const file of roomTextures(map)){
+      const compact=dir+(map.compact_textures?.[file]||"");
+      const path=paintSizes[compact]?compact:dir+file;
+      if(!manifest.files[path])continue; // The renderer also skips absent parallax strips.
+      const [w,h]=paintSizes[path], [logicalW,logicalH]=roomSizes[path]||[w,h];
+      const redOnly=file.includes("sway");
+      const scale=Math.min(1,4096/Math.max(w,h));
+      const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
+      bytes+=width*height*(redOnly?1:4);
+      jobs.push({type:"paint",room,file,path,logicalW,logicalH,width,height,redOnly});
+    }
+    const scale=Math.min(1,Math.sqrt(roomTextureLimit/bytes));
+    for(const job of jobs){
+      job.width=Math.max(1,Math.floor(job.width*scale));
+      job.height=Math.max(1,Math.floor(job.height*scale));
+      yield job;
+    }
+    yield {type:"assemble",room};
+  }
+  enemyLayout??=JSON.parse(manifest.bootstrap["greybox/web_enemies.json"]);
+  const pages=new Set();
+  for(const base of manifest.casts?.[room]||[]){
+    if(!enemyLayout[base] || !manifest.files[base+"/moves.json"])continue;
+    const meta=JSON.parse(new TextDecoder().decode(await pinFile(base+"/moves.json",token)));
+    const idle=meta.moves[meta.roles?.stand||"idle"];
+    for(const f of idle?.frames||[])pages.add(enemyLayout[base][f][0]);
+  }
+  for(const file of pages)yield {type:"enemy",room,file,path:file.replace("res://","greybox/")};
+  return true;
+}
+async function runPlans(){
+  if(preparing)return;
+  preparing=true;
+  try{
+    while(decodeQueue.length){
+      const plan=decodeQueue.shift(), token=plan.token;
+      if(token!==routeEpoch)continue;
+      try{
+        const {value:job,done}=await plan.tasks.next();
+        if(token!==routeEpoch)continue;
+        if(done){plan.ready=job!==false;continue;}
+        if(job.path){
+          const data=await decodeFile(job);
+          if(token!==routeEpoch)continue;
+          Object.assign(job,data);
+          if(job.type==="paint")routeBytes+=data.pixels.byteLength;
+        }
+        await stageJob(job,token);
+        if(job.type==="assemble")plan.assembled=true;
+        if(token===routeEpoch)decodeQueue.push(plan);
+      }catch(error){console.warn("Could not prepare "+plan.room+" ahead of entry",error);}
+    }
+  }finally{preparing=false;}
+}
+function prepareRoomAhead(room){
+  if(routePlans.has(room))return;
+  const plan={room,token:routeEpoch,ready:false,tasks:planRoom(room,routeEpoch)};
+  routePlans.set(room,plan);decodeQueue.push(plan);runPlans();
+}
+
 const cache=new Map(), downloading=new Map(), groups=new Map();
 let manifest, usedBytes=0, activeGroup="boot";
 const hearthReads=new Set();
@@ -35,7 +257,7 @@ function saveLearned(){
   try { localStorage.setItem(historyKey,JSON.stringify({index:build.index,rooms:learned})); } catch {}
 }
 function rememberMissing(pack){
-  if (["boot","storybook"].includes(activeGroup) || required.has(pack)) return;
+  if (stagingFiles || ["boot","storybook"].includes(activeGroup) || required.has(pack)) return;
   const packs=learned[activeGroup] ||= [];
   if(packs.includes(pack))return;
   packs.push(pack);
@@ -164,9 +386,12 @@ window.installCampaignFiles=function(fs){
           child.usedBytes=size;
           child.stream_ops={...child.stream_ops,read(stream,dest,start,count,pos){
             const n=Math.max(0,Math.min(count,size-pos));
-            if(n && activeGroup==="hearth")hearthReads.add(pack);
-            if(n && activeGroup!=="boot" && activeGroup!=="storybook" && activeGroup!=="hearth")roadReads.add(pack);
-            if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+            if(n && !stagingFiles && activeGroup==="hearth")hearthReads.add(pack);
+            if(n && !stagingFiles && activeGroup!=="boot" && activeGroup!=="storybook" && activeGroup!=="hearth")roadReads.add(pack);
+            if(n){
+              const pinned=routeFiles.get(dir.slice("/campaign/".length)+"/"+name);
+              dest.set(pinned?pinned.subarray(pos,pos+n):bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+            }
             return n;
           }};
         }
@@ -206,15 +431,15 @@ async function loadGroup(group) {
   let index=0,done=0;
   async function worker(){while(index<packs.length){
     await fetchPack(packs[index++]);done++;
-    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(done*100/packs.length)+"%";
+    if(group==="boot" || document.documentElement.classList.contains("loading-scene"))statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(done*100/packs.length)+"%";
   }}
   await Promise.all(Array.from({length:6},worker));
 }
-let warming=false, generation=0;
+let warming=0, generation=0;
 const warmQueue=new Set();
 async function warmExits() {
-  if(warming || !warmQueue.size) return;
-  warming=true;
+  if(warming>=3 || !warmQueue.size) return;
+  warming++;
   try {
     while(warmQueue.size) {
       const next=warmQueue.values().next().value;warmQueue.delete(next);
@@ -222,32 +447,49 @@ async function warmExits() {
         try {
           const token=generation;
           const bytes=await fetchPack(next,false);
-          if(token===generation && !cache.has(next) && !ahead.has(next) && aheadBytes+bytes.length<=aheadLimit){
+          // A small hearth can lend unused active-scene memory to the two exits.
+          const spare=Math.max(aheadLimit,limit+aheadLimit-usedBytes);
+          if(token===generation && !cache.has(next) && !ahead.has(next) && aheadBytes+bytes.length<=spare){
             ahead.set(next,bytes);
             aheadBytes+=bytes.length;
           }
         } catch { /* Entry retries a failed prefetch. */ }
       }
     }
-  } finally { warming=false; }
+  } finally { warming--; }
 }
 function warm(group) {
   warmShaders(group);
   for(const pack of packList(group)) if(!required.has(pack) && !cache.has(pack) && !ahead.has(pack))warmQueue.add(pack);
-  warmExits();
+  for(let i=0;i<3;i++)warmExits();
 }
-window.queueCampaignRoom=group=>exits.add(group);
+window.queueCampaignRoom=group=>{
+  exits.add(group);
+  if(document.documentElement.dataset.scene===activeGroup+"-ready"){warm(group);prepareRoomAhead(group);}
+};
+window.redirectCampaign=group=>{
+  if(routePlans.size===1 && routePlans.has(group)){warm(group);return;}
+  generation++;warmQueue.clear();exits.clear();stopRoomJobs();routeFiles.clear();
+  ahead.clear();aheadBytes=0;warm(group);prepareRoomAhead(group);
+};
+window.changeCampaignBearer=key=>{
+  bearer=key;
+  for(const group of routePlans.keys())warm(group);
+};
 function sceneDrawn(group) {
   const token=generation;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(token!==generation)return;
-    clearTimeout(retryTimer);retryButton.hidden=true;
+    clearTimeout(curtainTimer);clearTimeout(retryTimer);retryButton.hidden=true;
     document.documentElement.classList.remove("loading-scene");statusBox.textContent="";
     document.getElementById("canvas").focus({preventScroll:true});
     document.documentElement.dataset.scene=group+"-ready";
+    if(window.lastPreparedRoom && transitionStart!==null)
+      window.lastPreparedRoom.milliseconds=Math.round(performance.now()-transitionStart);
+    transitionStart=null;
     releaseShaders(group);
-    ahead.clear();aheadBytes=0;
-    for(const next of exits)warm(next);
+    if(!routePlans.size){ahead.clear();aheadBytes=0;routeFiles.clear();}
+    for(const next of exits){warm(next);prepareRoomAhead(next);}
     exits.clear();
   }));
 }
@@ -259,18 +501,31 @@ window.prepareCampaign=function(group, activeBearer){
   if(group!=="storybook")window.beginCampaignTransition();
   bearer=activeBearer||"autumn";
   if(group!=="storybook")warmShaders(group);
+  const plan=routePlans.get(group);
+  window.lastPreparedRoom={group,ready:!!plan?.ready,assembled:!!plan?.assembled};
+  if(!(window.carryTutorial && group==="hearth"))stopRoomJobs();
+  window.carryTutorial=false;
   generation++;activeGroup=group;
   exits.clear();warmQueue.clear();roadReads.clear();
   window.campaignLoading=true;window.campaignLoadOK=false;
-  document.documentElement.classList.add("loading-scene");
-  loadGroup(group).then(()=>{
+  function loaded(){
+    window.lastPreparedRoom.fileWaitMs=Math.round(performance.now()-fileStart);
     document.documentElement.dataset.scene=group;
     if(group==="storybook"){
       statusBox.textContent="";document.documentElement.classList.remove("loading-scene");
       warm("hearth");
-    } else statusBox.textContent="Preparing "+group.replaceAll("_"," ")+"…";
-    window.campaignLoadOK=true;
-  }).catch(fail).finally(()=>window.campaignLoading=false);
+    } else if(document.documentElement.classList.contains("loading-scene"))statusBox.textContent="Preparing "+group.replaceAll("_"," ")+"…";
+    window.campaignLoadOK=true;window.campaignLoading=false;
+  }
+  const fileStart=performance.now(), packs=packList(group);
+  if(plan && packs.every(pack=>cache.has(pack)||ahead.has(pack))){
+    required=new Set(packs);
+    for(const pack of packs)if(ahead.has(pack))takeAhead(pack);
+    if(plan.ready)clearTimeout(curtainTimer);
+    loaded();
+  }else{
+    loadGroup(group).then(loaded).catch(error=>{window.campaignLoading=false;fail(error);});
+  }
 };
 function fail(error){
   clearTimeout(retryTimer);
@@ -304,6 +559,8 @@ window.playCampaignStory=()=>{
     else window.campaignMovieState="error";
   });
   if(build.hearth)warm("hearth");
+  window.carryTutorial=true;
+  warm("tutorial");prepareRoomAhead("tutorial");
 };
 window.dismissCampaignStory=()=>{
   if(!storyPlayer)return;
