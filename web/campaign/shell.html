@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunwise Geis</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none}
+</style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div>
+<script src="__ENGINE_JS__"></script><script>
+const build=__BUILD__;
+const statusBox=document.getElementById("status");
+const cache=new Map(), downloading=new Map(), groups=new Map();
+let manifest, usedBytes=0, activeGroup="boot";
+const hearthReads=new Set();
+const limit=175*1024*1024;
+function remember(pack,bytes){
+  if(cache.has(pack)) return cache.get(pack);
+  while(usedBytes+bytes.length>limit && cache.size){
+    const key=cache.keys().next().value;
+    usedBytes-=cache.get(key).length; cache.delete(key);
+  }
+  cache.set(pack,bytes); usedBytes+=bytes.length;
+  return bytes;
+}
+function packURL(name){return build.assets+name}
+async function fetchPack(pack){
+  if(cache.has(pack))return cache.get(pack);
+  if(!downloading.has(pack))downloading.set(pack,(async()=>{
+    try {
+      const r=await fetch(packURL(pack));
+      if(!r.ok)throw Error("Could not download game art ("+r.status+"). Reload to retry.");
+      return remember(pack,new Uint8Array(await r.arrayBuffer()));
+    }finally{downloading.delete(pack)}
+  })());
+  return downloading.get(pack);
+}
+// Godot opens raw frames synchronously. Scene prefetch handles the common path.
+// A first visit to an optional character can also open a pack on demand.
+function bytesFor(pack){
+  if(cache.has(pack)){
+    const bytes=cache.get(pack);cache.delete(pack);cache.set(pack,bytes);return bytes;
+  }
+  const req=new XMLHttpRequest();req.open("GET",packURL(pack),false);
+  req.overrideMimeType("text/plain; charset=x-user-defined");req.send();
+  if(req.status!==200)throw Error("Game art unavailable ("+req.status+")");
+  const value=req.responseText, bytes=new Uint8Array(value.length);
+  for(let i=0;i<bytes.length;i++)bytes[i]=value.charCodeAt(i)&255;
+  return remember(pack,bytes);
+}
+function addGroup(group,pack){
+  if(!groups.has(group))groups.set(group,new Set());
+  groups.get(group).add(pack);
+}
+// Godot commits a save by renaming a temporary file. Keep the committed text
+// synchronously, including deletions, so closing the tab cannot race IndexedDB.
+function mountProfile(fs) {
+  const key = "sunwise-geis.campaign.profile.v1";
+  const profileFile = /^\/userfs\/godot\/app_userdata\/[^/]+\/[^/]+\.(cfg|json)$/;
+  const journal = JSON.parse(localStorage.getItem(key) || "{}");
+  for (const [path, value] of Object.entries(journal)) {
+    if (!profileFile.test(path)) continue;
+    if (value === null) {
+      if (fs.analyzePath(path).exists) fs.unlink(path);
+    } else if (typeof value === "string") {
+      fs.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+      fs.writeFile(path, value);
+    }
+  }
+  function commit(path, removed) {
+    if (!profileFile.test(path)) return;
+    journal[path] = removed ? null : fs.readFile(path, {encoding:"utf8"});
+    try { localStorage.setItem(key, JSON.stringify(journal)); }
+    catch (error) { fail(new Error("Browser storage could not save this checkpoint. "+error.message)); }
+  }
+  const close = fs.close.bind(fs), rename = fs.rename.bind(fs), unlink = fs.unlink.bind(fs);
+  fs.close = function(stream) {
+    const path = stream.path, writable = (stream.flags & 3) !== 0;
+    const result = close(stream);
+    if (writable) commit(path, false);
+    return result;
+  };
+  fs.rename = function(oldPath, newPath) {
+    const result = rename(oldPath, newPath);
+    if (oldPath !== newPath) commit(oldPath, true);
+    commit(newPath, false);
+    return result;
+  };
+  fs.unlink = function(path) {
+    const result = unlink(path);
+    commit(path, true);
+    return result;
+  };
+}
+window.installCampaignFiles=function(fs){
+  mountProfile(fs);
+  const root="/campaign/";
+  const dirs=new Set();
+  function parent(path){
+    const dir=path.slice(0,path.lastIndexOf("/"));
+    if(!dirs.has(dir)){fs.mkdirTree(dir);dirs.add(dir)}
+  }
+  for(const [name,[pack,offset,size,webp]] of Object.entries(manifest.files)){
+    const path=root+name;parent(path);
+    const node=fs.create(path);
+    node.usedBytes=size;
+    const ops=node.stream_ops;
+    node.stream_ops={...ops,read(stream,dest,start,count,pos){
+      const n=Math.max(0,Math.min(count,size-pos));
+      if(n && activeGroup==="hearth")hearthReads.add(pack);
+      if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+      return n;
+    }};
+    if(webp)fs.create(path+".campaign-webp");
+    if(/\.(gd|gdshader|godot|tscn|otf|cfg)$/.test(name) || name.startsWith("greybox/art/title/") || name.startsWith("title/screen/"))addGroup("boot",pack);
+    if(name.startsWith("title/film/"))addGroup("storybook",pack);
+    if(name.startsWith("hearth/") || /^(audio\/hearth\/|audio\/music\/hearth|portraits\/(aodhnait|keeper)\.png|greybox\/ui\/art\/(box|pip-flame)\.png)/.test(name))addGroup("hearth",pack);
+    if(name.startsWith("levels/rooms/") && !name.endsWith(".dds"))addGroup(name.split("/")[2],pack);
+  }
+  for(const [name,text] of Object.entries(manifest.bootstrap)){
+    const path=root+name;parent(path);fs.writeFile(path,text);
+  }
+  fs.chdir(root+"greybox");
+};
+async function loadGroup(group){
+  const packs=group==="hearth" && build.hearth?.length ? build.hearth : [...(groups.get(group)||[])];let index=0,count=0;
+  async function worker(){while(index<packs.length){
+    await fetchPack(packs[index++]); count++;
+    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(count*100/packs.length)+"%";
+  }}
+  await Promise.all(Array.from({length:4},worker));
+}
+window.campaignRoadReady=room=>{document.documentElement.dataset.scene=room+"-ready"};
+window.prepareCampaign=function(group){
+  activeGroup=group;
+  window.campaignLoading=true;window.campaignLoadOK=false;
+  loadGroup(group).then(()=>{
+    document.documentElement.dataset.scene=group;
+    statusBox.textContent="";window.campaignLoadOK=true;
+  }).catch(fail).finally(()=>window.campaignLoading=false);
+};
+function fail(error){console.error(error);statusBox.textContent=String(error.message||error)}
+async function launch(){
+  const res=await fetch(build.index);
+  if(!res.ok)throw Error("Could not load the campaign manifest.");
+  const bytes=new Uint8Array(await res.arrayBuffer());
+  manifest=JSON.parse(await (bytes[0]===31?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))):new Response(bytes)).text());
+  const canvas=document.getElementById("canvas");
+  let finish;
+  const running=new Promise(resolve=>finish=resolve);
+  const engine=new Engine({canvas,executable:build.engine,canvasResizePolicy:0,persistentPaths:["/userfs"],
+    onExit:()=>{statusBox.textContent="Game closed. Reload to play again.";finish()}});
+  await engine.init(build.engine);installCampaignFiles(campaignFS);await loadGroup("boot");
+  statusBox.textContent="";canvas.focus();await engine.start({args:[]});await running;
+}
+navigator.locks.request("sunwise-geis-campaign",{ifAvailable:true},async lock=>{
+  if(!lock){statusBox.textContent="The campaign is already open in another tab.";return}
+  await launch();
+}).catch(fail);
+</script></body></html>

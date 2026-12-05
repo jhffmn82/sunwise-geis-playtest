@@ -1,218 +1,155 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Spring Walk · Sunwise Geis</title>
-  <link rel="icon" href="data:,">
-  <style>
-    :root { color-scheme:dark; background:#191913; color:#f5ecd9; font:16px system-ui,sans-serif }
-    * { box-sizing:border-box } body { margin:0; min-height:100vh; background:radial-gradient(at top left,#343927,transparent 65%) }
-    main { width:min(100%,max(68vw,calc((100dvh - 148px)*16/9 + 36px)),1520px); margin:auto; padding:16px 18px }
-    header,footer,nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px }
-    header { justify-content:space-between; margin-bottom:14px } h1 { margin:0; font:normal clamp(26px,3vw,40px) Georgia,serif }
-    header small { font:small-caps 16px Georgia,serif; color:#d9bf84; letter-spacing:.09em }
-    a,button { color:#edce92; text-underline-offset:.25em; font-size:14px }
-    #record { border:1px solid #bda36e; border-radius:5px; background:#292b21; font:inherit; font-size:14px }
-    #record:disabled { opacity:.55; cursor:default }
-    #record[aria-pressed=true] { color:white; border-color:#e2aa82; background:#71362c }
-    .stage { aspect-ratio:16/9; display:grid; background:#211d15; box-shadow:0 0 0 1px #dbca9c40 }
-    canvas,.loading { grid-area:1/1; width:100%; height:100%; min-width:0; min-height:0 }
-    canvas { outline:none; touch-action:none } .loading { display:grid; place-content:center; text-align:center; gap:12px; padding:16px; background:linear-gradient(#17161080,#171610e8),url('engine/brook.webp') center/cover }
-    [hidden] { display:none } progress { width:min(250px,65vw); margin:auto; accent-color:#d9bf84 } button { justify-self:center; padding:.5em 1em; cursor:pointer }
-    .stage { position:relative; background:#201425 url('title.webp') center/cover }
-    .loading { background:transparent; pointer-events:none }
-    .loading:not(.error) > * { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%) }
-    .loading.error { background:#211a24; pointer-events:auto }
-    @media(max-width:700px){main{padding-inline:10px}}
-  </style>
-</head>
-<body>
-  <main>
-    <header><div><small>Sunwise Geis</small><h1>The Spring Walk</h1></div>
-      <nav aria-label="Starting locations"><a href="?">Start the walk</a><a href="?level=b1_border&amp;start=fire">Bealtaine’s fire</a></nav>
-      <div><button id="record" type="button" disabled aria-pressed="false">Record run</button>
-        <a id="save-run" hidden>Save last recording</a> <small id="record-note" role="status"></small></div>
-    </header>
-    <div class="stage">
-      <canvas id="canvas" width="960" height="540" tabindex="0" aria-label="The Spring Walk game"></canvas>
-      <div class="loading"><span role="status">Loading Spring…</span><progress aria-label="Game download progress"></progress><button hidden>Try again</button><noscript>Enable JavaScript to play.</noscript></div>
-    </div>
-  </main>
-  <script src="engine/brook.js"></script>
-  <script>
-    const config = {"executable": "engine/brook", "mainPack": "spring-44f23a6ff8d3.pck", "canvasResizePolicy": 0, "fileSizes": {"spring-44f23a6ff8d3.pck": 47250128, "engine/brook.wasm": 39514754}};
-    const packs = {"tutorial": "tutorial-963702076760.zip", "spring_01": "spring_01-b81d7502bef3.zip", "spring_02": "spring_02-b599f8db3702.zip", "spring_03": "spring_03-d50f429c547d.zip", "spring_04": "spring_04-0a2cfe232488.zip", "spring_05": "spring_05-4c7c86f42eeb.zip", "spring_wave_01": "spring_wave_01-e8f4d804af45.zip", "b1_roots": "b1_roots-afd26a7d7f1a.zip", "b1_warren": "b1_warren-b30ebdb25fec.zip", "b1_ledges": "b1_ledges-8b6f25a4b9f9.zip", "b1_deep": "b1_deep-eb943d9cc554.zip", "b1_wave_02": "b1_wave_02-3bd58b037973.zip", "b1_wave_03": "b1_wave_03-a42d62342bad.zip", "b1_wave_04": "b1_wave_04-72853647ffbe.zip", "b1_wave_05": "b1_wave_05-bbc2aa85c667.zip", "b1_wave_06": "b1_wave_06-b7b88354fc64.zip", "b1_purse": "b1_purse-6c22d20ac5ae.zip", "b1_spring": "b1_spring-a87dd93c2a5e.zip", "b1_market": "b1_market-356e6409bfa4.zip", "friend_spring_briar_nurse": "friend_spring_briar_nurse-5934f586d317.zip", "friend_spring_budwick": "friend_spring_budwick-cccd644272d2.zip", "friend_spring_petalveil": "friend_spring_petalveil-7666c8343e8c.zip", "friend_spring_rainbell_hopper": "friend_spring_rainbell_hopper-47e510ceb6a2.zip", "elite_spring": "elite_spring-85944b0e2071.zip", "boss_spring": "boss_spring-9c6d82a88a04.zip", "b1_border": "b1_border-9b4e399472f2.zip", "rival": "rival-09c633be53e6.zip", "hearth": "hearth-7a3ff720b948.zip", "hearth_models": "hearth_models-b07149b3f19d.zip"};
-    const canvas = document.querySelector("canvas"), loading = document.querySelector(".loading");
-    const status = loading.querySelector('[role="status"]'), progress = document.querySelector("progress"), retry = loading.querySelector("button");
-    const engine = new Engine(config), copied = new Set();
-    const params = new URLSearchParams(location.search), room = params.get("level");
-    const rival = params.get("rival") || (room === "rival" ? "1" : "");
-    const roomName = room && room !== "rival" && Object.hasOwn(packs, room) ? room : null;
-    config.args = ["--", ...(rival ? ["--floor","web","--release","--rival",rival] :
-      roomName ? ["--level",roomName] : ["--floor","web","--release"])];
-    // The Swan Mere is room seven on the full walk, including the tutorial and reward rooms.
-    if (!rival && !roomName && params.get("start") === "swans") config.args.push("--room","7");
-    if (roomName === "b1_border" && params.get("start") === "fire") config.args.push("--start","21,10");
-    if (roomName === "spring_03" && params.get("start") === "barrier") config.args.push("--start","237,21");
-    const record = document.querySelector("#record"), saveRun = document.querySelector("#save-run");
-    const recordNote = document.querySelector("#record-note");
-    const canRecord = typeof MediaRecorder !== "undefined" && typeof canvas.captureStream === "function";
-    if (!canRecord) recordNote.textContent = "Recording unavailable in this browser.";
-
-    // Godot sends its mixer to Web Audio's speaker destination. Remember those outputs
-    // so we can tap the game mix on demand without asking for a microphone or screen.
-    const mixOutputs = new Set();
-    if (canRecord && window.AudioNode) {
-      const connect = AudioNode.prototype.connect;
-      AudioNode.prototype.connect = function(destination, ...args) {
-        const result = connect.call(this, destination, ...args);
-        if (destination === this.context.destination) mixOutputs.add(this);
-        return result;
-      };
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunwise Geis</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#100d18;color:#f6e6c0;font:18px system-ui}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw);outline:none}#status{position:fixed;bottom:5%;padding:.65em 1em;border-radius:.5em;background:#211829ed;text-align:center}#status:empty{display:none}
+</style></head><body><canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Sunwise Geis game"></canvas><div id="status" role="status">Loading Sunwise Geis…</div>
+<script src="engine/2816917cd73d955663d3/godot.js"></script><script>
+const build={"index":"campaign-999486f16730f9ec4432.json.gz","assets":"https://raw.githubusercontent.com/jhffmn82/sunwise-geis-playtest/campaign-assets/packs/","engine":"engine/2816917cd73d955663d3/godot","hearth":["02124727b94bab22a6c0ac7be549bf78.bin","04c1f07b3bb763a61afa41e09d91e3b4.bin","0873d4e19b630eef455c6c51e3b5fbd2.bin","0b487b2557d68e434ad84a328270e0be.bin","0e06749c9ad28d727e5e83b18e71f285.bin","12ef33bf5770699a4e2f2cd4f86d8457.bin","2116b9044a4ff23df25f499ba8463929.bin","232743497f9084f3269795de76e622a8.bin","2fa629be7264c4cc60bd5ab782f4397a.bin","4f246600e9b94d4390286bab22a149fb.bin","5ff58b24f753a6fa3f5097296bcaab6f.bin","614d8f99348becea040ea7b915edfbb6.bin","71e8941dd4d2ea97ec7bf4c765058dc1.bin","7a97027335582adef4d5a38a59fe621b.bin","7fa9abf5a93b4ca070aa35b98d9330c4.bin","8244d6af3cf624c7f822c6b6b5866a17.bin","8323490d7cdfd35ea4699e2826eec93f.bin","88fb3913bfffa63886384c78697897f3.bin","9c2fc9274590a3be22bac8534df90a1e.bin","b0744e83c2951b73f6e5b89483634fa6.bin","cace6dc4a07baa2e6cb8dcbc48589b59.bin","ccdc656955bc81846b6c0bf57ff33eea.bin","dd55b17458e846490be50135ba3c7f62.bin","e164754c636fba6bc896471483a56855.bin","e725587f8188aa460255e3dbee2e8d41.bin","e83838eb1605b5edf738888f5429d483.bin","f635b27ef4056dbeb7769504668537f6.bin","f77e7fb4e97c8786753609033054778a.bin","fa872480c65d22376daaa4f9c7b512db.bin","fed59e608e5b75e489614e13d9c4ba26.bin"]};
+const statusBox=document.getElementById("status");
+const cache=new Map(), downloading=new Map(), groups=new Map();
+let manifest, usedBytes=0, activeGroup="boot";
+const hearthReads=new Set();
+const limit=175*1024*1024;
+function remember(pack,bytes){
+  if(cache.has(pack)) return cache.get(pack);
+  while(usedBytes+bytes.length>limit && cache.size){
+    const key=cache.keys().next().value;
+    usedBytes-=cache.get(key).length; cache.delete(key);
+  }
+  cache.set(pack,bytes); usedBytes+=bytes.length;
+  return bytes;
+}
+function packURL(name){return build.assets+name}
+async function fetchPack(pack){
+  if(cache.has(pack))return cache.get(pack);
+  if(!downloading.has(pack))downloading.set(pack,(async()=>{
+    try {
+      const r=await fetch(packURL(pack));
+      if(!r.ok)throw Error("Could not download game art ("+r.status+"). Reload to retry.");
+      return remember(pack,new Uint8Array(await r.arrayBuffer()));
+    }finally{downloading.delete(pack)}
+  })());
+  return downloading.get(pack);
+}
+// Godot opens raw frames synchronously. Scene prefetch handles the common path.
+// A first visit to an optional character can also open a pack on demand.
+function bytesFor(pack){
+  if(cache.has(pack)){
+    const bytes=cache.get(pack);cache.delete(pack);cache.set(pack,bytes);return bytes;
+  }
+  const req=new XMLHttpRequest();req.open("GET",packURL(pack),false);
+  req.overrideMimeType("text/plain; charset=x-user-defined");req.send();
+  if(req.status!==200)throw Error("Game art unavailable ("+req.status+")");
+  const value=req.responseText, bytes=new Uint8Array(value.length);
+  for(let i=0;i<bytes.length;i++)bytes[i]=value.charCodeAt(i)&255;
+  return remember(pack,bytes);
+}
+function addGroup(group,pack){
+  if(!groups.has(group))groups.set(group,new Set());
+  groups.get(group).add(pack);
+}
+// Godot commits a save by renaming a temporary file. Keep the committed text
+// synchronously, including deletions, so closing the tab cannot race IndexedDB.
+function mountProfile(fs) {
+  const key = "sunwise-geis.campaign.profile.v1";
+  const profileFile = /^\/userfs\/godot\/app_userdata\/[^/]+\/[^/]+\.(cfg|json)$/;
+  const journal = JSON.parse(localStorage.getItem(key) || "{}");
+  for (const [path, value] of Object.entries(journal)) {
+    if (!profileFile.test(path)) continue;
+    if (value === null) {
+      if (fs.analyzePath(path).exists) fs.unlink(path);
+    } else if (typeof value === "string") {
+      fs.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+      fs.writeFile(path, value);
     }
-
-    let recorder = null;
-    function stopRecording() {
-      if (recorder?.state === "recording") {
-        record.disabled = true;
-        recorder.stop();
-      }
-    }
-    record.onclick = async () => {
-      canvas.focus();
-      if (recorder) { stopRecording(); return; }
-      record.disabled = true;
-      record.textContent = "Starting recording…";
-      const chunks = [], taps = [];
-      let stream, timer, drawHandle;
-      function cleanup() {
-        clearInterval(timer);
-        cancelAnimationFrame(drawHandle);
-        for (const [node, tap] of taps) {
-          try { node.disconnect(tap); } catch {}
-        }
-        stream?.getTracks().forEach(track => track.stop());
-        recorder = null;
-        record.textContent = "Record run";
-        record.setAttribute("aria-pressed", "false");
-        record.disabled = !canvas.dataset.room;
-      }
-      try {
-        // A 2D copy provides frames even when the WebGL canvas uses a transient back buffer.
-        const surface = document.createElement("canvas");
-        surface.width = canvas.width;
-        surface.height = canvas.height;
-        const pixels = surface.getContext("2d", {alpha:false});
-        let nextFrame = 0;
-        function draw(now) {
-          if (now >= nextFrame) {
-            pixels.drawImage(canvas, 0, 0);
-            nextFrame = now + 1000/30 - 2;
-          }
-          drawHandle = requestAnimationFrame(draw);
-        }
-        stream = surface.captureStream(30);
-        draw(performance.now());
-        const outputs = [...mixOutputs].filter(node => node.context.state !== "closed");
-        if (outputs.length) {
-          const context = outputs[outputs.length - 1].context;
-          if (context.state === "suspended") {
-            await Promise.race([context.resume().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1500))]);
-          }
-          if (context.state === "running") {
-            const tap = context.createMediaStreamDestination();
-            stream.addTrack(tap.stream.getAudioTracks()[0]);
-            for (const node of outputs.filter(node => node.context === context)) {
-              node.connect(tap);
-              taps.push([node, tap]);
-            }
-          }
-        }
-        const type = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find(t => MediaRecorder.isTypeSupported(t));
-        const capture = new MediaRecorder(stream, {...(type && {mimeType:type}), videoBitsPerSecond:2400000});
-        const room = canvas.dataset.room, start = new Date();
-        capture.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-        capture.onstop = () => {
-          cleanup();
-          if (!chunks.length) { recordNote.textContent ||= "No video was captured."; return; }
-          const mime = capture.mimeType || chunks[0].type;
-          if (saveRun.href) URL.revokeObjectURL(saveRun.href);
-          saveRun.href = URL.createObjectURL(new Blob(chunks, {type:mime}));
-          saveRun.download = room + "-" + start.toISOString().replace(/[:.]/g, "-") + (mime.includes("mp4") ? ".mp4" : ".webm");
-          saveRun.hidden = false;
-          saveRun.click();
-        };
-        capture.onerror = e => { recordNote.textContent = e.error?.message || "Recording interrupted."; };
-        recorder = capture;
-        recordNote.textContent = taps.length ? "" : "Video only";
-        record.setAttribute("aria-pressed", "true");
-        const started = performance.now();
-        function tick() {
-          const secs = Math.floor((performance.now()-started)/1000);
-          record.textContent = "Stop recording · " + Math.floor(secs/60) + ":" + String(secs%60).padStart(2,"0");
-        }
-        // Some encoders warm up asynchronously, particularly on laptops using software rendering.
-        capture.onstart = () => {
-          if (capture.state !== "recording") return;
-          record.disabled = false;
-          tick();
-          timer = setInterval(tick, 500);
-        };
-        capture.start(1000);
-      } catch {
-        cleanup();
-        recordNote.textContent = "Couldn’t start recording. Try again.";
-      }
-    };
-    function springError(message, again = () => location.reload()) {
-      loading.classList.add("error");
-      loading.hidden = false; progress.hidden = true; status.textContent = message;
-      retry.hidden = false; retry.onclick = again;
-    }
-    async function fetchSpringRoom(name) {
-      window.springFiles = null;
-      if (canvas.dataset.room === "title") canvas.style.visibility = "hidden";
-      const files = [name === "hearth" ? packs.hearth_models : ["spring_04","b1_ledges"].includes(name) ? packs.rival : null, packs[name]].filter(Boolean);
-      loading.classList.remove("error");
-      loading.hidden = false; progress.hidden = false; progress.removeAttribute("value"); retry.hidden = true;
-      status.textContent = "Opening the room…";
-      try {
-        await Promise.all(files.map(async file => {
-          if (copied.has(file)) return;
-          const response = await fetch(file);
-          if (!response.ok) throw Error("Room download failed");
-          engine.copyToFS("/tmp/" + file, new Uint8Array(await response.arrayBuffer()));
-          copied.add(file);
-        }));
-        window.springFiles = JSON.stringify(files.map(file => "/tmp/" + file));
-      } catch (error) {
-        springError("Couldn’t download this room. Your walk is still here.", () => fetchSpringRoom(name));
-      }
-    }
-    function springReady(name) {
-      canvas.style.visibility = "visible";
-      canvas.dataset.room = name;
-      if (!recorder) record.disabled = !canRecord;
-      loading.hidden = true;
-      canvas.focus();
-    }
-    async function play() {
-      canvas.style.visibility = "hidden";
-      const fit = () => {
-        const width = Math.max(320, Math.min(1600, Math.round(canvas.clientWidth * devicePixelRatio / 16) * 16));
-        if (canvas.width !== width) { canvas.width = width; canvas.height = width * 9 / 16; }
-      };
-      fit();
-      new ResizeObserver(fit).observe(canvas);
-      const missing = Engine.getMissingFeatures({threads:false});
-      if (missing.length) throw Error("Your browser needs " + missing.join(", ") + " to play.");
-      await engine.startGame({...config, canvas,
-        onProgress(loaded,total){if(total>0){progress.max=total;progress.value=loaded;}},
-        onExit(){delete canvas.dataset.room; record.disabled = true; stopRecording(); springError("The game has closed. Reload to play again.");}
-      });
-    }
-    play().catch(error => springError(error.message || String(error)));
-  </script>
-</body>
-</html>
+  }
+  function commit(path, removed) {
+    if (!profileFile.test(path)) return;
+    journal[path] = removed ? null : fs.readFile(path, {encoding:"utf8"});
+    try { localStorage.setItem(key, JSON.stringify(journal)); }
+    catch (error) { fail(new Error("Browser storage could not save this checkpoint. "+error.message)); }
+  }
+  const close = fs.close.bind(fs), rename = fs.rename.bind(fs), unlink = fs.unlink.bind(fs);
+  fs.close = function(stream) {
+    const path = stream.path, writable = (stream.flags & 3) !== 0;
+    const result = close(stream);
+    if (writable) commit(path, false);
+    return result;
+  };
+  fs.rename = function(oldPath, newPath) {
+    const result = rename(oldPath, newPath);
+    if (oldPath !== newPath) commit(oldPath, true);
+    commit(newPath, false);
+    return result;
+  };
+  fs.unlink = function(path) {
+    const result = unlink(path);
+    commit(path, true);
+    return result;
+  };
+}
+window.installCampaignFiles=function(fs){
+  mountProfile(fs);
+  const root="/campaign/";
+  const dirs=new Set();
+  function parent(path){
+    const dir=path.slice(0,path.lastIndexOf("/"));
+    if(!dirs.has(dir)){fs.mkdirTree(dir);dirs.add(dir)}
+  }
+  for(const [name,[pack,offset,size,webp]] of Object.entries(manifest.files)){
+    const path=root+name;parent(path);
+    const node=fs.create(path);
+    node.usedBytes=size;
+    const ops=node.stream_ops;
+    node.stream_ops={...ops,read(stream,dest,start,count,pos){
+      const n=Math.max(0,Math.min(count,size-pos));
+      if(n && activeGroup==="hearth")hearthReads.add(pack);
+      if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+      return n;
+    }};
+    if(webp)fs.create(path+".campaign-webp");
+    if(/\.(gd|gdshader|godot|tscn|otf|cfg)$/.test(name) || name.startsWith("greybox/art/title/") || name.startsWith("title/screen/"))addGroup("boot",pack);
+    if(name.startsWith("title/film/"))addGroup("storybook",pack);
+    if(name.startsWith("hearth/") || /^(audio\/hearth\/|audio\/music\/hearth|portraits\/(aodhnait|keeper)\.png|greybox\/ui\/art\/(box|pip-flame)\.png)/.test(name))addGroup("hearth",pack);
+    if(name.startsWith("levels/rooms/") && !name.endsWith(".dds"))addGroup(name.split("/")[2],pack);
+  }
+  for(const [name,text] of Object.entries(manifest.bootstrap)){
+    const path=root+name;parent(path);fs.writeFile(path,text);
+  }
+  fs.chdir(root+"greybox");
+};
+async function loadGroup(group){
+  const packs=group==="hearth" && build.hearth?.length ? build.hearth : [...(groups.get(group)||[])];let index=0,count=0;
+  async function worker(){while(index<packs.length){
+    await fetchPack(packs[index++]); count++;
+    statusBox.textContent="Loading "+(group==="boot"?"Sunwise Geis":group.replaceAll("_"," "))+"… "+Math.round(count*100/packs.length)+"%";
+  }}
+  await Promise.all(Array.from({length:4},worker));
+}
+window.campaignRoadReady=room=>{document.documentElement.dataset.scene=room+"-ready"};
+window.prepareCampaign=function(group){
+  activeGroup=group;
+  window.campaignLoading=true;window.campaignLoadOK=false;
+  loadGroup(group).then(()=>{
+    document.documentElement.dataset.scene=group;
+    statusBox.textContent="";window.campaignLoadOK=true;
+  }).catch(fail).finally(()=>window.campaignLoading=false);
+};
+function fail(error){console.error(error);statusBox.textContent=String(error.message||error)}
+async function launch(){
+  const res=await fetch(build.index);
+  if(!res.ok)throw Error("Could not load the campaign manifest.");
+  const bytes=new Uint8Array(await res.arrayBuffer());
+  manifest=JSON.parse(await (bytes[0]===31?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))):new Response(bytes)).text());
+  const canvas=document.getElementById("canvas");
+  let finish;
+  const running=new Promise(resolve=>finish=resolve);
+  const engine=new Engine({canvas,executable:build.engine,canvasResizePolicy:0,persistentPaths:["/userfs"],
+    onExit:()=>{statusBox.textContent="Game closed. Reload to play again.";finish()}});
+  await engine.init(build.engine);installCampaignFiles(campaignFS);await loadGroup("boot");
+  statusBox.textContent="";canvas.focus();await engine.start({args:[]});await running;
+}
+navigator.locks.request("sunwise-geis-campaign",{ifAvailable:true},async lock=>{
+  if(!lock){statusBox.textContent="The campaign is already open in another tab.";return}
+  await launch();
+}).catch(fail);
+</script></body></html>

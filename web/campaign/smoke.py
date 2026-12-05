@@ -1,0 +1,218 @@
+"""Exercise the public boot flow in a fresh, isolated Chrome profile via DevTools."""
+
+import asyncio
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+import aiohttp
+
+
+async def check(url, index, profile, room):
+    chrome = (
+        os.environ.get("CHROME")
+        or shutil.which("chrome")
+        or str(
+            Path(os.environ["ProgramFiles"]) / "Google/Chrome/Application/chrome.exe"
+        )
+    )
+    proc = await asyncio.create_subprocess_exec(
+        *[
+            chrome,
+            "--headless=new",
+            "--remote-debugging-port=0",
+            f"--user-data-dir={profile}",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--use-angle=swiftshader",
+            "--enable-unsafe-swiftshader",
+            "--autoplay-policy=no-user-gesture-required",
+            "--window-size=1280,800",
+            "about:blank",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        async with aiohttp.ClientSession() as session:
+            for _ in range(100):
+                try:
+                    port, _ = (profile / "DevToolsActivePort").read_text().splitlines()
+                    break
+                except (OSError, ValueError):
+                    pass
+                await asyncio.sleep(0.2)
+            else:
+                raise RuntimeError("Chrome did not open its test port.")
+            async with session.get(f"http://127.0.0.1:{port}/json/list") as r:
+                tabs = await r.json()
+            tab = next(t for t in tabs if t["type"] == "page")
+            async with session.ws_connect(
+                tab["webSocketDebuggerUrl"], max_msg_size=16 * 1024**2
+            ) as ws:
+                seq = 0
+                failures = []
+
+                async def call(method, params=None):
+                    nonlocal seq
+                    seq += 1
+                    await ws.send_json(
+                        {"id": seq, "method": method, "params": params or {}}
+                    )
+                    while True:
+                        msg = await ws.receive_json(timeout=180)
+                        if msg.get("id") == seq:
+                            return msg.get("result", {})
+                        event = msg.get("method")
+                        p = msg.get("params", {})
+                        if event == "Runtime.exceptionThrown":
+                            failures.append(
+                                p["exceptionDetails"]
+                                .get("exception", {})
+                                .get("description", "JavaScript exception")
+                            )
+                        if event == "Runtime.consoleAPICalled":
+                            message = " ".join(
+                                str(a.get("value", a.get("description", "")))
+                                for a in p["args"]
+                            )
+                            if p["type"] == "error" or "SCRIPT ERROR" in message:
+                                print(message[:400], flush=True)
+                            if (
+                                "ERROR:" in message
+                                or "Parse Error" in message
+                                or "Aborted(" in message
+                            ):
+                                failures.append(message)
+
+                async def evaluate(expr):
+                    r = await call(
+                        "Runtime.evaluate", {"expression": expr, "returnByValue": True}
+                    )
+                    return r["result"].get("value")
+
+                async def scene(want, *, skipped_movie=False):
+                    until = time.monotonic() + 240
+                    while time.monotonic() < until:
+                        state = await evaluate(
+                            '({scene:document.documentElement.dataset.scene,status:document.getElementById("status")?.textContent})'
+                        )
+                        if (
+                            skipped_movie
+                            and state
+                            and state.get("scene") == "storybook"
+                        ):
+                            raise RuntimeError(
+                                "The saved campaign replayed the first-time opening."
+                            )
+                        if failures:
+                            raise RuntimeError(failures[0])
+                        if state and state.get("scene") == want:
+                            print("Chrome reached " + want, flush=True)
+                            return
+                        await asyncio.sleep(0.5)
+                    raise RuntimeError(f"Timed out waiting for {want}: {state}")
+
+                async def key(name, code):
+                    for kind in ("keyDown", "keyUp"):
+                        await call(
+                            "Input.dispatchKeyEvent",
+                            {
+                                "type": kind,
+                                "key": name,
+                                "code": name,
+                                "windowsVirtualKeyCode": code,
+                            },
+                        )
+
+                await call("Runtime.enable")
+                await call("Page.enable")
+                await call("Page.navigate", {"url": url})
+                if room:
+                    await scene(room + "-ready")
+                    await key("ArrowRight", 39)
+                    await asyncio.sleep(1)
+                    await evaluate("document.title")
+                    if failures:
+                        raise RuntimeError(failures[0])
+                    return
+                await scene("title")
+                if await evaluate("build.index") != index:
+                    raise RuntimeError("Browser loaded a different revision.")
+                await key("Enter", 13)
+                await scene("storybook")
+                await asyncio.sleep(1)
+                await key("Escape", 27)
+                await scene("hearth-ready")
+                hearth_packs = await evaluate("[...hearthReads].sort()")
+                paths = await evaluate("""(() => {
+                    function walk(dir) {
+                        return campaignFS.readdir(dir).filter(k=>k!=="." && k!=="..").flatMap(k=>{
+                            const p=dir+"/"+k;
+                            return campaignFS.isDir(campaignFS.stat(p).mode)?walk(p):[p];
+                        });
+                    }
+                    return walk("/userfs");
+                })()""")
+                if not any(p.endswith("/campaign.cfg") for p in paths):
+                    raise RuntimeError(
+                        "Campaign checkpoint missing from the mounted browser save directory: "
+                        + str(paths)
+                    )
+                checkpoint = next(
+                    path for path in paths if path.endswith("/campaign.cfg")
+                )
+                # Change the wallet in this disposable profile using the same atomic
+                # rename as the game. The next hearth checkpoint must preserve it.
+                balance = await evaluate(
+                    r"""(path => {
+                    const original=campaignFS.readFile(path,{encoding:"utf8"});
+                    const updated=original.replace(/^(cinders=)\d+$/m, "cinders=137");
+                    if(original===updated)return false;
+                    campaignFS.writeFile(path+".tmp",updated);
+                    campaignFS.rename(path+".tmp",path);
+                    return true;
+                })("""
+                    + repr(checkpoint)
+                    + ")"
+                )
+                if not balance:
+                    raise RuntimeError("The test profile has no cinder wallet.")
+                await asyncio.sleep(1)
+                await call("Page.reload", {"ignoreCache": True})
+                await scene("title")
+                await key("Enter", 13)
+                await scene("hearth-ready", skipped_movie=True)
+                restored = await evaluate(
+                    "campaignFS.readFile(" + repr(checkpoint) + ",{encoding:'utf8'})"
+                )
+                if "cinders=137" not in restored.splitlines():
+                    raise RuntimeError(
+                        "The cinder balance changed across a browser reload."
+                    )
+                print(
+                    "Chrome restored the hearth and the test wallet after reload.",
+                    flush=True,
+                )
+                await asyncio.sleep(1)
+                await evaluate("document.title")
+                if failures:
+                    raise RuntimeError(failures[0])
+                return hearth_packs
+    finally:
+        proc.terminate()
+        try:
+            await asyncio.wait_for(proc.wait(), timeout=10)
+        except TimeoutError:
+            proc.kill()
+            await proc.wait()
+
+
+def verify(url, index, room=None):
+    with tempfile.TemporaryDirectory(
+        prefix="sunwise-campaign-smoke-", ignore_cleanup_errors=True
+    ) as folder:
+        return asyncio.run(check(url, index, Path(folder), room))
