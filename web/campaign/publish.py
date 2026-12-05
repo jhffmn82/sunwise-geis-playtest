@@ -187,7 +187,7 @@ def upload_assets(packs):
             time.sleep(2**attempts)
 
 
-def entry(index, assets, hearth_packs=None, roads=None):
+def entry(index, assets, hearth_packs=None, roads=None, shaders=None):
     filenames = (
         "godot.js",
         "godot.wasm",
@@ -205,6 +205,16 @@ def entry(index, assets, hearth_packs=None, roads=None):
         if not target.exists():
             shutil.copyfile(SITE / filename, target)
     config = {"index": index, "assets": assets, "engine": directory + "/godot"}
+    shader_files = {}
+    for scene, shader_data in (shaders or {}).items():
+        if not shader_data or not shader_data["programs"]:
+            continue
+        data = gzip.compress(compact(shader_data), mtime=0)
+        name = "shaders-" + hashlib.sha256(data).hexdigest()[:20] + ".json.gz"
+        (SITE / name).write_bytes(data)
+        shader_files[scene] = name
+    if shader_files:
+        config["shaders"] = shader_files
     if roads:
         config["road"] = roads
     if hearth_packs:
@@ -219,6 +229,7 @@ def entry(index, assets, hearth_packs=None, roads=None):
     (SITE / ".nojekyll").touch()
     return [
         *(directory + "/" + filename for filename in filenames),
+        *shader_files.values(),
         json.loads(gzip.decompress((SITE / index).read_bytes()))["movie"],
     ]
 
@@ -244,6 +255,13 @@ def serve(room=None):
                 return
             super().do_GET()
 
+        def copyfile(self, source, outputfile):
+            try:
+                super().copyfile(source, outputfile)
+            except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+                # Skipping the movie cancels Chrome's open video request.
+                pass
+
         def log_message(self, *args):
             pass
 
@@ -268,22 +286,33 @@ def run(local):
     snapshot = {p: stat(p) for p in inputs()}
     index, packs = build()
     entry(index, "packs/")
+    shaders = {}
     with serve() as url:
-        hearth_packs = verify(url, index)
+        hearth_packs, shaders["hearth"] = verify(url, index, capture_shaders=True)
     roads = {}
     for room in ("tutorial", "winter_01"):
         with serve(room) as url:
-            roads[room] = verify(url, index, room)
+            if room == "tutorial":
+                roads[room], shaders["road"] = verify(
+                    url, index, room, capture_shaders=True
+                )
+            else:
+                roads[room] = verify(url, index, room)
     roads["common"] = sorted(
         set.intersection(*(set(group) for group in roads.values()))
     )
     if local:
-        entry(index, "packs/", hearth_packs, roads)
+        entry(index, "packs/", hearth_packs, roads, shaders)
         print("Local campaign verified.")
         return
     upload_assets(packs)
     base = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{ASSETS}/packs/"
-    files = [*entry(index, base, hearth_packs, roads), index, "index.html", ".nojekyll"]
+    files = [
+        *entry(index, base, hearth_packs, roads, shaders),
+        index,
+        "index.html",
+        ".nojekyll",
+    ]
     with tempfile.TemporaryDirectory(prefix="sunwise-pages-push-") as tmp:
         work = Path(tmp)
         parent = open_branch(work, "main")
@@ -302,6 +331,7 @@ def run(local):
             "web_image.gd",
             "web_poses.gd",
             "poses.py",
+            "capture_shaders.js",
             "shell.html",
             "README.md",
             "requirements.txt",

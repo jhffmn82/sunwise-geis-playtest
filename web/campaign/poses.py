@@ -1,4 +1,4 @@
-"""Bake the browser player's common animations into cropped, padded texture atlases."""
+"""Bake browser animation sheets for the player, rival, and painted effects."""
 
 import hashlib
 import io

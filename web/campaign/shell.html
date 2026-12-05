@@ -137,24 +137,42 @@ function mountProfile(fs) {
 window.installCampaignFiles=function(fs){
   mountProfile(fs);
   const root="/campaign/";
-  const dirs=new Set();
+  // Build the directory index once. Materialize a file node only if Godot opens or stats it.
+  const dirs=new Map();
   function parent(path){
     const dir=path.slice(0,path.lastIndexOf("/"));
-    if(!dirs.has(dir)){fs.mkdirTree(dir);dirs.add(dir)}
+    if(dirs.has(dir))return dirs.get(dir);
+    fs.mkdirTree(dir);
+    const node=fs.lookupPath(dir).node, ops=node.node_ops, files=new Map();
+    node.node_ops={...ops,
+      lookup(parent,name){
+        if(!files.has(name))return ops.lookup(parent,name);
+        const entry=files.get(name);
+        const child=ops.mknod(parent,name,0o100444,0);
+        if(entry){
+          const [pack,offset,size]=entry;
+          child.usedBytes=size;
+          child.stream_ops={...child.stream_ops,read(stream,dest,start,count,pos){
+            const n=Math.max(0,Math.min(count,size-pos));
+            if(n && activeGroup==="hearth")hearthReads.add(pack);
+            if(n && activeGroup!=="boot" && activeGroup!=="storybook" && activeGroup!=="hearth")roadReads.add(pack);
+            if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
+            return n;
+          }};
+        }
+        files.delete(name);
+        return child;
+      },
+      readdir(parent){return ops.readdir(parent).concat([...files.keys()]);}
+    };
+    dirs.set(dir,files);
+    return files;
   }
-  for(const [name,[pack,offset,size,webp]] of Object.entries(manifest.files)){
-    const path=root+name;parent(path);
-    const node=fs.create(path);
-    node.usedBytes=size;
-    const ops=node.stream_ops;
-    node.stream_ops={...ops,read(stream,dest,start,count,pos){
-      const n=Math.max(0,Math.min(count,size-pos));
-      if(n && activeGroup==="hearth")hearthReads.add(pack);
-      if(n && groups.has(activeGroup) && !["boot","storybook","hearth"].includes(activeGroup))roadReads.add(pack);
-      if(n)dest.set(bytesFor(pack).subarray(offset+pos,offset+pos+n),start);
-      return n;
-    }};
-    if(webp)fs.create(path+".campaign-webp");
+  for(const [name,entry] of Object.entries(manifest.files)){
+    const path=root+name, files=parent(path), leaf=name.slice(name.lastIndexOf("/")+1);
+    const [pack,,,webp]=entry;
+    files.set(leaf,entry);
+    if(webp)files.set(leaf+".campaign-webp",null);
     if(/\.(gd|gdshader|godot|tscn|otf|cfg)$/.test(name) || name.startsWith("greybox/art/title/") || name.startsWith("title/screen/"))addGroup("boot",pack);
     if(name.startsWith("title/film/"))addGroup("storybook",pack);
     if(name.startsWith("hearth/art/her/") || name.startsWith("hearth/art/bearers/"))addGroup("bearer-sheets",pack);
@@ -204,6 +222,7 @@ async function warmExits() {
   } finally { warming=false; }
 }
 function warm(group) {
+  warmShaders(group);
   for(const pack of packList(group)) if(!required.has(pack) && !cache.has(pack) && !ahead.has(pack))warmQueue.add(pack);
   warmExits();
 }
@@ -214,6 +233,7 @@ function sceneDrawn(group) {
     if(token!==generation)return;
     document.documentElement.classList.remove("loading-scene");statusBox.textContent="";
     document.documentElement.dataset.scene=group+"-ready";
+    releaseShaders(group);
     ahead.clear();aheadBytes=0;
     for(const next of exits)warm(next);
     exits.clear();
@@ -225,6 +245,7 @@ window.campaignHearthReady=()=>{
 };
 window.prepareCampaign=function(group, activeBearer){
   bearer=activeBearer||"autumn";
+  if(group!=="storybook")warmShaders(group);
   generation++;activeGroup=group;
   exits.clear();warmQueue.clear();roadReads.clear();
   window.campaignLoading=true;window.campaignLoadOK=false;
@@ -264,11 +285,51 @@ window.dismissCampaignStory=()=>{
   storyPlayer.pause();storyPlayer.removeAttribute("src");storyPlayer.load();storyPlayer.remove();storyPlayer=null;
   document.getElementById("canvas").focus();
 };
-async function readManifest(){
-  const res=await fetch(build.index);
-  if(!res.ok)throw Error("Could not load the campaign manifest.");
+async function readJSON(url){
+  const res=await fetch(url);
+  if(!res.ok)throw Error("Could not load "+url);
   const bytes=new Uint8Array(await res.arrayBuffer());
-  manifest=JSON.parse(await (bytes[0]===31?new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))):new Response(bytes)).text());
+  const body=bytes[0]===31 ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")) : bytes;
+  return new Response(body).json();
+}
+const shaderJobs=new Map();
+function warmShaders(group){
+  const kind=group==="hearth"?"hearth":"road", url=build.shaders?.[kind];
+  if(!url || shaderJobs.has(kind))return;
+  const gl=document.getElementById("canvas").getContext("webgl2");
+  if(!gl || !gl.getExtension("KHR_parallel_shader_compile"))return;
+  const job={gl,programs:[],done:false};
+  shaderJobs.set(kind,job);
+  (async()=>{
+    const {lines,stages,programs}=await readJSON(url), shaders=new Map();
+    try {
+      for(let i=0;i<programs.length && !job.done && !gl.isContextLost();i++){
+        const [pair,attrs]=programs[i], program=gl.createProgram();
+        if(!program)break;
+        job.programs.push(program);
+        for(const index of pair){
+          if(!shaders.has(index)){
+            const [type,ids]=stages[index], shader=gl.createShader(type);
+            if(!shader)return;
+            gl.shaderSource(shader,ids.map(id=>lines[id]).join("\n"));
+            gl.compileShader(shader);
+            shaders.set(index,shader);
+          }
+          gl.attachShader(program,shaders.get(index));
+        }
+        for(const [location,name] of attrs)gl.bindAttribLocation(program,location,name);
+        gl.linkProgram(program);
+        if(i%8===7)await new Promise(resolve=>setTimeout(resolve,0));
+      }
+    } finally {for(const shader of shaders.values())gl.deleteShader(shader);}
+  })().catch(()=>{}); // Godot always compiles the actual materials for this device.
+}
+function releaseShaders(group){
+  const job=shaderJobs.get(group==="hearth"?"hearth":"road");
+  if(!job)return;
+  job.done=true;
+  for(const program of job.programs)job.gl.deleteProgram(program);
+  job.programs.length=0;
 }
 async function launch(){
   const canvas=document.getElementById("canvas");
@@ -276,7 +337,7 @@ async function launch(){
   const running=new Promise(resolve=>finish=resolve);
   const engine=new Engine({canvas,executable:build.engine,canvasResizePolicy:0,persistentPaths:["/userfs"],
     onExit:()=>{statusBox.textContent="Game closed. Reload to play again.";finish()}});
-  await Promise.all([engine.init(build.engine),readManifest()]);installCampaignFiles(campaignFS);await loadGroup("boot");
+  await Promise.all([engine.init(build.engine),readJSON(build.index).then(data=>manifest=data)]);installCampaignFiles(campaignFS);await loadGroup("boot");
   statusBox.textContent="";canvas.focus();
   await engine.start({args:[]});
   if(build.hearth && activeGroup==="boot")warm("hearth");

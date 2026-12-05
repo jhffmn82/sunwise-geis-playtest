@@ -1,6 +1,7 @@
 """Exercise the public boot flow in a fresh, isolated Chrome profile via DevTools."""
 
 import asyncio
+import json
 import os
 import shutil
 import subprocess
@@ -11,7 +12,7 @@ from pathlib import Path
 import aiohttp
 
 
-async def check(url, index, profile, room):
+async def check(url, index, profile, room, capture_shaders):
     chrome = (
         os.environ.get("CHROME")
         or shutil.which("chrome")
@@ -27,7 +28,7 @@ async def check(url, index, profile, room):
             f"--user-data-dir={profile}",
             "--no-first-run",
             "--no-default-browser-check",
-            "--use-angle=swiftshader",
+            "--use-angle=d3d11" if capture_shaders else "--use-angle=swiftshader",
             "--enable-unsafe-swiftshader",
             "--autoplay-policy=no-user-gesture-required",
             "--window-size=1280,800",
@@ -130,6 +131,16 @@ async def check(url, index, profile, room):
 
                 await call("Runtime.enable")
                 await call("Page.enable")
+                if capture_shaders:
+                    script = (
+                        Path(__file__)
+                        .with_name("capture_shaders.js")
+                        .read_text(encoding="utf8")
+                    )
+                    script = script.replace("__SCENE__", json.dumps(room or "hearth"))
+                    await call(
+                        "Page.addScriptToEvaluateOnNewDocument", {"source": script}
+                    )
                 await call("Page.navigate", {"url": url})
                 if room:
                     await scene(room + "-ready")
@@ -147,7 +158,12 @@ async def check(url, index, profile, room):
                         await call("Input.dispatchKeyEvent", {"type": "keyUp", **event})
                     if failures:
                         raise RuntimeError(failures[0])
-                    return await evaluate("[...roadReads].sort()")
+                    packs = await evaluate("[...roadReads].sort()")
+                    return (
+                        (packs, await evaluate("campaignShaderProfile"))
+                        if capture_shaders
+                        else packs
+                    )
                 await scene("title")
                 if await evaluate("build.index") != index:
                     raise RuntimeError("Browser loaded a different revision.")
@@ -157,6 +173,9 @@ async def check(url, index, profile, room):
                 await key("Escape", 27)
                 await scene("hearth-ready")
                 hearth_packs = await evaluate("[...hearthReads].sort()")
+                shaders = (
+                    await evaluate("campaignShaderProfile") if capture_shaders else None
+                )
                 paths = await evaluate("""(() => {
                     function walk(dir) {
                         return campaignFS.readdir(dir).filter(k=>k!=="." && k!=="..").flatMap(k=>{
@@ -210,7 +229,7 @@ async def check(url, index, profile, room):
                 await evaluate("document.title")
                 if failures:
                     raise RuntimeError(failures[0])
-                return hearth_packs
+                return (hearth_packs, shaders) if capture_shaders else hearth_packs
     finally:
         proc.terminate()
         try:
@@ -220,8 +239,8 @@ async def check(url, index, profile, room):
             await proc.wait()
 
 
-def verify(url, index, room=None):
+def verify(url, index, room=None, capture_shaders=False):
     with tempfile.TemporaryDirectory(
         prefix="sunwise-campaign-smoke-", ignore_cleanup_errors=True
     ) as folder:
-        return asyncio.run(check(url, index, Path(folder), room))
+        return asyncio.run(check(url, index, Path(folder), room, capture_shaders))
