@@ -113,6 +113,7 @@ def compile_plan(files, catalog, enemies, swans, poses):
         friend = facts["friend"]
         season = facts["season"]
         paths = [p for p in [facts["music"], *facts["narration"]] if p in files]
+        paths.extend(facts["actor_files"])
         paths.extend(p for p in files_by_season[season])
         for directory in ("greybox/art/anim/" + room, "levels/rooms/" + room + "/build"):
             if directory in trees:

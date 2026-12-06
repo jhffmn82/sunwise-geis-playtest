@@ -63,7 +63,7 @@ def head_point(name, crop, left, top, pivot):
     return [0, 0]
 
 
-def make_sheet(folder, names, pivot, packs, half=False):
+def make_sheet(folder, names, pivot, packs, half=False, *, resolution=1.0):
     entries = {}
     crops = []
     x = y = row_height = width = 0
@@ -97,10 +97,13 @@ def make_sheet(folder, names, pivot, packs, half=False):
     logical = atlas.size
     if half:
         atlas = atlas.resize((max(4,(atlas.width+7)//8*4),max(4,(atlas.height+7)//8*4)),Image.Resampling.LANCZOS)
+    elif resolution != 1.0:
+        dimensions = tuple(max(4, 4 * round(size * resolution / 4)) for size in logical)
+        atlas = atlas.resize(dimensions, Image.Resampling.LANCZOS)
     data = io.BytesIO()
     atlas.save(data, "DDS", pixel_format="DXT5")
     payload = zlib.compress(data.getvalue()[128:], 3)
     pack = hashlib.sha256(payload).hexdigest()[:32] + ".bin"
     if not (packs / pack).exists():
         (packs / pack).write_bytes(payload)
-    return {"frames": entries, "pack": pack, "length": len(payload), "size": [*atlas.size,*logical] if half else atlas.size}
+    return {"frames": entries, "pack": pack, "length": len(payload), "size": [*atlas.size,*logical] if atlas.size != logical else atlas.size}

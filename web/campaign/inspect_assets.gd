@@ -40,6 +40,10 @@ func actor(plan: Dictionary, main, kind: String, visited: Dictionary) -> void:
 		summons(plan, main, script, visited)
 
 func summons(plan: Dictionary, main, script: Script, visited: Dictionary) -> void:
+	if script.has_method("asset_files"):
+		for file in script.call("asset_files"):
+			if not relative(file) in plan.actor_files:
+				plan.actor_files.append(relative(file))
 	for child in script.get_script_constant_map().get("SUMMON_KINDS", []):
 		actor(plan, main, child, visited)
 
@@ -49,16 +53,22 @@ func inspect_room(main, room: String, file := "") -> Dictionary:
 	main.level_name = room
 	level.load_file(file if not file.is_empty() else "res://levels/%s.txt" % room, false)
 	main._cast_overlay()
-	load("res://scripts/b1_rewards.gd").thin(level, room)
+	var rewards = load("res://scripts/b1_rewards.gd")
+	rewards.thin(level, room)
 	var season_name: String = main.season(room)
 	var plan := {season = season_name, sets = {}, rival = level.markers.has("C"), friend = level.friend,
-		fire = level.markers.has("Y"), kinds = []}
+		fire = level.markers.has("Y"), kinds = [], actor_files = []}
 	var audio := ProjectSettings.globalize_path("res://").path_join("../audio")
 	plan.music = relative(main.Sound.music_file(audio, season_name))
 	plan.narration = []
 	for cue in load("res://scripts/narration.gd").cues(room):
 		plan.narration.append(relative(audio.path_join("narration").path_join(cue.file)))
 	var visited := {}
+	if room.begins_with("elite_") and rewards.POOLS.has(season_name):
+		for boon in rewards.POOLS[season_name].boons:
+			if rewards.BOON_ACTORS.has(boon):
+				for path in enemy_sets(rewards.BOON_ACTORS[boon]):
+					plan.sets[path] = true
 	for spawn in level.spawns + level.ambushes:
 		actor(plan, main, spawn.kind, visited)
 	if not level.markers.get("s", []).is_empty() or (not plan.rival and ["a","b","c","d"].any(func(k): return not level.markers.get(k, []).is_empty())):
@@ -121,8 +131,11 @@ func inspect_game() -> void:
 	var rewards = load("res://scripts/b1_rewards.gd")
 	for item in ui.TRINKETS:
 		catalog.items[item] = {icon = relative(ui.ART + ui._trinket_icon(item) + ".png"), sets = []}
-	for item in rewards.ITEM_ACTORS:
-		catalog.items.get_or_add(item, {icon = relative(ui.ART + ui._trinket_icon(item) + ".png")}).sets = enemy_sets(rewards.ITEM_ACTORS[item])
+	for season in rewards.POOLS.values():
+		for boon in season.boons:
+			if rewards.BOON_ACTORS.has(boon):
+				catalog.items[boon] = {icon = relative(ui.ART + "icons/" + ui._boon_icon(boon, season.icon) + ".png"),
+					sets = enemy_sets(rewards.BOON_ACTORS[boon])}
 	for room in catalog.rooms.values():
 		var friend: Dictionary = room.friend
 		if not friend.is_empty():

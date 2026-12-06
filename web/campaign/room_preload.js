@@ -166,7 +166,9 @@ async function* planRoom(room,token){
     roomSizes??=JSON.parse(manifest.bootstrap["greybox/web_room_sizes.json"]);
     paintSizes??=JSON.parse(manifest.bootstrap["greybox/web_paint_sizes.json"]);
     const jobs=[];
-    let bytes=0;
+    let bytes=0,nearBytes=0;
+    const play=map.layers.play;
+    const nearFiles=new Set(play?(play.pieces||[play]).map(piece=>piece.file):[]);
     for(const file of roomTextures(map)){
       const compact=dir+(map.compact_textures?.[file]||"");
       const path=paintSizes[compact]?compact:dir+file;
@@ -175,13 +177,23 @@ async function* planRoom(room,token){
       const redOnly=file.includes("sway");
       const scale=Math.min(1,4096/Math.max(w,h));
       const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
-      bytes+=width*height*(redOnly?1:4);
+      const size=width*height*(redOnly?1:4);
+      bytes+=size;
+      if(nearFiles.has(file))nearBytes+=size;
       jobs.push({type:"paint",room,file,path,logicalW,logicalH,width,height,redOnly});
     }
     const scale=Math.min(1,Math.sqrt(roomTextureLimit/bytes));
+    // In the fidelity trial reserve detail for the painted surface beneath the actors.
+    let nearScale=scale,farScale=scale;
+    if(build.prioritizeForeground && bytes>roomTextureLimit && nearBytes && bytes>nearBytes){
+      const nearBudget=Math.min(nearBytes,Math.max(nearBytes*scale*scale,roomTextureLimit*.72));
+      nearScale=Math.sqrt(nearBudget/nearBytes);
+      farScale=Math.min(1,Math.sqrt((roomTextureLimit-nearBudget)/(bytes-nearBytes)));
+    }
     for(const job of jobs){
-      job.width=Math.max(1,Math.floor(job.width*scale));
-      job.height=Math.max(1,Math.floor(job.height*scale));
+      const layerScale=nearFiles.has(job.file)?nearScale:farScale;
+      job.width=Math.max(1,Math.floor(job.width*layerScale));
+      job.height=Math.max(1,Math.floor(job.height*layerScale));
       yield job;
     }
     yield {type:"assemble",room};

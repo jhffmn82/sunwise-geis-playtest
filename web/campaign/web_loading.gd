@@ -9,6 +9,9 @@ static func bearer(node: Node, group: String) -> String:
 static func sync_items(include_starter := false) -> void:
 	var rewards = load("res://scripts/b1_rewards.gd")
 	var items: Array = rewards.trinkets.duplicate()
+	for boon in rewards.boons:
+		if rewards.BOON_ACTORS.has(boon):
+			items.append(boon)
 	if include_starter and load("res://scripts/campaign_save.gd").service_unlocked("Old runner"):
 		var starter: String = rewards.starter_trinket()
 		if not starter.is_empty() and not items.has(starter):

@@ -339,6 +339,7 @@ func _warm_web_guards() -> void:
     elif name == "greybox/scripts/sound.gd":
         change("AudioStreamOggVorbis.load_from_file(ogg)", 'preload("res://scripts/web_rooms.gd").music(ogg)')
     elif name == "greybox/scripts/b1_rewards.gd":
+        change('boons.append(b)\n', 'boons.append(b)\n\tpreload("res://scripts/web_loading.gd").sync_items()\n')
         change('main.combat.flames = mini(new_max, main.combat.flames + maxi(0, new_max - old_max))',
                'main.combat.flames = mini(new_max, main.combat.flames + maxi(0, new_max - old_max))\n\tpreload("res://scripts/web_loading.gd").sync_items()')
         change('file.store_string(JSON.stringify(key))\n\tfile.flush()', 'file.store_string(JSON.stringify(key))\n\tfile.flush()\n\tpreload("res://scripts/web_loading.gd").sync_items(true)')

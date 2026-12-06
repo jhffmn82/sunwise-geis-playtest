@@ -116,7 +116,7 @@ def bundle_sheets(group, packs, manifest):
     flush()
 
 
-def sheet(files, packs, scale):
+def sheet(files, packs, scale, *, lossless=False):
     crops = []
     for file in files:
         with Image.open(file) as raw:
@@ -140,7 +140,7 @@ def sheet(files, packs, scale):
         atlas.paste(im, (x, y))
         frames[frame] = [x, y, im.width, im.height, left, top, cw, ch]
     buf = io.BytesIO()
-    atlas.save(buf, "WEBP", quality=92, method=2)
+    atlas.save(buf, "WEBP", quality=92, method=2, lossless=lossless)
     data = buf.getvalue()
     blob = hashlib.sha256(data).hexdigest()[:32] + ".bin"
     if not (packs / blob).exists():
