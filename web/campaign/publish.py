@@ -226,8 +226,7 @@ def entry(index, assets, hearth_packs=None, roads=None, shaders=None):
         config["hearth"] = hearth_packs
     title = io.BytesIO()
     with Image.open(ROOT / "title/screen/title-screen.png") as image:
-        image.thumbnail((960,540),Image.Resampling.LANCZOS)
-        image.save(title,"WEBP",quality=83,method=2)
+        image.save(title,"WEBP",quality=90,method=2)
     html = (
         (HERE / "shell.html")
         .read_text(encoding="utf8")

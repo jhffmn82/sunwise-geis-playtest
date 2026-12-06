@@ -57,7 +57,7 @@ def inputs(extra_roots=()):
         "hearth/layout.json",
         "portraits/portraits.gd",
         "title/film/storybook-full.ogv",
-        "title/screen/title-loop.ogv",
+        "title/screen/title-loop-plain.ogv",
         "title/screen/title-screen.png",
     ]:
         if not (ROOT / name).is_file():
@@ -541,7 +541,7 @@ def road_image(name, data):
 
 
 def convert(name, data):
-    if name == "title/screen/title-loop.ogv":
+    if name == "title/screen/title-loop-plain.ogv":
         import imageio_ffmpeg
 
         result = subprocess.run(
@@ -552,7 +552,7 @@ def convert(name, data):
                 "-i",
                 "pipe:0",
                 "-vf",
-                "scale=768:-2",
+                "scale=1152:-2:flags=lanczos",
                 "-c:v",
                 "libtheora",
                 "-q:v",
@@ -626,11 +626,11 @@ def build(catalog=None):
         db.execute(
             "INSERT OR REPLACE INTO settings VALUES('road_version',?)", (road_version,)
         )
-    title_version = "768-q6-v1"
+    title_version = "1152-q6-plain-v1"
     if db.execute("SELECT value FROM settings WHERE name='title_video'").fetchone() != (
         title_version,
     ):
-        db.execute("DELETE FROM files WHERE name='title/screen/title-loop.ogv'")
+        db.execute("DELETE FROM files WHERE name='title/screen/title-loop-plain.ogv'")
         db.execute(
             "INSERT OR REPLACE INTO settings VALUES('title_video',?)", (title_version,)
         )
@@ -705,8 +705,8 @@ def build(catalog=None):
             if not h or h not in blobs:
                 data = (ROOT / name).read_bytes()
                 salt = adapter if name.endswith(".gd") else str(VERSION)
-                if name == "title/screen/title-loop.ogv":
-                    salt += "/768-q6-v1"
+                if name == "title/screen/title-loop-plain.ogv":
+                    salt += "/" + title_version
                 if road_sheet(name):
                     salt += road_version
                 scale = hearth_sheet_scale(name)
