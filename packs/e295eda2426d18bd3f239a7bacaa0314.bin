@@ -1,0 +1,269 @@
+extends Node2D
+## The lighting chat (notes/lighting.md, 2026-11-25). A painted room's light: the paint itself is darkened by the
+## room's ambient (a CanvasModulate: the painting tinted, never a layer over it), and fire lights it. Each light
+## reaches the play plane's strokes through the normal its shader reads from the paint (shaders/paint_light.gdshaderinc),
+## so a stroke facing the fire catches it and the far side does not.
+## What burns is drawn unshaded: it is the light, so the dark does not take it. Numbers: lights.json, by biome.
+## main.gd adds this once the room, her and combat are made; it only reads the game and sets how things are lit.
+
+const POOL := 8                  ## fire lights at once, the nearest to the screen's centre
+var main
+var cfg := {}
+var pool: Array = []
+var clock := 0.0
+var glows: Array = []           ## the painted flowers' lights: only those near the screen are on
+
+
+func setup(m) -> void:
+	main = m
+	var pr = main._painted_room
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://lights.json"))
+	var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(pr.dir_build).get_base_dir().get_base_dir().path_join("art.json")))
+	cfg = all["default"].duplicate()
+	cfg.merge(all.get(String(art.get("biome", "")), {}), true)
+	var amb := _c(cfg.ambient)
+	if amb != Color.WHITE:
+		var cm := CanvasModulate.new()
+		cm.color = amb
+		add_child(cm)
+	for layer in pr.get_children():
+		if layer is Node2D and layer.z_index == -20:      # painted_room's back layer: sky, far, mid, back pieces
+			_back(layer, _c(cfg.back))
+	var unshaded := CanvasItemMaterial.new()
+	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	for n in [main.combat, main.fx]:                     # her flames, fire on the ground, bursts, cuts
+		n.material = unshaded
+	for c in main.get_children():                        # the gates' veils and signs
+		if c is Sprite2D and c.z_index == 4:
+			c.material = unshaded
+	main.player.modulate = _lift(float(cfg.her), amb)
+	_unlit(main.player)
+	var blob := _blob()
+	for i in POOL:
+		var l := PointLight2D.new()
+		l.texture = blob
+		l.height = 60.0
+		l.range_item_cull_mask = 1
+		l.enabled = false
+		add_child(l)
+		pool.append(l)
+	if cfg.get("glow") != null:
+		_glows(String(main.level_name), cfg.glow, blob)
+	if cfg.get("beam") != null:
+		_beams(cfg.beam)
+		if art.get("biome") == "spring_under":
+			_entrance_daylight()
+	set_process(true)
+
+
+## Sunbeams (Justin, 2026-11-26: "if there is a break like this in the ceiling of the underroot maps, le'ts have the
+## sunbeam coming down from it, but make sure players can't jump into it"). The breaks are the one-block slits over the
+## hold gates, ceiling rows 0 and 1. A light shaped as a beam falls from the slit to the floor: on the play plane it warms
+## the strokes it reaches, and on the haze behind (mask 2) it shows as the beam itself, the painting lit, nothing drawn over it.
+func _beams(k: Dictionary) -> void:
+	# The shaft exits the ceiling slit and falls toward the approach to the gate.
+	var width := float(k.w)
+	var reach: float = 5.0 * main.level.CELL
+	var textures := {}
+	for h in main.level.holds:
+		var r: Rect2 = h.rect
+		if r.position.y > 120.0:
+			continue
+		var floor_y := r.end.y
+		var slit := r.position.y / floor_y
+		if not textures.has(slit):
+			textures[slit] = _beam_tex(width, reach, slit)
+		var l := PointLight2D.new()
+		l.texture = textures[slit]
+		l.color = _c(k.color)
+		l.energy = float(k.energy)
+		l.scale = Vector2(width + reach, floor_y) / l.texture.get_size()
+		l.position = Vector2(r.get_center().x - reach * 0.5, floor_y * 0.5)
+		l.height = 60.0
+		l.range_item_cull_mask = 3
+		add_child(l)
+
+
+func _beam_tex(width: float, reach: float, slit: float) -> ImageTexture:
+	var w := 256
+	var hh := 256
+	var im := Image.create(w, hh, false, Image.FORMAT_RGBA8)
+	for y in hh:
+		var v := float(y) / hh
+		# Light the slit straight down until the shaft clears the ceiling.
+		var depth := maxf(0.0, inverse_lerp(slit, 1.0, v))
+		var center := width * 0.5 + reach * (1.0 - depth)
+		var half := lerpf(width * 0.1, width * 0.5, depth)
+		var fall := lerpf(1.0, 0.6, v)
+		for x in w:
+			var u := absf(float(x) / w * (width + reach) - center) / half
+			var a := fall * (1.0 - smoothstep(0.35, 1.0, u))
+			im.set_pixel(x, y, Color(a, a, a, 1.0))
+	return ImageTexture.create_from_image(im)
+
+
+## Follow the open sky above the entrance down to the first bank. Closed chambers stay dark.
+func _entrance_daylight() -> void:
+	var cell: float = main.level.CELL
+	var entrance := Vector2i(Vector2(main.level.start) / cell)
+	if not _open_to_sky(entrance.x, entrance.y):
+		return
+	var first_column := entrance.x
+	var end_column := entrance.x + 1
+	while _open_to_sky(first_column - 1, entrance.y):
+		first_column -= 1
+	while _open_to_sky(end_column, entrance.y):
+		end_column += 1
+	var im := Image.create_empty(128, 176, false, Image.FORMAT_RGBA8)
+	for y in im.get_height():
+		var v := float(y) / (im.get_height() - 1)
+		var axis := 0.77 - 0.43 * v
+		var fade := smoothstep(0.0, 0.13, v) * (1.0 - smoothstep(0.58, 1.0, v))
+		for x in im.get_width():
+			var across := float(x) / (im.get_width() - 1) - axis
+			var broad := exp(-pow((across + 0.02) / (0.075 + 0.045 * v), 2.0))
+			var left := exp(-pow((across + 0.19 + 0.032 * v) / (0.032 + 0.036 * v), 2.0))
+			var right := exp(-pow((across - 0.11) / (0.026 + 0.031 * v), 2.0))
+			var shafts := broad * (0.68 + 0.28 * cos(v * 9.0 - 0.45)) + left * (0.34 + 0.19 * sin(v * 8.3)) + right * 0.23
+			var light := fade * shafts
+			im.set_pixel(x, y, Color(light, light, light, 1.0))
+	var beam := PointLight2D.new()
+	beam.name = "EntranceDaylight"
+	beam.texture = ImageTexture.create_from_image(im)
+	beam.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var floor_y := entrance.y * cell
+	# The texture's feathered ends extend above the canopy and below the painted bank.
+	beam.position = Vector2((first_column + end_column) * cell * 0.5 + 5.0, floor_y * 0.5 - 10.0)
+	beam.scale = Vector2((end_column - first_column) * cell * 25.0 / 24.0, floor_y + 230.0) / Vector2(im.get_size())
+	beam.color = Color(1.0, 0.95, 0.81)
+	beam.energy = 0.23
+	beam.height = 120.0
+	beam.range_item_cull_mask = 3
+	add_child(beam)
+
+
+func _open_to_sky(col: int, floor_row: int) -> bool:
+	if col < 0 or col >= main.level.cols or floor_row <= 0:
+		return false
+	for y in floor_row:
+		if main.level.is_solid(col, y):
+			return false
+	return true
+
+
+## Glowing flowers (Justin, 2026-11-25: "bioluminecent plants", "Green-gold", "Paint into rooms"): painted into the
+## room's play plane by the level art chat; tools/glow_spots.py finds them and writes lights/<room>.json, and each
+## gets a light here so the strokes round it catch the glow.
+func _glows(room: String, k: Dictionary, blob: Texture2D) -> void:
+	var f := "res://lights/%s.json" % room
+	if not FileAccess.file_exists(f):
+		return
+	for g in JSON.parse_string(FileAccess.get_file_as_string(f)):
+		var l := PointLight2D.new()
+		l.texture = blob
+		l.position = Vector2(float(g.x), float(g.y))
+		l.color = _c(k.color)
+		l.energy = float(k.energy) * float(g.s)
+		l.set_meta("e", l.energy)               # biome1 (2026-11-27): its own light, breathing slowly (_process)
+		l.scale = Vector2(float(k.w), float(k.h)) / 256.0
+		l.height = 60.0
+		l.range_item_cull_mask = 1
+		add_child(l)
+		glows.append(l)
+
+
+func _process(dt: float) -> void:
+	clock += dt
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var c := cam.get_screen_center_position()
+	for g in glows:
+		g.enabled = absf(g.position.x - c.x) < 1600.0 and absf(g.position.y - c.y) < 1100.0
+		if g.enabled:                            # biome1 (2026-11-27, Justin: "All of the list"): the growth's light breathes, each tuft out of step
+			g.energy = float(g.get_meta("e")) * (0.8 + 0.2 * sin(clock * 1.1 + g.position.x * 0.013 + g.position.y * 0.007))
+	var lit: Array = []          # [pos, kind, strength 0..1]
+	var cb = main.combat
+	for s in cb.shots:
+		lit.append([s.pos, "flame", 1.0])
+	for f in cb.fires:
+		lit.append([Vector2(f.rect.get_center().x, f.rect.end.y - 30.0), "fire", clampf(float(f.t), 0.0, 1.0)])
+	for f in cb.flashes:
+		lit.append([f.rect.get_center(), "burst", clampf(float(f.t) * 5.0, 0.0, 1.0)])
+	if "objs" in cb:
+		for o in cb.objs:
+			if o.has("pos") and (String(o.get("art", "")) in ["flame_shot", "wheel"] or String(o.get("k", "")) == "firewall"):
+				lit.append([o.pos, "fire" if o.k == "firewall" else "flame", 1.0])
+	var en := _lift(float(cfg.enemies), _c(cfg.ambient))
+	for e in main.level.enemies:
+		if is_instance_valid(e) and e.modulate != en:
+			e.modulate = en
+			_unlit(e)
+		if is_instance_valid(e) and not e.dead and ("burn_t" in e) and e.burn_t > 0.0:
+			lit.append([e.rect().get_center(), "burning", clampf(e.burn_t, 0.0, 1.0)])
+	if float(cfg.gate.energy) > 0.0:
+		for g in main.level.exits:
+			lit.append([g.get_center(), "gate", 1.0])
+	lit = lit.filter(func(a): return absf(a[0].x - c.x) < 1500.0 and absf(a[0].y - c.y) < 1000.0)
+	lit.sort_custom(func(a, b): return a[0].distance_squared_to(c) < b[0].distance_squared_to(c))
+	# Reserve the first light for her palm while the spell builds.
+	var charge := 0.0
+	if not cb.out and cb.cast_hold > 0.0 and cb.cast_hold >= cb.atk_hold:
+		charge = clampf(cb.cast_hold / cb.cast_full(), 0.0, 1.0)
+		lit.push_front([main.fx.cast_palm_position(), "flame", charge])
+	for i in POOL:
+		var l: PointLight2D = pool[i]
+		l.enabled = i < lit.size()
+		if not l.enabled:
+			continue
+		var k: Dictionary = cfg[lit[i][1]]
+		var flick := 1.0 if lit[i][1] == "gate" else 1.0 + 0.08 * sin(clock * 13.0 + i * 1.7) + 0.05 * sin(clock * 29.0 + i)
+		l.position = lit[i][0]
+		l.color = _c(k.color)
+		l.energy = float(k.energy) * float(lit[i][2]) * flick
+		l.scale = Vector2(float(k.w), float(k.h)) / 256.0
+		if i == 0 and charge > 0.0:
+			l.scale *= lerpf(0.50, 0.95, charge)
+
+
+## The layers behind do not take her fire (light_mask 2), and are tinted back toward their own light.
+func _back(n: Node, tint: Color) -> void:
+	for ch in n.get_children():
+		if ch is CanvasItem:
+			ch.light_mask = 2
+		if ch is Sprite2D:
+			ch.modulate *= tint
+		_back(ch, tint)
+
+
+## She and the enemies take no room light: lit flat (they have no strokes to read), a light washed them out.
+## They stand at their own level (her, enemies) instead.
+func _unlit(n: Node) -> void:
+	if n is CanvasItem:
+		n.light_mask = 0
+	for ch in n.get_children():
+		_unlit(ch)
+
+
+## How far one standing in the room is brought back up against its ambient.
+func _lift(level: float, amb: Color) -> Color:
+	return Color(level / amb.r, level / amb.g, level / amb.b)
+
+
+func _c(v) -> Color:
+	return Color(float(v[0]), float(v[1]), float(v[2]))
+
+
+func _blob() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(0.45, 0.45, 0.45, 1), Color(0, 0, 0, 1)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 256
+	t.height = 256
+	return t
+
