@@ -1,0 +1,567 @@
+{
+ "architecture": {"wall": "wall", "gate": "gate2", "fire": "pit"},
+ "her_height": 1.5,
+ "speed": 2.85,
+ "outline": [
+  [
+   2.45,
+   -7.2
+  ],
+  [
+   8.6,
+   -5.0
+  ],
+  [
+   10.2,
+   0.6
+  ],
+  [
+   9.0,
+   6.2
+  ],
+  [
+   4,
+   8.2
+  ],
+  [
+   -4,
+   8.2
+  ],
+  [
+   -9.4,
+   6.0
+  ],
+  [
+   -10.4,
+   0.4
+  ],
+  [
+   -8.6,
+   -4.6
+  ],
+  [
+   -3.2,
+   -7.2
+  ]
+ ],
+ "open_edges": [
+  3,
+  4,
+  5
+ ],
+ "low_edges": [
+  8
+ ],
+ "low_h": 0.75,
+ "wall_h": 3.73,
+ "gate": {
+  "x": 0,
+  "z": -7.2,
+  "w": 2.6,
+  "h": 3.2,
+  "model_w": 6.6
+ },
+ "fire": {
+  "x": 0,
+  "z": 0.5,
+  "r": 1.2,
+  "flame": 0.7
+ },
+ "wake": [
+  0,
+  3.0
+ ],
+ "camera": {
+  "offset": [
+   0,
+   4.3,
+   7.66
+  ],
+  "fov": 52,
+  "aim": -2.0,
+  "follow": 0.7,
+  "side": 4.0
+ },
+ "people": [
+  {
+   "name": "Hearthkeeper",
+   "x": -1.75,
+   "z": 1.05,
+   "color": "#d9c7a8",
+   "art": "keeper",
+   "height": 1.4,
+   "moving": "keeper"
+  },
+  {
+   "flip": true,
+   "name": "Star-reader",
+   "x": -3.9,
+   "z": -2.4,
+   "y": 0.5,
+   "color": "#7f8fe0",
+   "art": "starreader",
+   "height": 1.8,
+   "talk": [
+    -3.9,
+    -1.1
+   ],
+   "after": 1,
+   "moving": "realtin"
+  },
+  {
+   "name": "Old runner",
+   "x": 5.2,
+   "z": -2.5,
+   "color": "#b08a5a",
+   "art": "runner",
+   "height": 1.6,
+   "after": 2,
+   "moving": "faolan"
+  },
+  {
+   "name": "Almanac-keeper",
+   "x": 5.3,
+   "z": 3.7,
+   "color": "#a878c0",
+   "art": "almanac",
+   "height": 1.3,
+   "after": 3,
+   "moving": "seanchan",
+   "flip": true
+  },
+  {
+   "later": true,
+   "name": "Fire fae",
+   "x": -1.55,
+   "z": -1.62,
+   "color": "#e19854"
+  },
+  {
+   "later": true,
+   "name": "Bloom fae",
+   "x": 1.91,
+   "z": -1.41,
+   "color": "#f0a0c0"
+  },
+  {
+   "later": true,
+   "name": "Wind fae",
+   "x": 2.66,
+   "z": 0.03,
+   "color": "#e8c94f"
+  },
+  {
+   "later": true,
+   "name": "Frost fae",
+   "x": 1.35,
+   "z": 2.84,
+   "color": "#a8d8f0"
+  },
+  {
+   "later": true,
+   "name": "Hooded girl",
+   "x": -1.74,
+   "z": 2.57,
+   "color": "#8a7a9a"
+  }
+ ],
+ "spots": [
+  {
+   "later": true,
+   "name": "Fire fae's place",
+   "x": 2.45,
+   "z": 1.64
+  },
+  {
+   "name": "She wakes here",
+   "x": 0,
+   "z": 3.0
+  }
+ ],
+ "props": [
+  {
+   "name": "Telescope platform",
+   "kind": "box",
+   "x": -5.6,
+   "z": -3.0,
+   "w": 4.5,
+   "d": 3,
+   "h": 0.5,
+   "color": "#77708a",
+   "solid": true,
+   "model": "dais",
+   "model_w": 5.2
+  },
+  {
+   "name": "",
+   "kind": "cyl",
+   "x": -6.2,
+   "z": -3.5,
+   "y": 0.5,
+   "r": 0.18,
+   "h": 1.5,
+   "color": "#c9a24a",
+   "solid": false,
+   "model": "telescope",
+   "model_w": 3.3,
+   "after": 1
+  },
+  {
+   "name": "Practice yard",
+   "kind": "cyl",
+   "x": 6.2,
+   "z": -2.6,
+   "r": 2.4,
+   "h": 0.03,
+   "color": "#a89878",
+   "solid": false,
+   "flat": "yard"
+  },
+  {
+   "name": "",
+   "kind": "cyl",
+   "x": 6.5,
+   "z": -2.8,
+   "r": 0.2,
+   "h": 1.6,
+   "color": "#8a6a4a",
+   "solid": true,
+   "model": "dummy",
+   "model_w": 0.9
+  },
+  {
+   "name": "",
+   "kind": "cyl",
+   "x": 7.7,
+   "z": -1.8,
+   "r": 0.5,
+   "h": 1.2,
+   "color": "#c9b48a",
+   "solid": true,
+   "model": "target",
+   "model_w": 1.2
+  },
+  {
+   "name": "Almanac desk",
+   "kind": "box",
+   "x": 6.6,
+   "z": 4.6,
+   "w": 1.8,
+   "d": 0.9,
+   "h": 0.8,
+   "color": "#8a6a4a",
+   "solid": true,
+   "model": "desk",
+   "model_w": 1.9
+  },
+  {
+   "name": "Beds",
+   "kind": "box",
+   "x": -8.2,
+   "z": 1.6,
+   "w": 2.2,
+   "d": 1.2,
+   "h": 0.5,
+   "color": "#a05a5a",
+   "solid": true,
+   "model": "bed",
+   "model_w": 2.4
+  },
+  {
+   "name": "",
+   "kind": "box",
+   "x": -8.0,
+   "z": 4.3,
+   "w": 2.2,
+   "d": 1.2,
+   "h": 0.5,
+   "color": "#a05a5a",
+   "solid": true,
+   "model": "bed",
+   "model_w": 2.4
+  },
+  {
+   "name": "",
+   "kind": "box",
+   "x": -3.0,
+   "z": 0.5,
+   "w": 1.0,
+   "d": 0.8,
+   "h": 0.9,
+   "color": "#8a6a4a",
+   "solid": true,
+   "model": "chair",
+   "model_w": 2.0
+  }
+ ],
+ "demo": [
+  [
+   0,
+   3.9
+  ],
+  [
+   -4.2,
+   3.9
+  ],
+  [
+   -4.2,
+   -1.1
+  ],
+  [
+   0,
+   -1.1
+  ],
+  [
+   0,
+   -6.2
+  ],
+  [
+   0,
+   -1.1
+  ],
+  [
+   4.0,
+   -1.1
+  ],
+  [
+   4.0,
+   4.6
+  ],
+  [
+   4.9,
+   4.6
+  ],
+  [
+   0,
+   4.6
+  ],
+  [
+   0,
+   3.0
+  ]
+ ],
+ "visit": [
+  1.0,
+  [
+   -1.0,
+   3.0
+  ],
+  [
+   -1.0,
+   2.2
+  ],
+  0.6,
+  "ui_accept",
+  4.86,
+  "ui_accept",
+  3.28,
+  "ui_accept",
+  10.72,
+  "ui_accept",
+  3.64,
+  "ui_accept",
+  13.28,
+  "ui_accept",
+  2.2,
+  "ui_accept",
+  8.16,
+  "ui_accept",
+  4.0,
+  [
+   -4.2,
+   2.1
+  ],
+  [
+   -4.2,
+   -1.1
+  ],
+  [
+   0,
+   -1.1
+  ],
+  [
+   0,
+   -7.9
+  ],
+  2.0
+ ],
+ "visit1": [
+  1.0,
+  [
+   -4.2,
+   3.0
+  ],
+  [
+   -4.2,
+   -1.1
+  ],
+  [
+   -3.9,
+   -1.1
+  ],
+  0.6,
+  "ui_accept",
+  3.4,
+  "ui_accept",
+  1.8,
+  "ui_accept",
+  4.6,
+  "ui_accept",
+  3.2,
+  "ui_right",
+  0.4,
+  "ui_left",
+  2.6,
+  "ui_accept",
+  2.6,
+  "ui_right",
+  2.6,
+  "ui_accept",
+  2.6,
+  "ui_right",
+  2.6,
+  "ui_accept",
+  2.8,
+  "ui_cancel",
+  1.0,
+  [
+   0,
+   -1.1
+  ],
+  [
+   0,
+   -7.9
+  ],
+  2.0
+ ],
+ "visit3": [
+  1.0,
+  [
+   2.6,
+   3.0
+  ],
+  [
+   2.6,
+   -3.0
+  ],
+  [
+   3.9,
+   -3.0
+  ],
+  0.6,
+  "ui_accept",
+  4.6,
+  "ui_accept",
+  2.0,
+  "ui_accept",
+  3.6,
+  "ui_accept",
+  0.8,
+  [
+   3.9,
+   3.0
+  ],
+  [
+   3.9,
+   3.7
+  ],
+  0.6,
+  "ui_accept",
+  5.0,
+  "ui_accept",
+  2.2,
+  "ui_accept",
+  3.8,
+  "ui_accept",
+  0.8,
+  [
+   3.9,
+   3.5
+  ],
+  [
+   3.9,
+   -1.1
+  ],
+  [
+   0,
+   -1.1
+  ],
+  [
+   0,
+   -7.9
+  ],
+  2.0
+ ],
+ "walk": [
+  1.0,
+  [
+   -1.75,
+   3.0
+  ],
+  [
+   -1.75,
+   2.2
+  ],
+  [
+   -4.2,
+   2.2
+  ],
+  [
+   -4.2,
+   -1.1
+  ],
+  [
+   0,
+   -1.1
+  ],
+  [
+   3.9,
+   -1.1
+  ],
+  [
+   3.9,
+   -3.0
+  ],
+  1.0,
+  [
+   3.9,
+   2.9
+  ],
+  [
+   8.6,
+   2.9
+  ],
+  [
+   8.6,
+   4.0
+  ],
+  1.0,
+  [
+   8.6,
+   2.9
+  ],
+  [
+   4.0,
+   2.9
+  ],
+  [
+   4.0,
+   4.0
+  ],
+  [
+   -6.2,
+   4.0
+  ],
+  1.0,
+  [
+   0,
+   4.0
+  ],
+  [
+   0,
+   3.0
+  ],
+  1.5
+ ],
+ "south": 4.0
+}
